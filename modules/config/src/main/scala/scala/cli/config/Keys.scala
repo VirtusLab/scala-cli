@@ -118,6 +118,13 @@ object Keys {
       description =
         "Globally suppresses warnings about C/header files passed explicitly outside Scala Native."
     )
+  val suppressDuplicatedDirectivesWarning =
+    new Key.BooleanEntry(
+      prefix = Seq("suppress-warning"),
+      name = "duplicated-directives",
+      specificationLevel = SpecificationLevel.EXPERIMENTAL,
+      description = "Globally suppresses warnings about duplicated using directives."
+    )
 
   val proxyAddress = new Key.StringEntry(
     prefix = Seq("httpProxy"),
@@ -211,6 +218,7 @@ object Keys {
     suppressExperimentalFeatureWarning,
     suppressDeprecatedFeatureWarning,
     suppressExplicitCFilesOutsideNativeWarning,
+    suppressDuplicatedDirectivesWarning,
     offline,
     pgpPublicKey,
     pgpSecretKey,

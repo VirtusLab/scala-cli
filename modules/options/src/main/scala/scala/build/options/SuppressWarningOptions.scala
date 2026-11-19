@@ -5,7 +5,8 @@ final case class SuppressWarningOptions(
   suppressOutdatedDependencyWarning: Option[Boolean] = None,
   suppressExperimentalFeatureWarning: Option[Boolean] = None,
   suppressDeprecatedFeatureWarning: Option[Boolean] = None,
-  suppressExplicitCFilesOutsideNativeWarning: Option[Boolean] = None
+  suppressExplicitCFilesOutsideNativeWarning: Option[Boolean] = None,
+  suppressDuplicatedDirectivesWarning: Option[Boolean] = None
 )
 
 object SuppressWarningOptions {
@@ -17,6 +18,7 @@ object SuppressWarningOptions {
     suppressOutdatedDependencyWarning = Some(true),
     suppressExperimentalFeatureWarning = Some(true),
     suppressDeprecatedFeatureWarning = Some(true),
-    suppressExplicitCFilesOutsideNativeWarning = Some(true)
+    suppressExplicitCFilesOutsideNativeWarning = Some(true),
+    suppressDuplicatedDirectivesWarning = Some(true)
   )
 }

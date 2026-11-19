@@ -204,4 +204,7 @@ object WarningMessages {
     else
       s"$fileCount explicitly passed C/header $noun will be ignored. To use $pronoun, build for Scala Native: `--platform scala-native` or `//> using platform scala-native`."
   }
+
+  def duplicatedUsingDirective(directive: String): String =
+    s"Duplicated using directive: $directive. It can be removed."
 }
