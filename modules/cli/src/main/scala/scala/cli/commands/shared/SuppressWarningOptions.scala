@@ -20,7 +20,7 @@ final case class SuppressWarningOptions(
   @HelpMessage("Suppress warnings about C/header files passed explicitly outside Scala Native")
     suppressExplicitCFilesOutsideNativeWarning: Option[Boolean] = None,
   @Group(HelpGroup.SuppressWarnings.toString)
-  @Tag(tags.experimental)
+  @Tag(tags.implementation)
   @HelpMessage("Suppress warnings about duplicated using directives")
     suppressDuplicatedDirectivesWarning: Option[Boolean] = None,
   @Recurse

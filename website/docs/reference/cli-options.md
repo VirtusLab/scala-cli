@@ -1855,6 +1855,10 @@ Suppress warnings about outdated dependencies in project
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
 
+### `--suppress-duplicated-directives-warning`
+
+Suppress warnings about duplicated using directives
+
 ## Test options
 
 Available in commands:
