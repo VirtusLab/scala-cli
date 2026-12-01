@@ -32,6 +32,7 @@ env:
   # a Scala CLI-specific one yet (versions are left out, so that it doesn't go stale). Drop this, and
   # the -Dcoursier.http.agent=… arguments using it, once the CI uses a Scala CLI release that does.
   SCALA_CLI_CI_USER_AGENT: "Scala-CLI (+https://github.com/VirtusLab/scala-cli; ci) Coursier"
+  CACHE_MODE: ${{ github.event_name == 'pull_request' && 'read' || '' }}
 
 jobs:
   unit-tests:
@@ -51,6 +52,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -109,6 +111,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -152,6 +155,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -198,6 +202,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -245,6 +250,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -292,6 +298,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -338,6 +345,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -384,6 +392,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
