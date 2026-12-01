@@ -36,8 +36,9 @@ trait SbtTestHelper {
       sbtLaunchJar(sbtVersion).toPlatformString
     )
 
-  // The Windows CI jobs set COURSIER_JNI=force, which makes the coursier shaded in sbt-launch
-  // fail hard when loading its JNI DLL, which sbt-launch doesn't ship.
+  // The Windows CI jobs set COURSIER_JNI=force for the tests (via SCALA_CLI_IT_COURSIER_JNI),
+  // which makes the coursier shaded in sbt-launch fail hard when loading its JNI DLL, which
+  // sbt-launch doesn't ship.
   private def windowsSbtLauncher(sbtVersion: String): os.Path =
     os.temp(
       s"""@echo off

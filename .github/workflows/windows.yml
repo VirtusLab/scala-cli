@@ -136,7 +136,7 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i nativeIntegrationTests
       env:
-        COURSIER_JNI: force
+        SCALA_CLI_IT_COURSIER_JNI: force
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
         SCALA_CLI_IT_GROUP: 1
@@ -203,7 +203,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i nativeIntegrationTests
         env:
-          COURSIER_JNI: force
+          SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 4
@@ -270,7 +270,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i nativeIntegrationTests
         env:
-          COURSIER_JNI: force
+          SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 6
@@ -337,7 +337,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i nativeIntegrationTests
         env:
-          COURSIER_JNI: force
+          SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
