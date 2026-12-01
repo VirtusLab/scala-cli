@@ -38,7 +38,7 @@ def findFiles(paths: Seq[os.Path], result: Seq[os.Path] = Nil): Seq[os.Path] =
 extension (s: String)
   def toNormalisedPath: os.Path = if Paths.get(s).isAbsolute then os.Path(s) else os.Path(s, os.pwd)
 
-def printUsageMessage(): Unit = println("Usage: generate-junit-reports <id> <name> <into> <path>")
+def printUsageMessage(): Unit = println("Usage: generate_junit_reports <id> <name> <into> <path>")
 if args.length != 4 then {
   println(s"Error: provided too few arguments: ${args.length}")
   printUsageMessage()

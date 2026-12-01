@@ -118,7 +118,7 @@ jobs:
       run: ./mill integration.docker.test
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
-      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate-junit-reports.sc native-static-tests-default 'Scala CLI Native Static Tests (default, sanity)' test-report.xml out/
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-default 'Scala CLI Native Static Tests (default, sanity)' test-report.xml out/
     - name: Upload test report
       uses: actions/upload-artifact@v7
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
@@ -179,7 +179,7 @@ jobs:
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate-junit-reports.sc native-static-tests-rc 'Scala CLI Native Static Tests (5, sanity)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-rc 'Scala CLI Native Static Tests (5, sanity)' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
@@ -231,7 +231,7 @@ jobs:
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate-junit-reports.sc native-static-tests-lts 'Scala CLI Native Static Tests (Scala 3.9 LTS, sanity)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-lts 'Scala CLI Native Static Tests (Scala 3.9 LTS, sanity)' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
@@ -283,7 +283,7 @@ jobs:
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate-junit-reports.sc native-static-tests-legacy-lts 'Scala CLI Native Static Tests (Scala 3.3 LTS, sanity)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-legacy-lts 'Scala CLI Native Static Tests (Scala 3.3 LTS, sanity)' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
