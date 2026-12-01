@@ -172,7 +172,7 @@ object Deps {
     def signingCliJvmVersion              = Java.defaultJava
     def javaSemanticdb                    = "0.12.3"
     def javaClassName                     = "0.2.0"
-    def bloop                             = "2.1.3"
+    def bloop                             = "2.1.4"
     def bouncycastle                      = "1.87"
     def sbt1Version                       = "1.12.5"
     def sbt2Version                       = "2.0.12"
