@@ -58,7 +58,7 @@ jobs:
         jvm: "zulu:25"
     - name: Ensure it's not running on aarch64
       if: env.SHOULD_RUN == 'true'
-      run: scala-cli -e 'assert(System.getProperty("os.arch") != "aarch64")'
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") != "aarch64")'
     - name: Generate native launcher
       if: env.SHOULD_RUN == 'true'
       run: .github/scripts/generate-native-image.sh
@@ -103,7 +103,7 @@ jobs:
         jvm: "zulu:25"
     - name: Ensure it's not running on aarch64
       if: env.SHOULD_RUN == 'true'
-      run: scala-cli -e 'assert(System.getProperty("os.arch") != "aarch64")'
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") != "aarch64")'
     - uses: actions/download-artifact@v8
       if: env.SHOULD_RUN == 'true'
       with:
@@ -152,7 +152,7 @@ jobs:
           jvm: "zulu:25"
       - name: Ensure it's not running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") != "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") != "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -201,7 +201,7 @@ jobs:
           jvm: "temurin:17"
       - name: Ensure it's not running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") != "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") != "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -250,7 +250,7 @@ jobs:
           jvm: "temurin:17"
       - name: Ensure it's not running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") != "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") != "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -298,7 +298,7 @@ jobs:
           jvm: "zulu:25"
       - name: Ensure it's running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") == "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") == "aarch64")'
       - name: Generate native launcher
         if: env.SHOULD_RUN == 'true'
         run: .github/scripts/generate-native-image.sh
@@ -343,7 +343,7 @@ jobs:
           jvm: "zulu:25"
       - name: Ensure it's running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") == "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") == "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -392,7 +392,7 @@ jobs:
           jvm: "zulu:25"
       - name: Ensure it's running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") == "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") == "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -441,7 +441,7 @@ jobs:
           jvm: "https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-22.2.0/graalvm-ce-java17-darwin-aarch64-22.2.0.tar.gz"
       - name: Ensure it's running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") == "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") == "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:
@@ -490,7 +490,7 @@ jobs:
           jvm: "https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-22.2.0/graalvm-ce-java17-darwin-aarch64-22.2.0.tar.gz"
       - name: Ensure it's running on aarch64
         if: env.SHOULD_RUN == 'true'
-        run: scala-cli -e 'assert(System.getProperty("os.arch") == "aarch64")'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" -e 'assert(System.getProperty("os.arch") == "aarch64")'
       - uses: actions/download-artifact@v8
         if: env.SHOULD_RUN == 'true'
         with:

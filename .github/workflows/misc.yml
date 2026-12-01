@@ -113,7 +113,7 @@ jobs:
       run: .github/scripts/build-website.sh
     - name: Verify release notes formatting
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/process_release_notes.sc verify website/docs/release_notes.md
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/process_release_notes.sc verify website/docs/release_notes.md
     - name: Test documentation
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i 'docs-tests[]'.test
@@ -157,7 +157,7 @@ jobs:
       run: ./mill -i __.checkNativeImageConfFormat
     - name: Check for cross Scala version conflicts
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/check-cross-version-deps.sc
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/check-cross-version-deps.sc
     - name: Scalafix check
       if: env.SHOULD_RUN == 'true'
       run: |
@@ -190,7 +190,7 @@ jobs:
         extraKey: no-mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
-    - run: scala-cli fmt . --check
+    - run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" fmt . --check
       if: env.SHOULD_RUN == 'true'
 
   reference-doc:
@@ -286,4 +286,4 @@ jobs:
         jvm: "zulu:25"
     - name: Try to export to SBT
       if: env.SHOULD_RUN == 'true'
-      run: scala-cli --power export --sbt .
+      run: scala-cli --power "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" export --sbt .
