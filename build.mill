@@ -2219,8 +2219,7 @@ object ci extends Module {
   def copyJvm(jvm: String = deps.graalVmJvmId, dest: String = "jvm"): Command[os.Path] =
     Task.Command {
       import sys.process._
-      val command = Seq(
-        settings.cs(),
+      val command = settings.csCommand(settings.cs()) ++ Seq(
         "java-home",
         "--jvm",
         jvm,
