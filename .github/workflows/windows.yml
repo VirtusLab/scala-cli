@@ -54,6 +54,7 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -115,6 +116,7 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -182,6 +184,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -249,6 +252,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -316,6 +320,7 @@ jobs:
         if: env.SHOULD_RUN == 'true'
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -374,6 +379,7 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
