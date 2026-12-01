@@ -109,6 +109,8 @@ object Name {
       val valid =
         validChunks &&
         firstLetterValid &&
+        // `$` is reserved for the compiler, Scala 3.9+ warns about it outside of backticks
+        !s.contains('$') &&
         !alphaKeywords.contains(s) &&
         !symbolKeywords.contains(s) &&
         !s.contains(blockCommentStart) &&
