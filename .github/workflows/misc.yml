@@ -119,7 +119,7 @@ jobs:
       run: ./mill -i 'docs-tests[]'.test
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
-      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate-junit-reports.sc docs-tests 'Scala CLI Docs Tests' test-report.xml out/
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc docs-tests 'Scala CLI Docs Tests' test-report.xml out/
     - name: Upload test report
       uses: actions/upload-artifact@v7
       if: (success() || failure()) && env.SHOULD_RUN == 'true'

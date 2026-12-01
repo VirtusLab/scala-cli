@@ -125,7 +125,7 @@ more well known JUnit XML test report format which we can then process and view 
 In case you want to generate a test report locally, you can run the following command:
 
 ```bash
-.github/scripts/generate-junit-reports.sc <test suite title> <test report title> <output-path out/
+.github/scripts/generate_junit_reports.sc <test suite title> <test report title> <output-path out/
 ```
 
 The test should fail when no test reports were found or if no tests were actually run.

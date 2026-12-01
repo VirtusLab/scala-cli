@@ -1104,7 +1104,18 @@ trait CliIntegration extends SbtModule
       "SCALA_CLI_PRINT_STACK_TRACES" -> "1",
       "SCALA_CLI_CONFIG"             -> (tmpDirBase().path / "config" / "config.json").toString,
       "SCALA_CLI_SHELL_LAUNCHER"     -> scalaCliSh().path.toString
-    )
+    ) ++ coursierJniEnv()
+
+    /** Forwards `SCALA_CLI_IT_COURSIER_JNI` as `COURSIER_JNI` to the integration tests only.
+      *
+      * Setting `COURSIER_JNI=force` on the Mill process itself breaks Mill on Windows: since
+      * windows-jni-utils 0.5.0, its DLL is extracted to a stable per-version path, and Mill loads
+      * coursier from several class loaders, so the second load fails with "already loaded in
+      * another classloader" (rather than falling back, as it does when JNI isn't forced).
+      */
+    def coursierJniEnv: T[Map[String, String]] = Task.Input {
+      Task.env.get("SCALA_CLI_IT_COURSIER_JNI").map("COURSIER_JNI" -> _).toMap
+    }
 
     def constantsFile: T[PathRef] = Task(persistent = true) {
       val dir                    = Task.dest / "constants"
