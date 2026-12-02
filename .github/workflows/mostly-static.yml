@@ -106,7 +106,7 @@ jobs:
         path: artifacts/
     - name: Build slim docker image
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/generate-slim-docker-image.sh
+      run: .github/scripts/generate-slim-docker-image.sh artifacts/scala-cli-x86_64-pc-linux-mostly-static.gz
     - uses: actions/setup-node@v7
       with:
         node-version: 24
@@ -115,7 +115,7 @@ jobs:
       run: ./mill -i integration.test.nativeMostlyStatic
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+        SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
         SCALA_CLI_IT_GROUP: 1
         SCALA_CLI_IT_SANITY: true
     - name: Docker integration tests
@@ -178,7 +178,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
@@ -229,7 +229,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 4
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
@@ -280,7 +280,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 6
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format

@@ -1264,9 +1264,9 @@ trait CliIntegration extends SbtModule
               sys.error("SCALA_CLI_IT_FORCED_STATIC_LAUNCHER_DIRECTORY not set")
             }
           System.err.println(s"SCALA_CLI_IT_FORCED_STATIC_LAUNCHER_DIRECTORY was set to $dir")
-          val content = importedLauncher(dir, BuildCtx.workspaceRoot)
+          val content = importedLauncher(dir, BuildCtx.workspaceRoot, suffix = "-static")
           System.err.println(s"writing launcher to $launcher")
-          os.write(launcher, content, createFolders = true)
+          os.write(launcher, content, createFolders = true, perms = "rwxr-xr-x")
         }
       PathRef(launcher)
     }
@@ -1282,9 +1282,9 @@ trait CliIntegration extends SbtModule
           System.err.println(
             s"SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY was set to $dir"
           )
-          val content = importedLauncher(dir, BuildCtx.workspaceRoot)
+          val content = importedLauncher(dir, BuildCtx.workspaceRoot, suffix = "-mostly-static")
           System.err.println(s"writing launcher to $launcher")
-          os.write(launcher, content, createFolders = true)
+          os.write(launcher, content, createFolders = true, perms = "rwxr-xr-x")
         }
       PathRef(launcher)
     }
@@ -1531,9 +1531,13 @@ def writeShortPackageVersionTo(dest: String): Command[Unit] = Task.Command {
   os.write.over(destPath, version)
 }
 
-def importedLauncher(directory: String = "artifacts", workspace: os.Path): Array[Byte] = {
+def importedLauncher(
+  directory: String = "artifacts",
+  workspace: os.Path,
+  suffix: String = ""
+): Array[Byte] = {
   val ext  = if (Properties.isWin) ".zip" else ".gz"
-  val from = os.Path(directory, workspace) / s"scala-cli-${Upload.platformSuffix}$ext"
+  val from = os.Path(directory, workspace) / s"scala-cli-${Upload.platformSuffix}$suffix$ext"
   System.err.println(s"Importing launcher from $from")
   if (!os.exists(from))
     sys.error(s"$from not found")

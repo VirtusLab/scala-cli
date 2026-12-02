@@ -5,7 +5,13 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORKDIR="$ROOT/out/docker-workdir"
 
 mkdir -p "$WORKDIR"
-./mill -i copyTo --task 'cli[]'.nativeImageStatic --dest "$WORKDIR/scala-cli" 1>&2
+if [ $# -ge 1 ]; then
+  # Use an already built (gzipped) launcher, like the one the CI uploads, rather than building it again
+  gunzip -c "$1" > "$WORKDIR/scala-cli"
+  chmod +x "$WORKDIR/scala-cli"
+else
+  ./mill -i copyTo --task 'cli[]'.nativeImageStatic --dest "$WORKDIR/scala-cli" 1>&2
+fi
 
 cd "$WORKDIR"
 docker build -t scala-cli -f "$ROOT/.github/scripts/docker/ScalaCliDockerFile" .
