@@ -13,5 +13,14 @@ else
   ./mill -i copyTo --task 'cli[]'.nativeImageStatic --dest "$WORKDIR/scala-cli" 1>&2
 fi
 
+# The image build runs Scala CLI, which downloads from Maven Central. Forward CI to it, which the
+# build steps don't inherit otherwise: on CI, coursier waits out the rate limits of Maven Central
+# (its local defaults give up on a Retry-After of more than 5 seconds), and Scala CLI marks its
+# User-Agent with "ci".
+BUILD_ARGS=()
+if [ -n "${CI:-}" ]; then
+  BUILD_ARGS+=(--build-arg "CI=$CI")
+fi
+
 cd "$WORKDIR"
-docker build -t scala-cli -f "$ROOT/.github/scripts/docker/ScalaCliDockerFile" .
+docker build ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"} -t scala-cli -f "$ROOT/.github/scripts/docker/ScalaCliDockerFile" .
