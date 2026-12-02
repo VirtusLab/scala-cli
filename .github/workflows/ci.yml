@@ -8,8 +8,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# On PRs and main, a newer commit supersedes the previous one: cancel the in-progress run
+# and only keep the newest. Anything else (i.e. release tags like v1.19.1) is never cancelled.
 concurrency:
-  group: ${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref == 'refs/heads/main' }}
 
 jobs:
   changes:
