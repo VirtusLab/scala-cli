@@ -1313,9 +1313,12 @@ trait CliIntegration extends SbtModule
         }
     }
 
+    /** `os.Path.toString` uses forward slashes on Windows since os-lib 0.11.10, but the launcher
+      * reports its own path (argv0) with backslashes, which the tests compare against.
+      */
     private def extraTestArgs(launcher: os.Path, cliKind: String): Seq[String] =
       Seq(
-        s"-Dtest.scala-cli.path=$launcher",
+        s"-Dtest.scala-cli.path=${launcher.toPlatformString}",
         s"-Dtest.scala-cli.kind=$cliKind"
       )
 
