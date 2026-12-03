@@ -32,7 +32,7 @@ import scala.build.internal.Constants.*
 import scala.build.internal.CsLoggerUtil.*
 import scala.build.internal.Util.{PositionedScalaDependencyOps, safeFullDetailedArtifacts}
 import scala.build.internals.ConsoleUtils.ScalaCliConsole.warnPrefix
-import scala.build.options.ScalaOptions
+import scala.build.options.{ScalaOptions, ScalaVersionUtil}
 import scala.collection.mutable
 import scala.concurrent.duration.DurationInt
 
@@ -339,7 +339,10 @@ object Artifacts {
               value {
                 artifacts(
                   bridgeDependencies.map(Positioned.none),
-                  (allExtraRepositories ++ Seq(RepositoryUtils.scala3NightlyRepository)).distinct,
+                  bridgeRepositories(
+                    scalaArtifactsParams.params.scalaVersion,
+                    allExtraRepositories
+                  ),
                   Some(scalaArtifactsParams.params),
                   logger,
                   cache.withMessage(
@@ -966,6 +969,20 @@ object Artifacts {
       forkedVersionOf(toolchain, module.name.value).map { version =>
         module.copy(organization = Organization(toolchain.organization)) -> version
       }
+
+  /** Repositories to fetch the compiler bridge of `scalaVersion` from.
+    *
+    * Extra repositories are tried before the default ones, so the Scala 3 nightly repository is
+    * only added for nightlies: the bridges of the other versions are on Maven Central, and asking
+    * the nightly repository first makes their builds fail whenever it is unreachable or slow.
+    */
+  private[build] def bridgeRepositories(
+    scalaVersion: String,
+    extraRepositories: Seq[Repository]
+  ): Seq[Repository] =
+    if ScalaVersionUtil.isScala3Nightly(scalaVersion) then
+      (extraRepositories :+ RepositoryUtils.scala3NightlyRepository).distinct
+    else extraRepositories
 
   private[build] def toolchainRewrite(
     toolchain: ScalaToolchain
