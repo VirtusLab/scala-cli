@@ -4,9 +4,9 @@ import com.eed3si9n.expecty.Expecty.expect
 import coursier.core.{Module, ModuleName, Organization}
 import coursier.version.VersionConstraint
 
-import scala.build.Artifacts
 import scala.build.Artifacts.ScalaToolchain
 import scala.build.options.ScalaOptions
+import scala.build.{Artifacts, RepositoryUtils}
 
 class ArtifactsTests extends TestUtil.ScalaCliBuildSuite {
 
@@ -148,5 +148,28 @@ class ArtifactsTests extends TestUtil.ScalaCliBuildSuite {
       Seq(module("org.scala-lang", "scala3-library_3"))
     )
     expect(duplicated.isEmpty)
+  }
+
+  private val nightlyRepository = RepositoryUtils.scala3NightlyRepository
+  private val userRepository    = coursier.MavenRepository("https://example.com/maven")
+
+  for scalaVersion <- Seq("3.10.1", "3.10.2-RC2", "3.3.7") do
+    test(s"the Scala $scalaVersion bridge isn't fetched from the nightly repository") {
+      val repositories = Artifacts.bridgeRepositories(scalaVersion, Seq(userRepository))
+      expect(repositories == Seq(userRepository))
+    }
+
+  for scalaVersion <- Seq("3.8.0-RC1-bin-20250825-ee2f641-NIGHTLY", "3.nightly") do
+    test(s"the Scala $scalaVersion bridge is fetched from the nightly repository") {
+      val repositories = Artifacts.bridgeRepositories(scalaVersion, Seq(userRepository))
+      expect(repositories == Seq(userRepository, nightlyRepository))
+    }
+
+  test("the nightly repository isn't added twice for the bridge") {
+    val repositories = Artifacts.bridgeRepositories(
+      "3.8.0-RC1-bin-20250825-ee2f641-NIGHTLY",
+      Seq(nightlyRepository, userRepository)
+    )
+    expect(repositories == Seq(nightlyRepository, userRepository))
   }
 }

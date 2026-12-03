@@ -41,6 +41,7 @@ env:
   # a Scala CLI-specific one yet (versions are left out, so that it doesn't go stale). Drop this, and
   # the -Dcoursier.http.agent=… arguments using it, once the CI uses a Scala CLI release that does.
   SCALA_CLI_CI_USER_AGENT: "Scala-CLI (+https://github.com/VirtusLab/scala-cli; ci) Coursier"
+  CACHE_MODE: ${{ github.event_name == 'pull_request' && 'read' || '' }}
 
 jobs:
   test-fish-shell:
@@ -60,7 +61,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -93,7 +96,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -113,7 +118,7 @@ jobs:
       run: .github/scripts/build-website.sh
     - name: Verify release notes formatting
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/process_release_notes.sc verify website/docs/release_notes.md
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/process_release_notes.sc verify website/docs/release_notes.md
     - name: Test documentation
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i 'docs-tests[]'.test
@@ -144,7 +149,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -157,7 +164,7 @@ jobs:
       run: ./mill -i __.checkNativeImageConfFormat
     - name: Check for cross Scala version conflicts
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/check-cross-version-deps.sc
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/check-cross-version-deps.sc
     - name: Scalafix check
       if: env.SHOULD_RUN == 'true'
       run: |
@@ -184,13 +191,14 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         # this job doesn't run Mill: keep its cache apart from the one of the jobs that do,
         # so that it doesn't save a cache lacking Mill, Bloop, etc. under their key first
         extraKey: no-mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
-    - run: scala-cli fmt . --check
+    - run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" fmt . --check
       if: env.SHOULD_RUN == 'true'
 
   reference-doc:
@@ -238,7 +246,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -276,6 +286,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         # this job doesn't run Mill: keep its cache apart from the one of the jobs that do,
         # so that it doesn't save a cache lacking Mill, Bloop, etc. under their key first
@@ -286,4 +297,4 @@ jobs:
         jvm: "zulu:25"
     - name: Try to export to SBT
       if: env.SHOULD_RUN == 'true'
-      run: scala-cli --power export --sbt .
+      run: scala-cli --power "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" export --sbt .

@@ -32,6 +32,7 @@ env:
   # a Scala CLI-specific one yet (versions are left out, so that it doesn't go stale). Drop this, and
   # the -Dcoursier.http.agent=… arguments using it, once the CI uses a Scala CLI release that does.
   SCALA_CLI_CI_USER_AGENT: "Scala-CLI (+https://github.com/VirtusLab/scala-cli; ci) Coursier"
+  CACHE_MODE: ${{ github.event_name == 'pull_request' && 'read' || '' }}
 
 jobs:
   generate-mostly-static-launcher:
@@ -51,7 +52,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -89,7 +92,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -101,7 +106,7 @@ jobs:
         path: artifacts/
     - name: Build slim docker image
       if: env.SHOULD_RUN == 'true'
-      run: .github/scripts/generate-slim-docker-image.sh
+      run: .github/scripts/generate-slim-docker-image.sh artifacts/scala-cli-x86_64-pc-linux-mostly-static.gz
     - uses: actions/setup-node@v7
       with:
         node-version: 24
@@ -110,7 +115,7 @@ jobs:
       run: ./mill -i integration.test.nativeMostlyStatic
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+        SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
         SCALA_CLI_IT_GROUP: 1
         SCALA_CLI_IT_SANITY: true
     - name: Docker integration tests
@@ -153,7 +158,9 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -171,7 +178,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
@@ -202,7 +209,9 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -220,7 +229,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 4
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format
@@ -251,7 +260,9 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
+          cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -269,7 +280,7 @@ jobs:
         run: ./mill -i integration.test.nativeMostlyStatic
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 6
           SCALA_CLI_IT_SANITY: true
       - name: Convert Mill test reports to JUnit XML format

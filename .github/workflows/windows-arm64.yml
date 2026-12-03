@@ -21,6 +21,9 @@ on:
         type: string
         required: true
 
+env:
+  CACHE_MODE: ${{ github.event_name == 'pull_request' && 'read' || '' }}
+
 jobs:
   generate-jvm-launcher:
     timeout-minutes: 60
@@ -39,7 +42,9 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
+        cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
