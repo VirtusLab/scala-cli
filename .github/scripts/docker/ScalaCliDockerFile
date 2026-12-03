@@ -1,6 +1,9 @@
 FROM debian:stable-slim
 RUN apt update && apt install build-essential libz-dev clang procps -y
 ADD scala-cli /usr/bin/
+# Only set when building on CI (see generate-docker-image.sh). A build argument, unlike ENV, isn't
+# kept in the image.
+ARG CI
 RUN \
  echo "println(1)" | scala-cli -S 3 - -v -v -v && \
  echo "println(1)" | scala-cli -S 2.13 - -v -v -v && \

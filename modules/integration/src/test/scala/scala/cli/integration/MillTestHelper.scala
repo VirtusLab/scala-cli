@@ -31,6 +31,23 @@ trait MillTestHelper {
   protected def millCommand(root: os.Path, args: String*): os.proc = {
     val millProjectDir = root / millOutputDir
     if os.isDir(millProjectDir) then writeMillJvmOpts(millProjectDir)
-    os.proc(millProjectDir / millLauncher, args)
+    val launcher = millProjectDir / millLauncher
+    os.proc(if Properties.isWin then windowsMillLauncher(launcher) else launcher, args)
   }
+
+  // The Windows CI jobs set COURSIER_JNI=force for the tests (via SCALA_CLI_IT_COURSIER_JNI), which
+  // breaks Mill: it loads coursier from several class loaders, and the second load of the JNI DLL
+  // fails with "already loaded in another classloader", rather than falling back as it does when
+  // JNI isn't forced. COURSIER_JNI takes precedence over the coursier.jni Java property, so it has
+  // to be unset in the environment of Mill.
+  private def windowsMillLauncher(launcher: os.Path): os.Path =
+    os.temp(
+      s"""@echo off
+         |set COURSIER_JNI=
+         |call "$launcher" %*
+         |exit /b %ERRORLEVEL%
+         |""".stripMargin,
+      prefix = "mill-",
+      suffix = ".bat"
+    )
 }

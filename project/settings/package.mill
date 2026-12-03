@@ -162,6 +162,24 @@ def cs: T[String] = Task(persistent = true) {
   else downloadOpt().getOrElse(fromPath("cs")): String
 }
 
+/** `User-Agent` of the coursier CLI when the build runs it.
+  *
+  * Maven Central rate-limits generic coursier traffic, and asks tools to identify themselves (see
+  * https://central.sonatype.org/faq/429-error/ and
+  * https://github.com/coursier/coursier/discussions/3841). Same identity as
+  * `scala.build.internal.CoursierUserAgent` and the `mill` / `millw` scripts, without versions the
+  * build doesn't track for the coursier CLI.
+  */
+def csUserAgent: String =
+  val comments = "+https://github.com/VirtusLab/scala-cli" +:
+    (if System.getenv("CI") != null then Seq("ci") else Nil)
+  s"Scala-CLI (${comments.mkString("; ")}) Coursier"
+
+/** Command running the coursier CLI from [[cs]], sending [[csUserAgent]]. The `-J` prefix works for
+  * both its native and JVM launchers.
+  */
+def csCommand(cs: String): Seq[String] = Seq(cs, s"-J-Dcoursier.http.agent=$csUserAgent")
+
 def platformExecutableJarExtension: String = if (Properties.isWin) ".bat" else ""
 
 lazy val arch = sys.props("os.arch").toLowerCase(java.util.Locale.ROOT) match {
@@ -259,7 +277,7 @@ trait CliLaunchers extends SbtModule { self =>
     private def copyCsjniutilTo(cs: String, destDir: os.Path, workspace: os.Path): Unit = {
       val jniUtilsVersion = Deps.jniUtils.dep.versionConstraint.asString
       val libRes          = os.proc(
-        cs,
+        csCommand(cs),
         "fetch",
         "--intransitive",
         s"io.get-coursier.jniutils:windows-jni-utils:$jniUtilsVersion,classifier=x86_64-pc-win32,ext=lib,type=lib",
@@ -288,7 +306,7 @@ trait CliLaunchers extends SbtModule { self =>
           sys.error("Cannot determine CPU architecture")
       }
       val libRes = os.proc(
-        cs,
+        csCommand(cs),
         "fetch",
         "--intransitive",
         s"org.virtuslab.scala-cli:libsodiumjni:$libsodiumjniVersion,classifier=$classifier,ext=$ext,type=$ext",
@@ -305,14 +323,15 @@ trait CliLaunchers extends SbtModule { self =>
       // The release archive, rather than the -stable one, which gets rebuilt under the same URL
       val url =
         s"https://download.libsodium.org/libsodium/releases/libsodium-$libsodiumVersion-msvc.zip"
-      val zip       = os.Path(os.proc(cs, "get", url).call().out.trim(), workspace)
+      val zip       = os.Path(os.proc(csCommand(cs), "get", url).call().out.trim(), workspace)
       val zipSha256 =
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(os.read.bytes(zip)))
       if (zipSha256 != libsodiumMsvcZipSha256)
         sys.error(
           s"Unexpected SHA-256 for $url ($zip): got $zipSha256, expected $libsodiumMsvcZipSha256"
         )
-      val dir      = os.Path(os.proc(cs, "get", "--archive", url).call().out.trim(), workspace)
+      val dir =
+        os.Path(os.proc(csCommand(cs), "get", "--archive", url).call().out.trim(), workspace)
       val msvcArch = if (isArmArchitecture) "ARM64" else "x64"
       os.copy.over(
         dir / "libsodium" / msvcArch / "Release" / "v143" / "static" / "libsodium.lib",
@@ -329,7 +348,7 @@ trait CliLaunchers extends SbtModule { self =>
       System.err.println(
         s"Sourcing libsodium from alpine $alpineVersion apk... ($libsodiumAlpineAddress)"
       )
-      val arcPath = os.proc(cs, "get", libsodiumAlpineAddress).call().out.trim()
+      val arcPath = os.proc(csCommand(cs), "get", libsodiumAlpineAddress).call().out.trim()
       System.err.println(s"Downloaded alpine libsodium apk to $arcPath")
       val tmpDir = os.temp.dir(prefix = "libsodium-static")
       System.err.println(s"Extracting libsodium static lib to $tmpDir...")
@@ -482,7 +501,7 @@ trait CliLaunchers extends SbtModule { self =>
     val mainClass0  = mainClass().getOrElse(sys.error("No main class"))
     val graalVmHome = Option(System.getenv("GRAALVM_HOME")).getOrElse {
       import sys.process._
-      Seq(cs(), "java-home", "--jvm", deps.graalVmJvmId).!!.trim
+      (csCommand(cs()) ++ Seq("java-home", "--jvm", deps.graalVmJvmId)).!!.trim
     }
     val outputDir = Task.ctx().dest / "config"
     val command   = Seq(
