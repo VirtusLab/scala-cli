@@ -2,4 +2,11 @@
 # .github/cs-cache-files). Bump the number below to invalidate those caches, e.g. when one was
 # saved without things most jobs need (like Mill's daemon, coursier, Bloop), as caches are only
 # saved again when their key changes.
+#
+# The jobs running Mill share a cache with `ignoreJob: true` and `extraKey: mill`. Keep the
+# extraKey: when the exact key misses, coursier/cache-action falls back on the most recent cache
+# whose key starts with `coursier-<extraKey>-`, and a bare `coursier-` prefix also matches the
+# caches of jobs that don't run Mill (`extraKey: no-mill`) or that are keyed by job (the OS
+# package tests). Restoring one of those leaves Mill to download most of the build classpath
+# again, from many jobs at once, which gets the CI rate-limited by Maven Central (HTTP 429).
 2

@@ -15,6 +15,7 @@ jobs:
     - uses: coursier/cache-action@v9
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       with:
         jvm: "zulu:25"
@@ -61,6 +62,7 @@ jobs:
     - uses: coursier/cache-action@v9
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       with:
         jvm: "zulu:25"
@@ -154,6 +156,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -177,6 +180,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -213,6 +217,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -256,6 +261,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -297,6 +303,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -386,6 +393,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -409,6 +417,7 @@ jobs:
       - uses: coursier/cache-action@v9
         with:
           ignoreJob: true
+          extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
         with:
           jvm: "zulu:25"
@@ -446,6 +455,7 @@ jobs:
     - uses: coursier/cache-action@v9
       with:
         ignoreJob: true
+        extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
       with:
         jvm: "zulu:25"
