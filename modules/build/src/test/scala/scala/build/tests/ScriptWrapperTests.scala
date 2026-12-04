@@ -123,6 +123,19 @@ class ScriptWrapperTests extends TestUtil.ScalaCliBuildSuite with BloopServer.Su
     }
   }
 
+  for ((wrapperKind, options) <- Seq("class" -> baseOptions, "object" -> objectWrapperOptions))
+    test(s"no warnings about `$$` in $wrapperKind wrapper names for hyphenated paths") {
+      TestInputs(os.rel / "my-dir" / "my-script.sc" -> """println("Hello")""")
+        .withBuild(options.orElse(baseOptions), buildThreads, bloopConfigOpt) {
+          (_, _, maybeBuild) =>
+            val build          = maybeBuild.orThrow
+            val dollarWarnings = build.diagnostics.toSeq.flatten.map(_._2.getMessage)
+              .filter(_.contains("should not contain `$`"))
+            expect(build.success)
+            expect(dollarWarnings.isEmpty)
+        }
+    }
+
   for {
     useDirectives                    <- Seq(true, false)
     (directive, options, optionName) <- Seq(
