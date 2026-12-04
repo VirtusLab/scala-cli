@@ -31,12 +31,15 @@ object TestUtil {
   val isJvmCli: Boolean             = cliKind.startsWith("jvm")
   val isJvmBootstrappedCli: Boolean = cliKind.startsWith("jvmBootstrapped")
   val isCI: Boolean                 = System.getenv("CI") != null
-  val isAarch64: Boolean            = sys.props.get("os.arch").contains("aarch64")
-  val cliPath: String               = sys.props("test.scala-cli.path")
-  val debugPortOpt: Option[String]  = sys.props.get("test.scala-cli.debug.port")
-  val detectCliPath: String         = if (TestUtil.isNativeCli) TestUtil.cliPath else "scala-cli"
-  val cli: Seq[String]              = cliCommand(cliPath)
-  val ltsEqualsNext: Boolean        = Constants.scala3LegacyLts `equals` Constants.scala3Next
+  // set on the one CI job which runs the export tests (they are always enabled on macOS)
+  val exportTestsEnabled: Boolean =
+    Option(System.getenv("SCALA_CLI_IT_EXPORT_TESTS")).exists(_.equalsIgnoreCase("true"))
+  val isAarch64: Boolean           = sys.props.get("os.arch").contains("aarch64")
+  val cliPath: String              = sys.props("test.scala-cli.path")
+  val debugPortOpt: Option[String] = sys.props.get("test.scala-cli.debug.port")
+  val detectCliPath: String        = if (TestUtil.isNativeCli) TestUtil.cliPath else "scala-cli"
+  val cli: Seq[String]             = cliCommand(cliPath)
+  val ltsEqualsNext: Boolean       = Constants.scala3LegacyLts `equals` Constants.scala3Next
 
   /** JDK versions for which coursier's default JVM provider (Temurin on most platforms) has no
     * usable release, mapped to a provider which does have one.

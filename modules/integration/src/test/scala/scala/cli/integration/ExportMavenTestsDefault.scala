@@ -1,0 +1,3 @@
+package scala.cli.integration
+
+class ExportMavenTestsDefault extends ExportMavenTestDefinitions with TestDefault with MavenScala

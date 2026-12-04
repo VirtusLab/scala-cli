@@ -159,6 +159,8 @@ jobs:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
         SCALA_CLI_IT_GROUP: 1
+        # the export tests run real sbt / Mill / Maven builds, so only this job runs them
+        SCALA_CLI_IT_EXPORT_TESTS: true
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc linux-tests-default 'Scala CLI Linux Tests (default)' test-report.xml out/
