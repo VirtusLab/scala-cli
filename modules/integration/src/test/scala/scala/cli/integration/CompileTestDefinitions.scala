@@ -5,7 +5,6 @@ import com.eed3si9n.expecty.Expecty.expect
 import java.io.File
 
 import scala.cli.integration.TestUtil.{ProcOps, stableStdoutOf}
-import scala.cli.integration.util.BloopUtil
 import scala.concurrent.duration.DurationInt
 import scala.util.Properties
 
@@ -19,10 +18,6 @@ abstract class CompileTestDefinitions
   protected lazy val extraOptions: Seq[String] = scalaVersionArgs ++ TestUtil.extraOptions
 
   private val latestJava = Constants.allJavaVersions.max
-
-  private lazy val bloopDaemonDir = BloopUtil.bloopDaemonDir {
-    os.proc(TestUtil.cli, "--power", "directories").call().out.text()
-  }
 
   val simpleInputs: TestInputs = TestInputs(
     os.rel / "MyTests.scala" ->
@@ -436,24 +431,33 @@ abstract class CompileTestDefinitions
         ("java", 23)  -> javaJvm23Project
       )
 
+  // sourcesJvm is the JVM version that introduced the APIs used by the sources
   {
     val legacyJvms  = List(8, 11)
-    val currentJvms = List(17, 23)
+    val currentJvms = List(17, 25)
     val jvms        = if isScala38OrNewer then currentJvms else legacyJvms ++ currentJvms
     for {
-      bloopJvm                      <- jvms
       targetJvm                     <- jvms
       ((lang, sourcesJvm), project) <- inputs
-    } test(s"JvmCompatibilityTest: bloopJvm:$bloopJvm/targetJvm:$targetJvm/lang:$lang/sourcesJvm:$sourcesJvm"
+    } test(s"JvmCompatibilityTest: targetJvm:$targetJvm/lang:$lang/sourcesJvm:$sourcesJvm"
       .tag(jvmT)) {
-      compileToADifferentJvmThanBloops(
-        bloopJvm.toString,
-        targetJvm.toString,
-        targetJvm >= sourcesJvm,
-        project
-      )
+      compileToJvm(targetJvm.toString, targetJvm >= sourcesJvm, project)
     }
   }
+
+  for {
+    (bloopJvm, targetJvm) <- List(17 -> 25, 25 -> 17)
+  }
+    cleanBloopFixture.test(
+      s"JvmCompatibilityTest: compiling for JVM $targetJvm with Bloop running on JVM $bloopJvm"
+        .tag(jvmT)
+    ) { _ =>
+      scalaJvm17Project.fromRoot { root =>
+        os.proc(TestUtil.cli, "--power", "bloop", "start", "--jvm", bloopJvm.toString)
+          .call(cwd = root)
+        compileToJvm(targetJvm.toString, shouldSucceed = true, scalaJvm17Project, Some(root))
+      }
+    }
 
   test("Scala CLI should not infer scalac --release if --release is passed".tag(jvmT)) {
     scalaJvm23Project.fromRoot { root =>
@@ -462,7 +466,7 @@ abstract class CompileTestDefinitions
         "compile",
         extraOptions,
         "--jvm",
-        "23",
+        "25",
         "-release",
         "17",
         "."
@@ -472,7 +476,7 @@ abstract class CompileTestDefinitions
       System.err.println(errOutput)
       expect(errOutput.contains("OutputBin is not a member"))
       expect(errOutput.contains(
-        "Warning: different target JVM (23) and scala compiler target JVM (17) were passed."
+        "Warning: different target JVM (25) and scala compiler target JVM (17) were passed."
       ))
     }
   }
@@ -499,24 +503,13 @@ abstract class CompileTestDefinitions
       }
     }
 
-  def compileToADifferentJvmThanBloops(
-    bloopJvm: String,
+  def compileToJvm(
     targetJvm: String,
     shouldSucceed: Boolean,
-    inputs: TestInputs
+    inputs: TestInputs,
+    existingRoot: Option[os.Path] = None
   ): Unit =
-    inputs.fromRoot { root =>
-      val bloop = BloopUtil.bloop(Constants.bloopVersion, bloopDaemonDir, jvm = Some(bloopJvm))
-      bloop(Seq("exit")).call(
-        cwd = root,
-        check = false,
-        stdout = os.Inherit
-      )
-      bloop(Seq("about")).call(
-        cwd = root,
-        check = false,
-        stdout = os.Inherit
-      )
+    def run(root: os.Path): Unit =
       val res = os.proc(TestUtil.cli, "compile", extraOptions, "--jvm", targetJvm, ".")
         .call(cwd = root, check = false, stderr = os.Pipe)
       val succeeded = res.exitCode == 0
@@ -527,7 +520,10 @@ abstract class CompileTestDefinitions
           res.err.text().contains("is not a member") ||
           res.err.text().contains("cannot find symbol")
         )
-    }
+    existingRoot match
+      case Some(root) => run(root)
+      case None       => inputs.fromRoot(run)
+
   if (actualScalaVersion.startsWith("2.12"))
     test("JVM options only for JVM platform") {
       val inputs = TestInputs(os.rel / "Main.scala" -> "//> using `java-opt` \"-Xss1g\"")
