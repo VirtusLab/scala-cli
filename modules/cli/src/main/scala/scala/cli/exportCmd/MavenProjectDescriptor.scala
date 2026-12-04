@@ -163,7 +163,7 @@ final case class MavenProjectDescriptor(
         }
         else Nil
 
-        resolvedDepsWithExclusions ++ scalaDep
+        MavenProjectDescriptor.withImplicitDependencies(resolvedDepsWithExclusions, scalaDep)
       }
 
       toDependencies(
@@ -318,6 +318,31 @@ enum MavenScopes(val priority: Int, val name: String) {
   case Main     extends MavenScopes(1, "main")
   case Test     extends MavenScopes(2, "test")
   case Provided extends MavenScopes(3, "provided")
+}
+
+object MavenProjectDescriptor {
+
+  /** Adds the dependencies Scala CLI always declares (Scala library and compiler) to the user's
+    * ones, without declaring any artifact twice: Maven rejects a `pom.xml` listing the same
+    * `groupId:artifactId` more than once. The user's entry wins (keeping its version and
+    * exclusions), widened to the scope of the implicit one when that one is broader.
+    */
+  def withImplicitDependencies(
+    userDependencies: Seq[MavenLibraryDependency],
+    implicitDependencies: Seq[MavenLibraryDependency]
+  ): Seq[MavenLibraryDependency] = {
+    def key(dep: MavenLibraryDependency) = (dep.groupId, dep.artifactId)
+    val implicitByKey                    = implicitDependencies.map(dep => key(dep) -> dep).toMap
+    val userKeys                         = userDependencies.map(key).toSet
+    val mergedUserDependencies           = userDependencies.map { dep =>
+      implicitByKey.get(key(dep)) match {
+        case Some(implicitDep) =>
+          dep.copy(scope = MavenScopes.getHighestPriorityScope(Seq(dep.scope, implicitDep.scope)))
+        case None => dep
+      }
+    }
+    mergedUserDependencies ++ implicitDependencies.filterNot(dep => userKeys.contains(key(dep)))
+  }
 }
 
 object MavenScopes {
