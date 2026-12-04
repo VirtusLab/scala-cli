@@ -20,6 +20,9 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
         Set(ScalaCliSuite.scala2Sanity, ScalaCliSuite.scala212Sanity)
       else if actualScalaVersion.startsWith("2.13.") then
         Set(ScalaCliSuite.scala2Sanity, ScalaCliSuite.scala213Sanity)
+      else if actualScalaVersion.startsWith(Constants.scala3LtsPrefix) ||
+        actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix)
+      then Set(ScalaCliSuite.ltsSanity)
       else Set.empty
     )
 

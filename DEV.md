@@ -310,9 +310,10 @@ Just add it to your PATH to get the already-released-scala-cli experience.
 On pull requests, the CI workflow detects which files changed and skips jobs that are not relevant.
 Pushes to `main`, `v*` tags, and manual dispatches run everything, except for the opt-in jobs
 listed below (`[test_legacy_lts]`, `[test_lts_all_platforms]`), which only ever run on pull requests.
-Sanity jobs (macOS, static, mostly-static, JVM bootstrapped, Scala 2.12 and 2.13) only run tests
-tagged as sanity there as well; the Scala 2 ones can be made to run everything on pull requests only,
-with the `[test_all_scala_2*]` keywords below.
+Sanity jobs (macOS, static, mostly-static, JVM bootstrapped, Scala 2.12 and 2.13, and the Scala 3
+LTS groups on the JVM launcher) only run tests tagged as sanity there as well; the Scala 2 and JVM
+LTS ones can be made to run everything on pull requests only, with the keywords below.
+The full Scala 3.9 LTS and 3.3 LTS groups always run on the native Linux launcher.
 
 ### Override keywords
 
@@ -326,8 +327,8 @@ these keywords anywhere in the PR body (description):
 | `[test_integration]` | Force JVM integration tests |
 | `[test_docs]` | Force documentation tests |
 | `[test_format]` | Force format and scalafix checks |
-| `[test_legacy_lts]` | Run Scala 3.3 (legacy) LTS native integration tests on all platforms (the JVM ones always run). PRs only; also enabled by `[test_all]` |
-| `[test_lts_all_platforms]` | Run Scala 3.9 LTS native integration tests on platforms other than Linux and Windows. PRs only; also enabled by `[test_all]` |
+| `[test_legacy_lts]` | Run Scala 3.3 (legacy) LTS native integration tests on all platforms (the Linux ones always run), and run all of them on the JVM launcher rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
+| `[test_lts_all_platforms]` | Run Scala 3.9 LTS native integration tests on platforms other than Linux and Windows, and run all of them on the JVM launcher rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
 | `[test_all_scala_2]` | Run all the integration tests in the Scala 2.12 and 2.13 jobs, rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
 | `[test_all_scala_2_12]` | Run all the integration tests in the Scala 2.12 jobs, rather than just the sanity ones. PRs only |
 | `[test_all_scala_2_13]` | Run all the integration tests in the Scala 2.13 jobs, rather than just the sanity ones. PRs only |

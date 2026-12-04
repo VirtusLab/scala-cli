@@ -19,7 +19,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   protected lazy val extraOptions: Seq[String] = scalaVersionArgs ++ TestUtil.extraOptions
   protected lazy val node: String              = TestUtil.fromPath("node").getOrElse("node")
 
-  test("simple script") {
+  test("simple script".ltsSanity) {
     val fileName = "simple.sc"
     val message  = "Hello"
     val inputs   = TestInputs(

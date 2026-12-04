@@ -24,7 +24,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("simple script") {
+  test("simple script".ltsSanity) {
     simpleScriptTest()
   }
 

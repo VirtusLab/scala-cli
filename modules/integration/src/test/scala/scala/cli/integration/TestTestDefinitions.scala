@@ -286,7 +286,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
          |""".stripMargin
   )
 
-  test("successful test") {
+  test("successful test".ltsSanity) {
     successfulTestInputs().fromRoot { root =>
       val output = os.proc(TestUtil.cli, "test", extraOptions, ".").call(cwd = root).out.text()
       expect(output.contains("Hello from tests"))

@@ -17,7 +17,7 @@ abstract class DocTestDefinitions
     scopeDescription = scopeOpts.headOption.getOrElse("main")
     testName         = s"generate static scala doc ($scopeDescription)"
   }
-    test(if useTestScope then munit.TestOptions(testName) else testName.scala2Sanity) {
+    test(if useTestScope then munit.TestOptions(testName) else testName.scala2Sanity.ltsSanity) {
       val dest   = os.rel / "doc-static"
       val inputs = TestInputs(
         os.rel / "lib" / "Messages.scala" ->

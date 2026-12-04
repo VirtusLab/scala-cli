@@ -18,7 +18,10 @@ trait RunLtsTagTestDefinitions { this: RunTestDefinitions =>
       (s"$legacyLtsPrefix.lts", legacyLtsPrefix, legacyLts)
     ).distinct
   }
-    test(s"Scala $tag points to the latest stable $expectedPrefix version") {
+    test {
+      val name = s"Scala $tag points to the latest stable $expectedPrefix version"
+      if tag == "lts" then name.ltsSanity else munit.TestOptions(name)
+    } {
       TestInputs.empty.fromRoot { root =>
         val version = getScalaVersion(tag, root)
         expect(version.startsWith(s"$expectedPrefix."))

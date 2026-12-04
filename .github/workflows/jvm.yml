@@ -26,6 +26,12 @@ on:
       test_all_scala_2_13:
         type: string
         required: true
+      test_lts_all_platforms:
+        type: string
+        required: true
+      test_legacy_lts:
+        type: string
+        required: true
 
 env:
   # coursier User-Agent for the released Scala CLI installed by scala-cli-setup, which doesn't send
@@ -289,7 +295,7 @@ jobs:
     steps:
       - name: Log skip reason
         if: env.SHOULD_RUN != 'true'
-        run: echo "Skipping JVM integration tests (Scala 3.9 LTS) -- changes do not affect compiled code or CI."
+        run: echo "Skipping JVM integration tests (Scala 3.9 LTS, sanity) -- changes do not affect compiled code or CI."
       - uses: actions/checkout@v7
         if: env.SHOULD_RUN == 'true'
         with:
@@ -318,9 +324,12 @@ jobs:
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 4
+          # the full Scala 3.9 LTS group runs on the native Linux launcher; on the JVM launcher
+          # it only runs in full with [test_lts_all_platforms]
+          SCALA_CLI_IT_SANITY: ${{ inputs.test_lts_all_platforms != 'true' }}
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-lts 'Scala CLI JVM Tests (Scala 3.9 LTS)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-lts 'Scala CLI JVM Tests (Scala 3.9 LTS${{ inputs.test_lts_all_platforms != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
@@ -336,7 +345,7 @@ jobs:
     steps:
       - name: Log skip reason
         if: env.SHOULD_RUN != 'true'
-        run: echo "Skipping JVM integration tests (Scala 3.3 LTS) -- changes do not affect compiled code or CI."
+        run: echo "Skipping JVM integration tests (Scala 3.3 LTS, sanity) -- changes do not affect compiled code or CI."
       - uses: actions/checkout@v7
         if: env.SHOULD_RUN == 'true'
         with:
@@ -365,9 +374,12 @@ jobs:
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 6
+          # the full Scala 3.3 LTS group runs on the native Linux launcher; on the JVM launcher
+          # it only runs in full with [test_legacy_lts]
+          SCALA_CLI_IT_SANITY: ${{ inputs.test_legacy_lts != 'true' }}
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-legacy-lts 'Scala CLI JVM Tests (Scala 3.3 LTS)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-legacy-lts 'Scala CLI JVM Tests (Scala 3.3 LTS${{ inputs.test_legacy_lts != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
