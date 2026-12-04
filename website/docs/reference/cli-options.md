@@ -388,7 +388,7 @@ Version of SBT to be used for the export (2.0.12 by default)
 
 ### `--mill-version`
 
-Version of Mill to be used for the export (1.4.0 by default)
+Version of Mill to be used for the export (1.4.1 by default)
 
 ### `--mvn-version`
 
