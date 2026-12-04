@@ -275,7 +275,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
   else
-    test("warn when main.sc file is used together with other scripts") {
+    test("warn when main.sc file is used together with other scripts".scala2Sanity) {
       val message = "Hello"
       val inputs  = TestInputs(
         os.rel / "message.sc" ->
@@ -863,7 +863,10 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       useObjectWrapper <- Seq(true, false)
       wrapperType = if (useObjectWrapper) "object" else "App"
     }
-      test(s"$wrapperType script wrapper satisfies strict compiler flags") {
+      test {
+        val name = s"$wrapperType script wrapper satisfies strict compiler flags"
+        if useObjectWrapper then name.scala2Sanity else munit.TestOptions(name)
+      } {
         val expectedMessage = "Hello"
         val sourceFileName  = "strictClassWrapper.sc"
         val warningOptions  =

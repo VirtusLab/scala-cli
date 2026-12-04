@@ -508,12 +508,12 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (!Properties.isWin && actualScalaVersion.startsWith("2.13")) {
-    test("simple native") {
+    test("simple native".scala213Sanity) {
       TestUtil.retryOnCi() {
         simpleNativeTest()
       }
     }
-    test("dynamic library native") {
+    test("dynamic library native".scala213Sanity) {
       TestUtil.retryOnCi() {
         libraryNativeTest(shared = true)
       }
@@ -1397,7 +1397,9 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (actualScalaVersion.startsWith("2")) {
-    test("resolution is kept for assemblies with provided spark deps (packaging.provided)") {
+    test(
+      "resolution is kept for assemblies with provided spark deps (packaging.provided)".scala2Sanity
+    ) {
       TestUtil.retryOnCi() {
         val msg       = "Hello"
         val inputPath = os.rel / "Hello.scala"

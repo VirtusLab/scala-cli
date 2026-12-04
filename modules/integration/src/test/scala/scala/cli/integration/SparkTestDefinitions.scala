@@ -159,7 +159,10 @@ abstract class SparkTestDefinitions extends ScalaCliSuite with TestScalaVersionA
     withTestScope <- Seq(true, false)
     scopeDescription = if (withTestScope) "test scope" else "main scope"
     if !Properties.isMac // TODO: https://github.com/VirtusLab/scala-cli/issues/3841
-  } test(s"run spark 3.3 standalone ($scopeDescription)") {
+  } test {
+    val name = s"run spark 3.3 standalone ($scopeDescription)"
+    if withTestScope then munit.TestOptions(name) else name.scala2Sanity
+  } {
     simpleRunStandaloneSparkJobTest(
       actualScalaVersion,
       "3.3.0",

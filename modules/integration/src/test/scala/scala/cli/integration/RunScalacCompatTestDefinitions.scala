@@ -60,7 +60,7 @@ trait RunScalacCompatTestDefinitions {
   }
 
   if (actualScalaVersion.startsWith("2.12."))
-    test("Command-line -X scalac options") {
+    test("Command-line -X scalac options".scala212Sanity) {
       commandLineScalacXOption()
     }
 
@@ -109,7 +109,7 @@ trait RunScalacCompatTestDefinitions {
   }
 
   if (actualScalaVersion.startsWith("2."))
-    test("Command-line -Y scalac options") {
+    test("Command-line -Y scalac options".scala2Sanity) {
       commandLineScalacYOption()
     }
 
@@ -438,6 +438,11 @@ trait RunScalacCompatTestDefinitions {
             ".",
             "-S",
             scala212VersionString,
+            // Scala 2.12 versions this old predate JDK 9 support, so they can only compile
+            // on JDK 8, and Bloop doesn't run on it
+            "--server=false",
+            "--jvm",
+            "8",
             TestUtil.extraOptions
           )(cwd = root)
         expect(res == scala212VersionString)
@@ -450,9 +455,11 @@ trait RunScalacCompatTestDefinitions {
       if (TestUtil.isCI && Properties.isMac && TestUtil.isNativeCli) test(
         s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly".flaky
       )(verifyScala212VersionCompiles(scalaPatchVersion))
-      else test(
-        s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly"
-      )(verifyScala212VersionCompiles(scalaPatchVersion))
+      else test {
+        val name =
+          s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly"
+        if scalaPatchVersion == "1" then name.scala212Sanity else munit.TestOptions(name)
+      }(verifyScala212VersionCompiles(scalaPatchVersion))
     }
 
   test("scalac verbose") {

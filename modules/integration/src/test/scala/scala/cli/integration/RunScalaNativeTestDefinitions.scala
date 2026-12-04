@@ -252,7 +252,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
 
   // TODO: make nice messages that the scenario is unsupported with 2.12
   if (actualScalaVersion.startsWith("2.13"))
-    test("Directory native") {
+    test("Directory native".scala213Sanity) {
       TestUtil.retryOnCi()(directoryNative())
     }
 

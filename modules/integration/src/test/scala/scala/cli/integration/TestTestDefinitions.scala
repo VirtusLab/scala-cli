@@ -359,7 +359,10 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       }
     }
 
-  if (actualScalaVersion.startsWith("2"))
+  if (
+    actualScalaVersion.startsWith("2") ||
+    actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix)
+  )
     test("successful test JVM 8") {
       successfulTestInputs().fromRoot { root =>
         val output =
@@ -731,7 +734,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-  if scalaVersionOpt.isEmpty then
+  if scalaVersionArgs.isEmpty then
     for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
     do
       test(s"pure Java (java-test-runner) JUnit 5 (Jupiter) on Java $javaVersion") {
@@ -796,7 +799,10 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   for ((platformName, platformArgs) <- platforms)
-    test(s"test framework arguments $platformName") {
+    test {
+      val name = s"test framework arguments $platformName"
+      if platformName == "native" then name.scala2Sanity else munit.TestOptions(name)
+    } {
       TestUtil.retryOnCi() {
         val inputs = TestInputs(
           os.rel / "MyTests.test.scala" ->

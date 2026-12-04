@@ -482,7 +482,7 @@ abstract class CompileTestDefinitions
   }
 
   if (actualScalaVersion.startsWith("2.1"))
-    test("warn for different target JVMs in --jvm, -target:x and -release".tag(jvmT)) {
+    test("warn for different target JVMs in --jvm, -target:x and -release".tag(jvmT).scala2Sanity) {
       scalaJvm8Project.fromRoot { root =>
         val res = os.proc(
           TestUtil.cli,
@@ -524,7 +524,7 @@ abstract class CompileTestDefinitions
       case Some(root) => run(root)
       case None       => inputs.fromRoot(run)
 
-  if (actualScalaVersion.startsWith("2.12"))
+  if (scalaVersionArgs.isEmpty)
     test("JVM options only for JVM platform") {
       val inputs = TestInputs(os.rel / "Main.scala" -> "//> using `java-opt` \"-Xss1g\"")
       inputs.fromRoot { root =>
@@ -557,7 +557,7 @@ abstract class CompileTestDefinitions
     }
 
   if (actualScalaVersion.startsWith("2."))
-    test("no duplicates in class path") {
+    test("no duplicates in class path".scala2Sanity) {
       noDuplicatesInClassPathTest()
     }
   def noDuplicatesInClassPathTest(): Unit = {

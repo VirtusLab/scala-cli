@@ -359,24 +359,21 @@ abstract class RunTestDefinitions
       TestUtil.cs,
       "fetch",
       "--intransitive",
-      "com.chuusai::shapeless:2.3.9",
-      "--scala",
-      actualScalaVersion
+      "org.apache.commons:commons-lang3:3.17.0"
     )
-    val shapelessJar = stableStdoutOf(cmd)()
-    expect(os.isFile(os.Path(shapelessJar, os.pwd)))
+    val libraryJar = stableStdoutOf(cmd)()
+    expect(os.isFile(os.Path(libraryJar, os.pwd)))
 
     val inputs = TestInputs(
       os.rel / "test.sc" ->
-        """val shapelessFound =
-          |  try Thread.currentThread().getContextClassLoader.loadClass("shapeless.HList") != null
+        """val libraryFound =
+          |  try Thread.currentThread().getContextClassLoader.loadClass("org.apache.commons.lang3.StringUtils") != null
           |  catch { case _: ClassNotFoundException => false }
-          |println(if (shapelessFound) "Hello with " + "shapeless" else "Hello from " + "test")
+          |println(if (libraryFound) "Hello with " + "commons-lang3" else "Hello from " + "test")
           |""".stripMargin,
       os.rel / "Other.scala" ->
         """object Other {
-          |  import shapeless._
-          |  val l = 2 :: "a" :: HNil
+          |  val s = org.apache.commons.lang3.StringUtils.capitalize("a")
           |}
           |""".stripMargin
     )
@@ -386,22 +383,22 @@ abstract class RunTestDefinitions
         extraOptions,
         ".",
         "--extra-jar",
-        shapelessJar
+        libraryJar
       )(cwd = root)
-      expect(baseOutput == "Hello with shapeless")
+      expect(baseOutput == "Hello with commons-lang3")
       val output = stableStdoutOf(
         TestUtil.cli,
         extraOptions,
         ".",
         "--compile-only-jar",
-        shapelessJar
+        libraryJar
       )(cwd = root)
       expect(output == "Hello from test")
     }
   }
 
-  // TODO Adapt this test to Scala 3
-  if (actualScalaVersion.startsWith("2."))
+  // not Scala version specific, as it uses a Java library
+  if (scalaVersionArgs.isEmpty)
     test("Compile-time only JARs") {
       compileTimeOnlyJars()
     }
@@ -437,16 +434,15 @@ abstract class RunTestDefinitions
       val directiveName = if (compileOnly) "compileOnly.dep" else "dep"
       TestInputs(
         os.rel / "test.sc" ->
-          s"""//> using $directiveName com.chuusai::shapeless:2.3.10
-             |val shapelessFound =
-             |  try Thread.currentThread().getContextClassLoader.loadClass("shapeless.HList") != null
+          s"""//> using $directiveName org.apache.commons:commons-lang3:3.17.0
+             |val libraryFound =
+             |  try Thread.currentThread().getContextClassLoader.loadClass("org.apache.commons.lang3.StringUtils") != null
              |  catch { case _: ClassNotFoundException => false }
-             |println(if (shapelessFound) "Hello with " + "shapeless" else "Hello from " + "test")
+             |println(if (libraryFound) "Hello with " + "commons-lang3" else "Hello from " + "test")
              |""".stripMargin,
         os.rel / "Other.scala" ->
           """object Other {
-            |  import shapeless._
-            |  val l = 2 :: "a" :: HNil
+            |  val s = org.apache.commons.lang3.StringUtils.capitalize("a")
             |}
             |""".stripMargin
       )
@@ -454,7 +450,7 @@ abstract class RunTestDefinitions
 
     inputs(compileOnly = false).fromRoot { root =>
       val baseOutput = stableStdoutOf(TestUtil.cli, extraOptions, ".")(cwd = root)
-      expect(baseOutput == "Hello with shapeless")
+      expect(baseOutput == "Hello with commons-lang3")
     }
     inputs(compileOnly = true).fromRoot { root =>
       val output = stableStdoutOf(TestUtil.cli, extraOptions, ".")(cwd = root)
@@ -462,7 +458,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  if (actualScalaVersion.startsWith("2."))
+  if (scalaVersionArgs.isEmpty)
     test("Compile-time only dep") {
       compileTimeOnlyDep()
     }
@@ -2405,7 +2401,7 @@ abstract class RunTestDefinitions
         // ensure extra options use an announced Scala version
         val customExtraOptions: Seq[String] =
           if (
-            scalaVersionOpt.isEmpty &&
+            scalaVersionArgs.isEmpty &&
             Constants.scala3Next != Constants.scala3NextAnnounced
           )
             extraOptions ++ Seq("--scala", actualAnnouncedScalaVersion)
