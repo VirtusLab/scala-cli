@@ -136,3 +136,37 @@ jobs:
     if: github.event_name == 'push'
     uses: ./.github/workflows/release.yml
     secrets: inherit
+
+  # Single top-level job meant to be marked as required on GitHub, as jobs nested in reusable workflows cannot be.
+  # It has to depend on every other top-level job in this workflow.
+  all-succeeded:
+    needs: [changes, jvm, linux, macos, windows, windows-arm64, static, mostly-static, misc, release]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that all jobs succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          # Jobs which are legitimately skipped in the current context
+          # (`release` only runs on push events, i.e. on `main` and tags)
+          SKIPPABLE: ${{ github.event_name != 'push' && 'release' || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          failed=$(echo "$NEEDS" | jq -r --arg skippable "$SKIPPABLE" '
+            ($skippable | split(" ") | map(select(. != ""))) as $skip
+            | [
+                to_entries[]
+                | select(
+                    .value.result != "success"
+                    and ((.value.result == "skipped" and (.key | IN($skip[]))) | not)
+                  )
+                | .key
+              ]
+            | join(", ")')
+          if [ -n "$failed" ]; then
+            echo "::error::The following jobs did not succeed: $failed"
+            exit 1
+          fi
+          echo "All jobs succeeded."
