@@ -1,13 +1,13 @@
 @echo off
 
 rem Mill Build Tool: https://github.com/com-lihaoyi/mill
-rem Download: https://repo1.maven.org/maven2/com/lihaoyi/mill-dist/1.4.0/mill-dist-1.4.0-mill.bat
+rem Download: https://repo1.maven.org/maven2/com/lihaoyi/mill-dist/1.4.1/mill-dist-1.4.1-mill.bat
 rem Documentation: https://mill-build.org/mill/cli/installation-ide.html#_bootstrap_scripts
-rem Script Version: 1.4.0
+rem Script Version: 1.4.1
 
 setlocal enabledelayedexpansion
 
-if [!DEFAULT_MILL_VERSION!]==[] ( set "DEFAULT_MILL_VERSION=1.4.0" )
+if [!DEFAULT_MILL_VERSION!]==[] ( set "DEFAULT_MILL_VERSION=1.4.1" )
 
 if [!MILL_GITHUB_RELEASE_CDN!]==[] ( set "MILL_GITHUB_RELEASE_CDN=" )
 
@@ -149,14 +149,6 @@ set MILL=%MILL_FINAL_DOWNLOAD_FOLDER%\!MILL_FULL_VERSION!!MILL_DOWNLOAD_EXT!
 
 set MILL_RESOLVE_DOWNLOAD=
 
-rem Maven Central answers a generic User-Agent, such as curl's, with 429.
-rem https://central.sonatype.org/faq/429-error/
-rem https://github.com/coursier/coursier/discussions/3841
-rem Same identity as scala.build.internal.CoursierUserAgent, without versions this script doesn't know.
-rem Set outside the download block: a parenthesis in the agent would close that block.
-set "MILL_DOWNLOAD_USER_AGENT=Scala-CLI (+https://github.com/VirtusLab/scala-cli) Coursier"
-if defined CI set "MILL_DOWNLOAD_USER_AGENT=Scala-CLI (+https://github.com/VirtusLab/scala-cli; ci) Coursier"
-
 if not exist "%MILL%" (
   set MILL_RESOLVE_DOWNLOAD=true
 ) else (
@@ -259,7 +251,8 @@ if [!MILL_RESOLVE_DOWNLOAD!]==[true] (
 
     echo Downloading mill !MILL_VERSION! from !MILL_DOWNLOAD_URL! ... 1>&2
 
-    curl -f -L -A "!MILL_DOWNLOAD_USER_AGENT!" "!MILL_DOWNLOAD_URL!" -o "!MILL_TEMP_DOWNLOAD_FILE!"
+    rem https://central.sonatype.org/faq/429-tooling-provider/#identify-your-tool-in-the-user-agent
+    curl -f -L -A "mill.bat/1.4 curl" "!MILL_DOWNLOAD_URL!" -o "!MILL_TEMP_DOWNLOAD_FILE!"
 
     if not exist "%MILL_FINAL_DOWNLOAD_FOLDER%" mkdir "%MILL_FINAL_DOWNLOAD_FOLDER%"
     move /y "!MILL_TEMP_DOWNLOAD_FILE!" "%MILL%"
