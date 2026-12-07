@@ -40,6 +40,9 @@ class CompromisedCaTests extends ScalaCliSuite:
         val repoOptions = (controlRepo :: compromisedRepos).flatMap(repo => Seq("-r", repo))
         val res         = os.proc(
           TestUtil.cli,
+          // a rejected certificate stays rejected: retrying each handshake (5 times by default)
+          // only made this take over 2 minutes on the CI, without changing the outcome
+          "-Dcoursier.exception-retry=0",
           "compile",
           ".",
           "--server=false",
