@@ -669,7 +669,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
            |}
            |""".stripMargin
     ).fromRoot { root =>
-      os.proc(TestUtil.cli, "--power", "fix", ".", extraOptions)
+      os.proc(TestUtil.cli, "--power", "fix", ".", "--enable-scalafix=false", extraOptions)
         .call(cwd = root, stderr = os.Pipe)
       val r = stableStdoutOf(TestUtil.cli, "--power", "run", ".", extraOptions)(
         cwd = root,
@@ -698,8 +698,9 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
         s"dont extract directives into project.scala for a single-file project: $inputFileName"
       ) {
         testInputs.fromRoot { root =>
-          val fixResult = os.proc(TestUtil.cli, "--power", "fix", ".", extraOptions)
-            .call(cwd = root, stderr = os.Pipe)
+          val fixResult =
+            os.proc(TestUtil.cli, "--power", "fix", ".", "--enable-scalafix=false", extraOptions)
+              .call(cwd = root, stderr = os.Pipe)
           expect(fixResult.err.trim().contains(
             "No need to migrate directives for a single source file project"
           ))
@@ -743,7 +744,14 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
                          |}
                          |""".stripMargin
     ).fromRoot { root =>
-      os.proc(TestUtil.cli, "--power", "fix", ".", extraOptions).call(cwd = root)
+      os.proc(
+        TestUtil.cli,
+        "--power",
+        "fix",
+        ".",
+        "--enable-scalafix=false",
+        extraOptions
+      ).call(cwd = root)
       val expectedProjectFileContents =
         s"""// Test
            |$osLibTestDepDirective

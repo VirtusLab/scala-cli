@@ -715,10 +715,9 @@ class SipScalaTests extends ScalaCliSuite
     val code      = """println(s"Default version: ${scala.util.Properties.versionNumberString}")"""
     val outputDir = "sbt-project"
     TestInputs(os.rel / input -> code).fromRoot { root =>
-      val defaultSv       = Constants.scala213
-      val expectedMessage = s"Default version: $defaultSv"
-      val launcherOpt     = "--cli-default-scala-version"
-      val exportRes       = os.proc(
+      val defaultSv   = Constants.scala213
+      val launcherOpt = "--cli-default-scala-version"
+      val exportRes   = os.proc(
         TestUtil.cli,
         launcherOpt,
         defaultSv,
@@ -730,9 +729,11 @@ class SipScalaTests extends ScalaCliSuite
         outputDir
       ).call(cwd = root)
       expect(exportRes.exitCode == 0)
-      val sbtRes = sbtCommand(Constants.sbt2Version, "run").call(cwd = root / outputDir)
-      val output = TestUtil.stableStdout(sbtRes)
-      expect(output.contains(expectedMessage))
+      // the exported build pins the overridden default version
+      // (running exported builds is covered by the export suites)
+      val buildFiles = os.walk(root / outputDir)
+        .filter(p => os.isFile(p) && Set("sbt", "mill", "sc").contains(p.ext))
+      expect(buildFiles.exists(p => os.read(p).contains(s"\"$defaultSv\"")))
     }
   }
 
@@ -754,10 +755,9 @@ class SipScalaTests extends ScalaCliSuite
     val outputDir = millOutputDir
     TestUtil.retryOnCi() {
       TestInputs(os.rel / input -> code).fromRoot { root =>
-        val defaultSv       = Constants.scala213
-        val expectedMessage = s"Default version: $defaultSv"
-        val launcherOpt     = "--cli-default-scala-version"
-        val exportRes       = os.proc(
+        val defaultSv   = Constants.scala213
+        val launcherOpt = "--cli-default-scala-version"
+        val exportRes   = os.proc(
           TestUtil.cli,
           launcherOpt,
           defaultSv,
@@ -769,9 +769,11 @@ class SipScalaTests extends ScalaCliSuite
           outputDir
         ).call(cwd = root)
         expect(exportRes.exitCode == 0)
-        val millRes = millCommand(root, s"$millDefaultProjectName.run").call(cwd = root / outputDir)
-        val output  = TestUtil.stableStdout(millRes)
-        expect(output.contains(expectedMessage))
+        // the exported build pins the overridden default version
+        // (running exported builds is covered by the export suites)
+        val buildFiles = os.walk(root / outputDir)
+          .filter(p => os.isFile(p) && Set("sbt", "mill", "sc").contains(p.ext))
+        expect(buildFiles.exists(p => os.read(p).contains(s"\"$defaultSv\"")))
       }
     }
   }

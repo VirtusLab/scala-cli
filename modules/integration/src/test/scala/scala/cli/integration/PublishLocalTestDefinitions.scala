@@ -136,6 +136,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           TestUtil.cli,
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--ivy2-home",
           os.rel / "ivy2",
@@ -178,6 +179,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--working-dir",
           os.rel / "work-dir",
@@ -211,6 +213,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--working-dir",
           os.rel / "work-dir",
@@ -245,6 +248,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
             "--power",
             "publish",
             "local",
+            "--doc=false", // docs are not checked here
             ".",
             extraOptions
           )
@@ -256,6 +260,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--compile-dep",
           genyDep,
@@ -332,6 +337,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
         "--power",
         "publish",
         "local",
+        "--doc=false", // docs are not checked here
         ".",
         "--test",
         scalaVersionArgs,
@@ -409,6 +415,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--m2",
           "--m2-home",
