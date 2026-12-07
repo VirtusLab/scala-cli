@@ -178,7 +178,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     }
   }
 
-  for javaVersion <- Constants.allJavaVersions.filter(_ >= 11) do
+  for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 11)) do
     defaultScalaVersionOnlyTest(s"$runInJShellPrefix simple on JDK $javaVersion") {
       val versionSpecific = javaVersion match {
         case v if v >= 23 =>

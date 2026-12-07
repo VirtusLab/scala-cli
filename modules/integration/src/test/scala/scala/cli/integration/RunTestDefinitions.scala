@@ -1976,7 +1976,7 @@ abstract class RunTestDefinitions
   }
 
   test("BuildInfo fields should be reachable") {
-    val jvmId  = "18"
+    val jvmId  = "25"
     val inputs = TestInputs(
       os.rel / "Main.scala" ->
         s"""//> using dep com.lihaoyi::os-lib:0.9.1
@@ -2495,7 +2495,7 @@ abstract class RunTestDefinitions
   test("JVM id is printed with compilation info correctly") {
     val msg   = "Hello"
     val input = "jvm.sc"
-    val jvmId = "18"
+    val jvmId = "25"
     TestInputs(os.rel / input ->
       s"""//> using jvm $jvmId
          |println("$msg")
@@ -2827,10 +2827,11 @@ abstract class RunTestDefinitions
   }
 
   for {
-    javaVersion <-
+    javaVersion <- loopJavaVersions(
       if isScala38OrNewer then
         Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
       else Constants.allJavaVersions.filter(_ < 24)
+    )
   }
     test(
       s"run a simple hello world with the runner module on the classpath, Scala $actualScalaVersion and Java $javaVersion"

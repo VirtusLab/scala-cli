@@ -648,7 +648,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if actualScalaVersion.coursierVersion >= "3.3.0".coursierVersion then
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"jupiter on Java $javaVersion") {
         successfulJupiterInputs.fromRoot { root =>
@@ -689,7 +689,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"successful pure Java test with JUnit 5 (Jupiter) on Java $javaVersion") {
         TestInputs(
@@ -715,7 +715,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       }
 
   if scalaVersionArgs.isEmpty then
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"pure Java (java-test-runner) JUnit 5 (Jupiter) on Java $javaVersion") {
         TestInputs(
@@ -1323,10 +1323,11 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   for {
-    javaVersion <-
+    javaVersion <- loopJavaVersions(
       if isScala38OrNewer then
         Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
       else Constants.allJavaVersions.filter(_ < 24)
+    )
     expectedMessage = "Hello, world!"
     expectedWarning = s"Defaulting to a legacy test-runner module version"
   }

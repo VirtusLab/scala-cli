@@ -89,10 +89,11 @@ abstract class DocTestDefinitions
 
   if actualScalaVersion.startsWith("3") then
     for {
-      javaVersion <-
+      javaVersion <- loopJavaVersions(
         if isScala38OrNewer then
           Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
         else Constants.allJavaVersions
+      )
     }
       test(s"doc generates correct external mapping URLs for JVM $javaVersion") {
         TestUtil.retryOnCi() {

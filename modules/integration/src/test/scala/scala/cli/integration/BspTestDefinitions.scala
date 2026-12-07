@@ -1120,10 +1120,10 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               "--javac-opt",
               "--release",
               "--javac-opt",
-              "19"
+              "25"
             )
 
-            os.proc(TestUtil.cli, "setup-ide", ".", "--jvm", "19", javacOptions, extraOptions)
+            os.proc(TestUtil.cli, "setup-ide", ".", "--jvm", "25", javacOptions, extraOptions)
               .call(
                 cwd = root,
                 stdout = os.Inherit
@@ -1186,8 +1186,8 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             expect(resp.getStatusCode == b.StatusCode.OK)
 
             val updatedSourceFile =
-              s"""//> using jvm 19
-                 |//> using javacOpt --enable-preview --release 19
+              s"""//> using jvm 25
+                 |//> using javacOpt --enable-preview --release 25
                  |
                  |public class ReloadTest {
                  |  public static void main(String[] args) {
@@ -1234,8 +1234,8 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
-        s"""//> using jvm 19
-           |//> using javacOpt --enable-preview --release 19
+        s"""//> using jvm 25
+           |//> using javacOpt --enable-preview --release 25
            |
            |public class ReloadTest {
            |  public static void main(String[] args) {
@@ -1870,7 +1870,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
 
   defaultScalaVersionOnlyTest("BSP respects JAVA_HOME") {
     TestUtil.retryOnCi() {
-      val javaVersion = "23"
+      val javaVersion = "25"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
         s"""assert(System.getProperty("java.version").startsWith("$javaVersion"))
            |println(System.getProperty("java.home"))""".stripMargin)
@@ -1910,7 +1910,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
 
   defaultScalaVersionOnlyTest("BSP respects --java-home") {
     TestUtil.retryOnCi() {
-      val javaVersion = "23"
+      val javaVersion = "25"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
         s"""assert(System.getProperty("java.version").startsWith("$javaVersion"))
            |println(System.getProperty("java.home"))""".stripMargin)
