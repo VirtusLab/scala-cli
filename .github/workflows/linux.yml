@@ -26,6 +26,9 @@ on:
       test_lts_all_platforms:
         type: string
         required: true
+      test_rc_arm64:
+        type: string
+        required: true
       test_all_scala_2_12:
         type: string
         required: true
@@ -593,9 +596,12 @@ jobs:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
+          # the full Scala 3 RC group runs on Linux x64; on ARM64 it only runs in full with
+          # [test_rc_arm64]
+          SCALA_CLI_IT_SANITY: ${{ inputs.test_rc_arm64 != 'true' }}
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc linux-tests-rc 'Scala CLI Linux ARM64 Tests (5)' test-report.xml out/
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc linux-tests-rc 'Scala CLI Linux ARM64 Tests (5${{ inputs.test_rc_arm64 != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'

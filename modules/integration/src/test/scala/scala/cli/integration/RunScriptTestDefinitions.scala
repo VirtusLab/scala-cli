@@ -895,7 +895,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
           }
       }
 
-  test("verify drive-relative JAVA_HOME works") {
+  test("verify drive-relative JAVA_HOME works".windowsSanity) {
     TestUtil.retryOnCi() {
       val jvmIndex =
         if TestUtil.isJvmCli && !isScala38OrNewer then Constants.minimumLauncherJavaVersion

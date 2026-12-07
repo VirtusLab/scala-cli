@@ -3,6 +3,7 @@ package scala.cli.integration
 import com.eed3si9n.expecty.Expecty.expect
 
 import scala.concurrent.Future
+import scala.util.Properties
 
 class ScalaCliSuiteSanityTests extends ScalaCliSuite {
   private val sanityTag: munit.Tag   = ScalaCliSuite.sanity
@@ -10,14 +11,15 @@ class ScalaCliSuiteSanityTests extends ScalaCliSuite {
   private val scala212Tag: munit.Tag = ScalaCliSuite.scala212Sanity
   private val scala213Tag: munit.Tag = ScalaCliSuite.scala213Sanity
   private val ltsTag: munit.Tag      = ScalaCliSuite.ltsSanity
+  private val windowsTag: munit.Tag  = ScalaCliSuite.windowsSanity
 
   private val allTests: Seq[Test] =
     new Test("untagged", () => Future.unit) +:
-      Seq(sanityTag, scala2Tag, scala212Tag, scala213Tag, ltsTag)
+      Seq(sanityTag, scala2Tag, scala212Tag, scala213Tag, ltsTag, windowsTag)
         .map(tag => new Test(tag.value, () => Future.unit).tag(tag))
 
   private def selectedNames(suite: ScalaCliSuite): Set[String] =
-    suite.selectSanityTests(allTests).map(_.name).toSet
+    suite.selectSanityTests(allTests).map(_.name).toSet -- namesOf(windowsTag)
 
   private def namesOf(tags: munit.Tag*): Set[String] = tags.map(_.value).toSet
 
@@ -49,6 +51,12 @@ class ScalaCliSuiteSanityTests extends ScalaCliSuite {
     expect("a".scala212Sanity.tags == Set(scala212Tag))
     expect("a".scala213Sanity.tags == Set(scala213Tag))
     expect("a".ltsSanity.tags == Set(ltsTag))
+    expect("a".windowsSanity.tags == Set(windowsTag))
+  }
+
+  test(".windowsSanity tests are selected on Windows only") {
+    val selected = new DocTestsDefault().selectSanityTests(allTests).map(_.name).toSet
+    expect(selected.contains(windowsTag.value) == Properties.isWin)
     expect("a".flaky.scala2Sanity.tags == Set(munit.Flaky, scala2Tag))
   }
 }

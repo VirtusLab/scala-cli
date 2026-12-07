@@ -23,6 +23,9 @@ on:
       test_legacy_lts:
         type: string
         required: true
+      test_lts_all_platforms:
+        type: string
+        required: true
 
 env:
   # coursier User-Agent for the released Scala CLI installed by scala-cli-setup, which doesn't send
@@ -214,9 +217,12 @@ jobs:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 4
+          # the full Scala 3.9 LTS group runs on Linux; on Windows it only runs in full with
+          # [test_lts_all_platforms]
+          SCALA_CLI_IT_SANITY: ${{ inputs.test_lts_all_platforms != 'true' }}
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
-        run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-lts 'Scala CLI Windows Tests (Scala 3.9 LTS)' test-report.xml out/
+        run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-lts 'Scala CLI Windows Tests (Scala 3.9 LTS${{ inputs.test_lts_all_platforms != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
         uses: actions/upload-artifact@v7
         if: (success() || failure()) && env.SHOULD_RUN == 'true'

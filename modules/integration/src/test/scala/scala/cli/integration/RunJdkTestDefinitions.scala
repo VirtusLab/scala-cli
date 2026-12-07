@@ -61,7 +61,12 @@ trait RunJdkTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test(s"hello world with $launcherString and --jvm $javaVersion") {
+    test {
+      val name = s"hello world with $launcherString and --jvm $javaVersion"
+      if useScalaInstallationWrapper && javaVersion == Constants.defaultJvmVersion then
+        name.windowsSanity
+      else munit.TestOptions(name)
+    } {
       TestUtil.retryOnCi() {
         val expectedMessage = "Hello, world!"
         TestInputs(
