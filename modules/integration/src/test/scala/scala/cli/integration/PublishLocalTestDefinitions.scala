@@ -186,7 +186,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           .call(
             cwd = root,
             env = Map(
-              "JAVA_OPTS" -> s"-Divy.home=${root / "ivyhome"} -Duser.home${root / "userhome"}"
+              "JAVA_OPTS" -> s"-Divy.home=${root / "ivyhome"} -Duser.home=${root / "userhome"}"
             ) // ivy.home takes precedence
           )
 

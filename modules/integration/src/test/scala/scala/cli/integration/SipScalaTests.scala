@@ -154,8 +154,12 @@ class SipScalaTests extends ScalaCliSuite
         stderr = os.Pipe
       )
       val output = res
-      if (!isPowerMode) expect(output.contains("The `export` sub-command is experimental."))
-      else expect(output.contains("The `export` sub-command is experimental."))
+      expect(output.contains("The `export` sub-command is experimental."))
+      if (!isPowerMode) {
+        expect(output.contains("--power"))
+        expect(!output.contains("Export current project to an external build tool"))
+      }
+      else expect(output.contains("Export current project to an external build tool"))
     }
 
   def testConfigCommandHelp(isPowerMode: Boolean, isFullHelp: Boolean): Unit =

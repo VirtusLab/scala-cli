@@ -56,16 +56,6 @@ trait CompilerPluginTestDefinitions { this: CompileTestDefinitions =>
           ).call(cwd = root, mergeErrIntoOut = true)
           expect(pluginListResult.out.text().contains(pluginName))
 
-          // verify the compiler plugin phase is being added correctly
-          os.proc(
-            TestUtil.cli,
-            "compile",
-            s"-Xplugin:$outputJar",
-            "-Xshow-phases",
-            extraOptions
-          ).call(cwd = root, mergeErrIntoOut = true)
-          expect(pluginListResult.out.text().contains(pluginName))
-
           val pluginOptions = if (pluginViaDirective) Nil else Seq(s"-Xplugin:$outputJar")
           // verify the compiler plugin is working
           // TODO: this shouldn't require running with --server=false

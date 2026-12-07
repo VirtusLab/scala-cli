@@ -1791,7 +1791,19 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       os.rel / "Main.scala" ->
         s"""//> using resourceDir resources
            |object Main {
-           |  def main(args: Array[String]): Unit = println("$message")
+           |  def main(args: Array[String]): Unit = {
+           |    val manifests = getClass.getClassLoader.getResources("META-INF/MANIFEST.MF")
+           |    var userManifestFound = false
+           |    while (manifests.hasMoreElements) {
+           |      val is = manifests.nextElement().openStream()
+           |      try {
+           |        val attrs = new java.util.jar.Manifest(is).getMainAttributes
+           |        if (attrs.getValue("X-Custom") == "yes") userManifestFound = true
+           |      }
+           |      finally is.close()
+           |    }
+           |    println(s"$message, user manifest found: $$userManifestFound")
+           |  }
            |}
            |""".stripMargin,
       os.rel / "resources" / "META-INF" / "MANIFEST.MF" -> userManifestResourceContent
@@ -1804,7 +1816,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       val launcher = root / (if Properties.isWin then "Main.bat" else "Main")
       expect(os.isFile(launcher))
       val output = TestUtil.stableStdout(TestUtil.maybeUseBash(launcher)(cwd = root))
-      expect(output == message)
+      expect(output == s"$message, user manifest found: true")
     }
   }
 

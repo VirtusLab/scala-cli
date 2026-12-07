@@ -17,15 +17,11 @@ class NewTests extends ScalaCliSuite {
       |  }
       |}""".stripMargin
 
-  val simpleTemplate: TestInputs = TestInputs(
-    os.rel / "HelloWorld.scala" -> expectedTemplateContent
-  )
-
   test("simple new template") {
-    simpleTemplate.fromRoot { root =>
+    TestInputs.empty.fromRoot { root =>
       os.proc(TestUtil.cli, "--power", "new", simpleTemplateName).call(cwd = root)
       val content = os.read(root / "HelloWorld.scala")
-      expect(content == expectedTemplateContent)
+      expect(content.trim == expectedTemplateContent.trim)
     }
   }
 

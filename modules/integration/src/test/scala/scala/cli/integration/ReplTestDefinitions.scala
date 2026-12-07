@@ -64,13 +64,15 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   def dryRun(
     testInputs: TestInputs = TestInputs.empty,
     cliOptions: Seq[String] = Seq.empty,
-    useExtraOptions: Boolean = true
+    useExtraOptions: Boolean = true,
+    inputArgs: Seq[String] = Nil
   ): Unit = {
     testInputs.fromRoot { root =>
       os.proc(
         TestUtil.cli,
         "repl",
         "--repl-dry-run",
+        inputArgs,
         cliOptions,
         if useExtraOptions then extraOptions else Seq.empty
       )
@@ -88,7 +90,8 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
             |  println("Hello")
             |}
             |""".stripMargin
-      )
+      ),
+      inputArgs = Seq(".")
     )
   }
 
@@ -107,12 +110,13 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
              |  test("is true true") { assert(true) }
              |}
              |""".stripMargin
-      )
+      ),
+      inputArgs = Seq(".", "--test")
     )
   }
 
   test(s"$dryRunPrefix calling repl with a directory with no scala artifacts") {
-    dryRun(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"))
+    dryRun(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"), inputArgs = Seq("."))
   }
 
   test("default scala version in help") {

@@ -2347,33 +2347,23 @@ abstract class RunTestDefinitions
 
       val output = TestUtil.removeAnsiColors(res)
 
-      expect(output.contains(
+      def occurrences(fragment: String): Int =
+        output.sliding(fragment.length).count(_ == fragment)
+
+      // both bar/Bar.scala and abc/Abc.scala chain the same two files
+      expect(occurrences(
         """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
           |[warn] //> using file xyz/Xyz.scala
           |[warn]                ^^^^^^^^^^^^^
           |""".stripMargin
-      ))
+      ) == 2)
 
-      expect(output.contains(
+      expect(occurrences(
         """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
           |[warn] //> using file xyz/NonExistent.scala
           |[warn]                ^^^^^^^^^^^^^^^^^^^^^
           |""".stripMargin
-      ))
-
-      expect(output.contains(
-        """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
-          |[warn] //> using file xyz/Xyz.scala
-          |[warn]                ^^^^^^^^^^^^^
-          |""".stripMargin
-      ))
-
-      expect(output.contains(
-        """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
-          |[warn] //> using file xyz/NonExistent.scala
-          |[warn]                ^^^^^^^^^^^^^^^^^^^^^
-          |""".stripMargin
-      ))
+      ) == 2)
     }
   }
 

@@ -504,28 +504,28 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
 
   test("failing test") {
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
   }
 
   test("failing test JS") {
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
   }
 
   def failingNativeTest(): Unit =
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--native")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".", "--native")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
 
   test("failing test native") {
@@ -655,7 +655,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       (Seq("--js"), "Scala.js")
     )
   } test(s"junit on $platformName does not crash with NotImplementedError") {
-    TestUtil.retryOnCi(maxAttempts = if (platformName.contains("native")) 3 else 1) {
+    TestUtil.retryOnCi(maxAttempts = if (platformName.contains("Native")) 3 else 1) {
       successfulJunitInputs.fromRoot { root =>
         val res =
           os.proc(TestUtil.cli, "test", extraOptions ++ platformArgs, ".")
