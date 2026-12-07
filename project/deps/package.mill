@@ -141,6 +141,9 @@ object TestDeps {
   def pprint: Dep = Deps.pprint
   def munit: Dep  = Deps.munit
 
+  // npm package installed by the Scala.js DOM integration tests
+  def jsdomVersion: String = "31.0.1"
+
   def archLinuxImage: String =
     "archlinux@sha256:b15db21228c7cd5fd3ab364a97193ba38abfad0e8b9593c15b71850b74738153"
 }

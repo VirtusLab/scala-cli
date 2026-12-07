@@ -1191,6 +1191,7 @@ trait CliIntegration extends SbtModule
            |  def osLibVersion                 = "${Deps.osLib.dep.versionConstraint.asString}"
            |  def jupiterInterfaceVersion      = "${Deps.jupiterInterface.dep.versionConstraint.asString}"
            |  def dockerTestImage              = "${Docker.testImage}"
+           |  def jsdomVersion                 = "${TestDeps.jsdomVersion}"
            |  def dockerAlpineTestImage        = "${Docker.alpineTestImage}"
            |  def authProxyTestImage           = "${Docker.authProxyTestImage}"
            |  def mostlyStaticDockerfile       = "${mostlyStaticDockerfile.toString.replace(

@@ -1039,9 +1039,11 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     )
     inputs.fromRoot { root =>
       // install jsdom library
+      // `npm init private` would download and run the third-party `create-private` initializer
       val npmPath = TestUtil.fromPath("npm").getOrElse("npm")
-      os.proc(npmPath, "init", "private").call(cwd = root)
-      os.proc(npmPath, "install", "jsdom").call(cwd = root)
+      os.proc(npmPath, "init", "-y").call(cwd = root)
+      os.proc(npmPath, "install", "--no-audit", "--no-fund", s"jsdom@${Constants.jsdomVersion}")
+        .call(cwd = root)
 
       val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js", "--js-dom")
         .call(cwd = root)
@@ -1051,8 +1053,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if (TestUtil.isCI)
-    // FIXME: figure out why this started failing on the CI: https://github.com/VirtusLab/scala-cli/issues/3335
-    test("Js DOM".flaky) {
+    test("Js DOM") {
       jsDomTest()
     }
 
