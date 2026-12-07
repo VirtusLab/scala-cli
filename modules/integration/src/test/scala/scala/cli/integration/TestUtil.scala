@@ -647,9 +647,18 @@ object TestUtil {
     else System.err.println("Nothing to clean")
   }
 
+  /** Frees disk space on Linux CI runners, which used to run out of it (#3995).
+    *
+    * Deletes the downloaded JDK archives from the coursier cache (`v1`); the extracted JDKs (in
+    * `arc`) are kept, so this doesn't force re-downloads. The `graalvm` keyword also matches the
+    * `org.graalvm` Maven artifacts (native-image, sdk, truffle, …), which are deleted on purpose
+    * too: they're big, and re-fetched if needed.
+    */
   def cleanCachedJdks(): Unit = {
     System.err.println("Cleaning cached JDKs in Coursier cache…")
-    cleanCoursierCache(Seq("zulu", "temurin", "adoptium", "corretto", "liberica", "graalvm"))
+    val jdkVendors = Seq("zulu", "temurin", "adoptium", "corretto", "liberica")
+    val graalVm    = Seq("graalvm") // GraalVM JDK archives and the org.graalvm Maven artifacts
+    cleanCoursierCache(jdkVendors ++ graalVm)
   }
 
   def substedDrives: Set[Char] =

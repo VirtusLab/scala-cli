@@ -127,6 +127,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.jvmBootstrapped
@@ -134,6 +137,9 @@ jobs:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 1
           SCALA_CLI_IT_SANITY: true
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-bootstrapped-tests-default 'Scala CLI JVM Bootstrapped Tests (sanity)' test-report.xml out/
@@ -175,12 +181,18 @@ jobs:
       with:
         deno-version: v2.x
     - uses: oven-sh/setup-bun@v2
+    - name: Disk usage before integration tests
+      if: env.SHOULD_RUN == 'true'
+      run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i integration.test.jvm
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 1
+    - name: Disk usage after integration tests
+      if: (success() || failure()) && env.SHOULD_RUN == 'true'
+      run: df -h
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-default 'Scala CLI JVM Tests (default)' test-report.xml out/
@@ -222,6 +234,9 @@ jobs:
       with:
         deno-version: v2.x
     - uses: oven-sh/setup-bun@v2
+    - name: Disk usage before integration tests
+      if: env.SHOULD_RUN == 'true'
+      run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i integration.test.jvm
@@ -229,6 +244,9 @@ jobs:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 2
         SCALA_CLI_IT_SANITY: ${{ inputs.test_all_scala_2_13 != 'true' }}
+    - name: Disk usage after integration tests
+      if: (success() || failure()) && env.SHOULD_RUN == 'true'
+      run: df -h
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-scala-2-13 'Scala CLI JVM Tests (Scala 2.13${{ inputs.test_all_scala_2_13 != 'true' && ', sanity' || '' }})' test-report.xml out/
@@ -270,6 +288,9 @@ jobs:
       with:
         deno-version: v2.x
     - uses: oven-sh/setup-bun@v2
+    - name: Disk usage before integration tests
+      if: env.SHOULD_RUN == 'true'
+      run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i integration.test.jvm
@@ -277,6 +298,9 @@ jobs:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 3
         SCALA_CLI_IT_SANITY: ${{ inputs.test_all_scala_2_12 != 'true' }}
+    - name: Disk usage after integration tests
+      if: (success() || failure()) && env.SHOULD_RUN == 'true'
+      run: df -h
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-scala-2-12 'Scala CLI JVM Tests (Scala 2.12${{ inputs.test_all_scala_2_12 != 'true' && ', sanity' || '' }})' test-report.xml out/
@@ -318,6 +342,9 @@ jobs:
         with:
           deno-version: v2.x
       - uses: oven-sh/setup-bun@v2
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.jvm
@@ -327,6 +354,9 @@ jobs:
           # the full Scala 3.9 LTS group runs on the native Linux launcher; on the JVM launcher
           # it only runs in full with [test_lts_all_platforms]
           SCALA_CLI_IT_SANITY: ${{ inputs.test_lts_all_platforms != 'true' }}
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-lts 'Scala CLI JVM Tests (Scala 3.9 LTS${{ inputs.test_lts_all_platforms != 'true' && ', sanity' || '' }})' test-report.xml out/
@@ -368,6 +398,9 @@ jobs:
         with:
           deno-version: v2.x
       - uses: oven-sh/setup-bun@v2
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.jvm
@@ -377,6 +410,9 @@ jobs:
           # the full Scala 3.3 LTS group runs on the native Linux launcher; on the JVM launcher
           # it only runs in full with [test_legacy_lts]
           SCALA_CLI_IT_SANITY: ${{ inputs.test_legacy_lts != 'true' }}
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-legacy-lts 'Scala CLI JVM Tests (Scala 3.3 LTS${{ inputs.test_legacy_lts != 'true' && ', sanity' || '' }})' test-report.xml out/
@@ -418,12 +454,18 @@ jobs:
         with:
           deno-version: v2.x
       - uses: oven-sh/setup-bun@v2
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.jvm
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 5
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-rc 'Scala CLI JVM Tests (5)' test-report.xml out/
