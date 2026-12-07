@@ -259,7 +259,7 @@ trait CompileScalacCompatTestDefinitions { this: CompileTestDefinitions =>
   }
 
   for {
-    scalaVersion <- Seq("3.nightly", "3.8.0-RC1-bin-20250825-ee2f641-NIGHTLY")
+    scalaVersion <- Seq("3.nightly", Constants.scala3Next)
     withBloop    <- Seq(false, true)
     withBloopString = if (withBloop) "with Bloop" else "scalac"
     buildServerOpts = if (withBloop) Nil else Seq("--server=false")

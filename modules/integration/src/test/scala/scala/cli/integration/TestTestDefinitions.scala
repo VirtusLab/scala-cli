@@ -101,8 +101,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
 
   val successfulScalaCheckFromCatsNativeInputs: TestInputs = TestInputs(
     os.rel / "MyTests.test.scala" ->
-      s"""//> using scala 2.13
-         |//> using platform native
+      s"""//> using platform native
          |//> using nativeVersion ${Constants.scalaNativeVersion04}
          |//> using dep org.typelevel::cats-kernel-laws::2.8.0
          |
