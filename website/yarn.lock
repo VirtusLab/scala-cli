@@ -9326,16 +9326,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.82.0":
-  version: 1.82.0
-  resolution: "lucide-react@npm:1.82.0"
+"lucide-react@npm:^1.87.0":
+  version: 1.87.0
+  resolution: "lucide-react@npm:1.87.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/2c5d30f17828de11a317bb2d6f46efc8a843eb05ebd59bf4613bc03181b33ae354b84245af6ade8534707afcf2727201d79c54dafb9ad598d5273e9e07fe21c4
+  checksum: 10c0/8f0e2e0e9cd210c1ce730dddc3384192f7f620ef7f7e98c2b1f07c489c30f41d6b607063bf6e851594d37eeaf40fd36974385ea4b153e2991a34822567d23deb
   languageName: node
   linkType: hard
 
@@ -13420,10 +13420,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tailwind-merge@npm:^3.7.1":
-  version: 3.7.1
-  resolution: "tailwind-merge@npm:3.7.1"
-  checksum: 10c0/ff35907809ab2712a652fc9a9dfa89a215bb0f7a8065071cffc806076d7a143dc2ed8271be84b98d31004984b5dfdca7ec2276d121085322e55abe68b4e80ac5
+"tailwind-merge@npm:^3.7.3":
+  version: 3.7.3
+  resolution: "tailwind-merge@npm:3.7.3"
+  checksum: 10c0/df4416035adf670ca344a1cdb5ec2c3fa2a87800d3bf9f441a4a19fc239640f272874cf02f215d8f79937e8edc7d3e69e09d91dce1a80dc8d40840f8fa91acc0
   languageName: node
   linkType: hard
 
@@ -14334,7 +14334,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "website@workspace:."
   dependencies:
-    "@algolia/client-search": "npm:^5.65.0"
+    "@algolia/client-search": "npm:^5.65.1"
     "@docusaurus/core": "npm:^3.10.2"
     "@docusaurus/plugin-content-docs": "npm:^3.10.2"
     "@docusaurus/preset-classic": "npm:^3.10.2"
@@ -14354,7 +14354,7 @@ __metadata:
     "@types/react-dom": "npm:^19.3.0"
     clsx: "npm:^2.1.1"
     docusaurus-plugin-sass: "npm:^0.2.7"
-    lucide-react: "npm:^1.82.0"
+    lucide-react: "npm:^1.87.0"
     postcss: "npm:^8.5.34"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
@@ -14362,7 +14362,7 @@ __metadata:
     react-player: "npm:^3.4.0"
     sass: "npm:^1.108.2"
     search-insights: "npm:^2.17.3"
-    tailwind-merge: "npm:^3.7.1"
+    tailwind-merge: "npm:^3.7.3"
     tailwindcss: "npm:^4.3.5"
     typescript: "npm:~7.0.2"
   languageName: unknown
