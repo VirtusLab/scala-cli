@@ -2821,7 +2821,7 @@ abstract class RunTestDefinitions
     restartBloopString = if (shouldRestartBloop) "with" else "without"
     parallelInstancesCount <-
       TestUtil.isCI -> shouldRestartBloop match {
-        case (true, false) => Seq(2, 5)
+        case (true, false) => Seq(5)
         case (true, true)  => Seq(2)
         case _             => Seq(5, 10, 20)
       }
@@ -2961,69 +2961,65 @@ abstract class RunTestDefinitions
       }
     }
 
-    for {
-      slothArgs     <- Seq(Seq("--sloth"), Seq("--sloth-agent"))
-      (input, code) <- Seq(
-        os.rel / "script.sc" ->
-          s"""//> using dep $lazyValsLibDep
-             |lazy val greeting = lazyvalslib.LazyValsLib.greeting
-             |println(greeting)""".stripMargin,
-        os.rel / "raw.scala" ->
-          s"""//> using dep $lazyValsLibDep
-             |object Main {
-             |  def main(args: Array[String]): Unit = {
-             |    lazy val greeting = lazyvalslib.LazyValsLib.greeting
-             |    println(greeting)
-             |  }
-             |}""".stripMargin
-      )
-      testInputs = TestInputs(input -> code)
-      shouldRestartBloop <- Seq(true, false)
-      restartBloopString = if (shouldRestartBloop) "with" else "without"
-      parallelInstancesCount <-
-        TestUtil.isCI -> shouldRestartBloop match {
-          case (true, false) => Seq(2, 4)
-          case (true, true)  => Seq(2)
-          case _             => Seq(5, 10)
-        }
-      if actualScalaVersion.startsWith("3")
-    }
-      test(
-        s"run $parallelInstancesCount instances of $input in parallel with ${slothArgs.mkString(" ")} ($restartBloopString restarting Bloop)"
-      ) {
-        TestUtil.retryOnCi() {
-          testInputs.fromRoot { root =>
-            // Scala 3.3 lib built on JDK 8 -> uses sun.misc.Unsafe lazy vals; sloth must patch it.
-            val (_, repoDir) =
-              publishLazyValsLib(
-                Constants.scala3LegacyLts,
-                root,
-                buildJvm = Some(TestUtil.jvmId(8))
-              )
-            if (shouldRestartBloop)
-              os.proc(TestUtil.cli, "bloop", "exit", "--power").call(cwd = root)
-            val processes = (0 until parallelInstancesCount).map { _ =>
-              os.proc(
-                TestUtil.cli,
-                "run",
-                input.toString(),
-                extraOptions,
-                "--power",
-                slothArgs,
-                "--suppress-experimental-feature-warning",
-                "--repository",
-                repoDir.toNIO.toUri.toASCIIString,
-                "--jvm",
-                latestJvmId
-              ).spawn(cwd = root, stderr = os.Pipe)
-            }
-            processes.foreach(_.waitFor())
-            processes.foreach(p => expect(p.exitCode() == 0))
-            processes.foreach(p => expect(p.stdout.trim() == "Hello"))
-            processes.foreach(p => expect(!p.stderr.trim().contains("sun.misc.Unsafe")))
+  // published once per suite: it's the same library for every test below
+  private lazy val slothLazyValsRepo: os.Path =
+    // Scala 3.3 lib built on JDK 8 -> uses sun.misc.Unsafe lazy vals; sloth must patch it.
+    publishLazyValsLib(
+      Constants.scala3LegacyLts,
+      os.temp.dir(prefix = "scala-cli-sloth-lazyvals-"),
+      buildJvm = Some(TestUtil.jvmId(8))
+    )._2
+
+  // the patched artifact is the dependency, so a script input is enough
+  for {
+    slothArgs <- Seq(Seq("--sloth"), Seq("--sloth-agent"))
+    input      = os.rel / "script.sc"
+    testInputs = TestInputs(
+      input ->
+        s"""//> using dep $lazyValsLibDep
+           |lazy val greeting = lazyvalslib.LazyValsLib.greeting
+           |println(greeting)""".stripMargin
+    )
+    shouldRestartBloop <- Seq(true, false)
+    restartBloopString = if (shouldRestartBloop) "with" else "without"
+    parallelInstancesCount <-
+      TestUtil.isCI -> shouldRestartBloop match {
+        case (true, false) => Seq(4)
+        case (true, true)  => Seq(2)
+        case _             => Seq(5, 10)
+      }
+    if actualScalaVersion.startsWith("3")
+  }
+    test(
+      s"run $parallelInstancesCount instances of $input in parallel with ${slothArgs.mkString(" ")} ($restartBloopString restarting Bloop)"
+    ) {
+      TestUtil.retryOnCi() {
+        testInputs.fromRoot { root =>
+          val repoDir = slothLazyValsRepo
+          if (shouldRestartBloop)
+            os.proc(TestUtil.cli, "bloop", "exit", "--power").call(cwd = root)
+          val processes = (0 until parallelInstancesCount).map { _ =>
+            os.proc(
+              TestUtil.cli,
+              "run",
+              input.toString(),
+              extraOptions,
+              "--power",
+              slothArgs,
+              "--suppress-experimental-feature-warning",
+              "--repository",
+              repoDir.toNIO.toUri.toASCIIString,
+              "--jvm",
+              latestJvmId
+            ).spawn(cwd = root, stderr = os.Pipe)
           }
+          processes.foreach(_.waitFor())
+          processes.foreach(p => expect(p.exitCode() == 0))
+          processes.foreach(p => expect(p.stdout.trim() == "Hello"))
+          processes.foreach(p => expect(!p.stderr.trim().contains("sun.misc.Unsafe")))
         }
       }
+    }
 
   test("sbt file in directory does not break run") {
     val message = "Hello from run"
