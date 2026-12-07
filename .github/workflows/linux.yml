@@ -63,7 +63,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -140,7 +140,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -198,7 +198,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -255,7 +255,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -312,7 +312,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -368,7 +368,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -424,7 +424,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -481,7 +481,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -560,7 +560,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -616,7 +616,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -675,7 +675,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -731,7 +731,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1

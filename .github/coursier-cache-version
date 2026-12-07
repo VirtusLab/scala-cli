@@ -9,4 +9,11 @@
 # caches of jobs that don't run Mill (`extraKey: no-mill`) or that are keyed by job (the OS
 # package tests). Restoring one of those leaves Mill to download most of the build classpath
 # again, from many jobs at once, which gets the CI rate-limited by Maven Central (HTTP 429).
-2
+#
+# Only one job per OS saves that shared cache on `main`: `jvm / jvm-tests-default` on Linux (x64
+# and arm64 share the entry, the coursier cache path being the same) and
+# `windows / native-windows-tests-default` on Windows. They build Scala CLI and run the default
+# integration tests, so their cache holds both Mill's dependencies and most of what the tests
+# download; every other job restores it read-only. Before that, whichever job finished first
+# saved it, usually a short one, and the integration jobs downloaded thousands of artifacts each.
+3
