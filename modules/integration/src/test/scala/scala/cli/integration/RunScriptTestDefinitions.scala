@@ -8,7 +8,11 @@ import scala.cli.integration.TestUtil.{normalizeConsoleOutput, stableStdoutOf}
 import scala.util.Properties
 
 trait RunScriptTestDefinitions { this: RunTestDefinitions =>
-  def simpleScriptTest(ignoreErrors: Boolean = false, extraArgs: Seq[String] = Nil): Unit = {
+  def simpleScriptTest(
+    ignoreErrors: Boolean = false,
+    extraArgs: Seq[String] = Nil,
+    alsoVerbose: Boolean = false
+  ): Unit = {
     val fileName = "simple.sc"
     val message  = "Hello"
     val inputs   = TestInputs(
@@ -21,15 +25,17 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       val output = stableStdoutOf(TestUtil.cli, extraOptions, extraArgs, fileName)(cwd = root)
       if (!ignoreErrors)
         expect(output == message)
+      if (alsoVerbose) {
+        val verboseOutput =
+          stableStdoutOf(TestUtil.cli, extraOptions, extraArgs, "-v", fileName)(cwd = root)
+        if (!ignoreErrors)
+          expect(verboseOutput == message)
+      }
     }
   }
 
-  test("simple script".ltsSanity) {
-    simpleScriptTest()
-  }
-
-  test("verbosity") {
-    simpleScriptTest(extraArgs = Seq("-v"))
+  test("simple script, and with verbosity".ltsSanity) {
+    simpleScriptTest(alsoVerbose = true)
   }
 
   test("exclude directive in a script") {

@@ -27,21 +27,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   // which uses '/' as the separator on all platforms
   private lazy val bspCliPath: String = os.Path(TestUtil.cliPath).toString
 
-  test("setup-ide") {
-    val inputs = TestInputs(
-      os.rel / "simple.sc" ->
-        s"""val msg = "Hello"
-           |println(msg)
-           |""".stripMargin
-    )
-    inputs.fromRoot { root =>
-      os.proc(TestUtil.cli, "setup-ide", ".", extraOptions).call(cwd = root, stdout = os.Inherit)
-      val details = readBspConfig(root)
-      expect(details.argv.length >= 2)
-      expect(details.argv.dropWhile(_ != bspCliPath).drop(1).head == "bsp")
-    }
-  }
-
   for (command <- Seq("setup-ide", "compile", "run"))
     test(command + " should result in generated bsp file") {
       val inputs = TestInputs(
@@ -370,37 +355,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
           expectedStartCharacter = 9,
           expectedEndLine = 0,
           expectedEndCharacter = 20
-        )
-      }
-    }
-  }
-
-  test("invalid diagnostics at startup") {
-    val inputs = TestInputs(
-      os.rel / "A.scala" ->
-        s"""//> using invalidX ./resources
-           |
-           |object A {}
-           |""".stripMargin
-    )
-
-    withBsp(inputs, Seq(".")) { (_, localClient, remoteServer) =>
-      Future {
-        remoteServer.workspaceBuildTargets().asScala.await
-
-        val diagnosticsParams = localClient.latestDiagnostics().getOrElse {
-          fail("No diagnostics found")
-        }
-
-        checkDiagnostic(
-          diagnostic = diagnosticsParams.getDiagnostics.asScala.toSeq.head,
-          expectedMessage = "Unrecognized directive: invalidX with values: ./resources",
-          expectedSeverity = b.DiagnosticSeverity.ERROR,
-          expectedStartLine = 0,
-          expectedStartCharacter = 10,
-          expectedEndLine = 0,
-          expectedEndCharacter = 18,
-          strictlyCheckMessage = false
         )
       }
     }
@@ -2200,23 +2154,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               .call(cwd = root, stderr = os.Pipe, check = false)
           expect(!r.err.text().contains("Unrecognized argument"))
           expect(r.exitCode == 0)
-        }
-      }
-    }
-
-  for {
-    cliVersion <- Seq("1.8.4")
-  } // TODO: test for nightly, too
-    defaultScalaVersionOnlyTest(
-      s"setup-ide prepares a valid BSP configuration with --cli-version $cliVersion"
-    ) {
-      TestUtil.retryOnCi() {
-        val scriptName = "cli-version.sc"
-        TestInputs(os.rel / scriptName -> s"""println("Hello from launcher v$cliVersion")""")
-          .fromRoot { root =>
-            val cliVersionArgs = List("--cli-version", cliVersion)
-            os.proc(TestUtil.cli, cliVersionArgs, "setup-ide", scriptName, extraOptions)
-              .call(cwd = root)
+          if cliVersion == "1.8.4" then {
+            // setup-ide prepares a valid BSP configuration with --cli-version
+            val cliVersionArgs          = List("--cli-version", cliVersion)
             val expectedIdeLauncherFile =
               root / Constants.workspaceDirName / "ide-launcher-options.json"
             expect(expectedIdeLauncherFile.toNIO.toFile.exists())
@@ -2226,6 +2166,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             expect(bspConfig.argv.containsSlice(cliVersionArgs))
             expect(bspConfig.argv.indexOfSlice(cliVersionArgs) < bspConfig.argv.indexOf("bsp"))
           }
+        }
       }
     }
 

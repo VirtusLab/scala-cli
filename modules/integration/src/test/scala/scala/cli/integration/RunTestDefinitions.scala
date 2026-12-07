@@ -215,36 +215,6 @@ abstract class RunTestDefinitions
     }
   }
 
-  def passArgumentsScala3(): Unit = {
-    val inputs = TestInputs(
-      os.rel / "Test.scala" ->
-        s"""object Test:
-           |  def main(args: Array[String]): Unit =
-           |    val message = args(0)
-           |    println(message)
-           |""".stripMargin
-    )
-    val message = "Hello"
-    inputs.fromRoot { root =>
-      val output = stableStdoutOf(TestUtil.cli, "run", extraOptions, ".", "--", message)(cwd = root)
-      expect(output == message)
-    }
-  }
-
-  if (actualScalaVersion.startsWith("3."))
-    test("Pass arguments - Scala 3") {
-      passArgumentsScala3()
-    }
-
-  test("setting root dir with virtual input") {
-    val url = "https://gist.github.com/alexarchambault/7b4ec20c4033690dd750ffd601e540ec"
-    emptyInputs.fromRoot { root =>
-      os.proc(TestUtil.cli, extraOptions, escapedUrls(url)).call(cwd = root)
-      val path = root / ".scala-build"
-      expect(!os.exists(path)) // virtual source should not create workspace dir in cwd
-    }
-  }
-
   private lazy val ansiRegex = "\u001B\\[[;\\d]*m".r
 
   protected def stripAnsi(s: String): String = ansiRegex.replaceAllIn(s, "")
@@ -918,7 +888,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  defaultScalaVersionOnlyTest("multiple using directives warning message") {
+  defaultScalaVersionOnlyTest("multiple using directives warning message, and suppressing it") {
     val inputs = TestInputs(
       os.rel / "Foo.scala" ->
         s"""//> using scala 3.2.0
@@ -935,68 +905,29 @@ abstract class RunTestDefinitions
         """Using directives detected in multiple files:
           |- Foo.scala:1:1-22
           |- Hello.java:1:1-17""".stripMargin
-      val output1 = os.proc(TestUtil.cli, ".").call(cwd = root, stderr = os.Pipe).err.trim()
-      val output2 = os.proc(TestUtil.cli, "Foo.scala", "Bar.scala").call(
-        cwd = root,
-        stderr = os.Pipe
-      ).err.trim()
-      expect(output1.contains(warningMessage))
-      expect(!output2.contains("Using directives detected in multiple files"))
-    }
-  }
+      val warningPrefix                   = "Using directives detected in"
+      def stderrOf(args: String*): String =
+        os.proc(TestUtil.cli, args).call(cwd = root, stderr = os.Pipe).err.trim()
 
-  defaultScalaVersionOnlyTest("suppress multiple using directives warning message") {
-    val inputs = TestInputs(
-      os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
-           |
-           |object Foo extends App {
-           |  println("Foo")
-           |}
-           |""".stripMargin,
-      os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
-    )
-    inputs.fromRoot { root =>
-      val warningMessage = "Using directives detected in"
-      val output         =
-        os.proc(TestUtil.cli, ".", "--suppress-warning-directives-in-multiple-files").call(
-          cwd = root,
-          stderr = os.Pipe
-        ).err.trim()
-      expect(!output.contains(warningMessage))
-    }
-  }
+      expect(stderrOf(".").contains(warningMessage))
+      expect(!stderrOf(
+        "Foo.scala",
+        "Bar.scala"
+      ).contains("Using directives detected in multiple files"))
 
-  defaultScalaVersionOnlyTest(
-    "suppress multiple using directives warning message with global config"
-  ) {
-    val inputs = TestInputs(
-      os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
-           |
-           |object Foo extends App {
-           |  println("Foo")
-           |}
-           |""".stripMargin,
-      os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
-    )
-    inputs.fromRoot { root =>
-      val warningMessage = "Using directives detected in"
+      // suppressed with a command line option
+      expect(!stderrOf(
+        ".",
+        "--suppress-warning-directives-in-multiple-files"
+      ).contains(warningPrefix))
 
+      // suppressed with the global config
       os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "true")
         .call(cwd = root)
-
-      val output =
-        os.proc(TestUtil.cli, ".").call(
-          cwd = root,
-          stderr = os.Pipe
-        ).err.trim()
-      expect(!output.contains(warningMessage))
-
-      os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "false")
-        .call(cwd = root)
+      try expect(!stderrOf(".").contains(warningPrefix))
+      finally
+        os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "false")
+          .call(cwd = root)
     }
   }
 

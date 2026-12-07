@@ -57,6 +57,9 @@ trait RunGistTestDefinitions { this: RunTestDefinitions =>
           testInputs(url).fromRoot { root =>
             val output = stableStdoutOf(TestUtil.cli, extraOptions, args(url))(cwd = root)
             expect(output == message)
+            // a virtual source should not create a workspace dir in the current directory
+            val workspaceDir = root / ".scala-build"
+            expect(!os.exists(workspaceDir))
           }
         }
       }

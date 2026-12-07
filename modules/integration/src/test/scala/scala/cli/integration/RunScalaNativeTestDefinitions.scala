@@ -39,6 +39,13 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
       .fromRoot { root =>
         val output = stableStdoutOf(TestUtil.cli, extraOptions, fileName, "--native")(cwd = root)
         expect(output == message)
+
+        // --command prints the command running the (now cached) binary instead
+        val commandOutput =
+          stableStdoutOf(TestUtil.cli, extraOptions, fileName, "--native", "--command")(cwd = root)
+        val command      = commandOutput.linesIterator.toVector.filter(!_.startsWith("["))
+        val actualOutput = stableStdoutOf(command)(cwd = root)
+        expect(actualOutput == message)
       }
   }
 
@@ -65,27 +72,6 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
 
   test("scala native with lto optimisation") {
     TestUtil.retryOnCi()(scalaNativeLtoTests())
-  }
-
-  test("simple script native command") {
-    TestUtil.retryOnCi() {
-      val fileName = "simple.sc"
-      val message  = "Hello"
-      TestInputs(os.rel / fileName -> simpleNativeScriptCode(message))
-        .fromRoot { root =>
-          val output =
-            stableStdoutOf(
-              TestUtil.cli,
-              extraOptions,
-              fileName,
-              "--native",
-              "--command"
-            )(cwd = root)
-          val command      = output.linesIterator.toVector.filter(!_.startsWith("["))
-          val actualOutput = stableStdoutOf(command)(cwd = root)
-          expect(actualOutput == message)
-        }
-    }
   }
 
   test("Resource embedding in Scala Native") {

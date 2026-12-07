@@ -557,60 +557,8 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  if (TestUtil.fromPath("deno").isDefined)
-    test("Run Wasm with --js-runtime deno") {
-      val inputs = TestInputs(
-        os.rel / "Hello.scala" ->
-          """object Hello {
-            |  def main(args: Array[String]): Unit = println("Hello from Deno WASM!")
-            |}
-            |""".stripMargin
-      )
-      inputs.fromRoot { root =>
-        val output = stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "run",
-          "Hello.scala",
-          "--js-emit-wasm",
-          "--js-module-kind",
-          "es",
-          "--js-runtime",
-          "deno",
-          extraOptions
-        )(cwd = root)
-        expect(output == "Hello from Deno WASM!")
-      }
-    }
-
-  if (TestUtil.fromPath("bun").isDefined)
-    test("Run Wasm with --js-runtime bun") {
-      val inputs = TestInputs(
-        os.rel / "Hello.scala" ->
-          """object Hello {
-            |  def main(args: Array[String]): Unit = println("Hello from Bun WASM!")
-            |}
-            |""".stripMargin
-      )
-      inputs.fromRoot { root =>
-        val output = stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "run",
-          "Hello.scala",
-          "--js-emit-wasm",
-          "--js-module-kind",
-          "es",
-          "--js-runtime",
-          "bun",
-          extraOptions
-        )(cwd = root)
-        expect(output == "Hello from Bun WASM!")
-      }
-    }
-
-  // A throwing program (unlike a plain println) exercises the Wasm exnref proposal, so this verifies
-  // exception handling actually runs on deno/bun (the node case is covered by "Wasm exception
+  // Runs Wasm with --js-runtime deno / bun. A throwing program (unlike a plain println) exercises
+  // the Wasm exnref proposal, so this also verifies exception handling actually runs on deno/bun (the node case is covered by "Wasm exception
   // handling"). Scala CLI no longer injects any V8 flag; the CI runtimes have exnref enabled by default.
   def wasmExceptionHandlingTest(runtime: String): Unit = {
     val inputs = TestInputs(
