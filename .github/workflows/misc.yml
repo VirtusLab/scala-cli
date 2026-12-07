@@ -123,6 +123,8 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i 'docs-tests[]'.test
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc docs-tests 'Scala CLI Docs Tests' test-report.xml out/
     - name: Upload test report

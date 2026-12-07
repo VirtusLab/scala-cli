@@ -149,6 +149,8 @@ jobs:
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
         SCALA_CLI_IT_GROUP: 1
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-default 'Scala CLI Windows Tests (default)' test-report.xml out/
     - name: Upload test report
@@ -221,6 +223,8 @@ jobs:
           # [test_lts_all_platforms]
           SCALA_CLI_IT_SANITY: ${{ inputs.test_lts_all_platforms != 'true' }}
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-lts 'Scala CLI Windows Tests (Scala 3.9 LTS${{ inputs.test_lts_all_platforms != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
@@ -290,6 +294,8 @@ jobs:
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 6
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-legacy-lts 'Scala CLI Windows Tests (Scala 3.3 LTS)' test-report.xml out/
       - name: Upload test report
@@ -359,6 +365,8 @@ jobs:
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run:  scala-cli "-Dcoursier.http.agent=$env:SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc windows-tests-rc 'Scala CLI Windows Tests (5)' test-report.xml out/
       - name: Upload test report
