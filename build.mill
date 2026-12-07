@@ -153,11 +153,38 @@ object `scala-cli-bsp` extends JavaModule
 }
 object integration extends CliIntegration {
   object test extends IntegrationScalaTests {
-    override def testForkGrouping: T[Seq[Seq[String]]] =
-      if isCI && !Option(System.getenv("SCALA_CLI_IT_SANITY")).exists(_.equalsIgnoreCase("true"))
-      then
-        discoveredTestClasses().grouped(1).toSeq
+
+    /** The integration test group selected with `SCALA_CLI_IT_GROUP`, if any. */
+    def itGroup: T[Option[Int]] = Task.Input {
+      Task.env.get("SCALA_CLI_IT_GROUP").flatMap(_.toIntOption)
+    }
+    def itSanity: T[Boolean] = Task.Input {
+      Task.env.get("SCALA_CLI_IT_SANITY").exists(_.equalsIgnoreCase("true"))
+    }
+
+    /** The group a suite belongs to, from its name (see `ScalaCliSuite.TestGroup`): suites testing
+      * a non-default Scala version are named after it.
+      */
+    private def suiteGroup(className: String): Int = {
+      val name = className.split('.').last
+      if name.endsWith("212") then 3
+      else if name.endsWith("213") then 2
+      else if name.endsWith("39Lts") then 4
+      else if name.endsWith("3NextRc") then 5
+      else if name.endsWith("33Lts") then 6
+      else 1
+    }
+
+    override def testForkGrouping: T[Seq[Seq[String]]] = Task {
+      if isCI && !itSanity() then
+        // one fork per suite; the suites of other groups are skipped rather than forked just to
+        // be ignored (each fork costs ~0.65 s on Linux, ~0.9 s on Windows)
+        discoveredTestClasses()
+          .filter(className => itGroup().forall(_ == suiteGroup(className)))
+          .grouped(1)
+          .toSeq
       else super.testForkGrouping()
+    }
     override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++ Seq(
       Deps.coursierArchiveCache,
       Deps.jgit,
