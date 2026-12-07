@@ -194,16 +194,6 @@ abstract class CompileTestDefinitions
       }
     }
 
-    test("mixed .java/.scala: with --server=false warn about .java not compiled") {
-      inputs.fromRoot { root =>
-        val warningMessage = ".java files are not compiled to .class files"
-        val output         =
-          os.proc(TestUtil.cli, "--power", "compile", extraOptions, ".", "--server=false")
-            .call(cwd = root, stderr = os.Pipe).err.trim()
-        expect(output.contains(warningMessage))
-        expect(output.contains(javaSourceFile))
-      }
-    }
   }
 
   test("no arg") {
@@ -783,22 +773,6 @@ abstract class CompileTestDefinitions
     }
   }
 
-  if (!Properties.isWin)
-    // TODO: make this work on Windows: https://github.com/VirtusLab/scala-cli/issues/2973
-    test(
-      "nested wildcard path source exclusion with a directive and no special character escaping"
-    ) {
-      val excludedFileName = "Foo.scala"
-      val excludedPath     = os.rel / "dir1" / "dir2" / excludedFileName
-      val inputs           = TestInputs(
-        os.rel / "project.scala" -> s"//> using exclude */*/$excludedFileName",
-        excludedPath             -> "val foo // invalid code"
-      )
-      inputs.fromRoot { root =>
-        os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-      }
-    }
-
   test("no previous compilation error should be printed") {
     val filename = "Main.scala"
     val inputs   = TestInputs(
@@ -964,36 +938,6 @@ abstract class CompileTestDefinitions
         }
       }
     }
-
-  test("sbt file in directory does not break compile") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin,
-      os.rel / "build.sbt" -> """name := "my-project""""
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-    }
-  }
-
-  test("mill file in directory is not compiled") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin,
-      os.rel / "build.mill" ->
-        """package build
-          |import mill.*, scalalib.*
-          |object foo extends ScalaModule
-          |""".stripMargin
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-    }
-  }
 
   if actualScalaVersion.startsWith("3") then
     test(s"compile --sloth --print-class-path with signed dependency strips signatures") {

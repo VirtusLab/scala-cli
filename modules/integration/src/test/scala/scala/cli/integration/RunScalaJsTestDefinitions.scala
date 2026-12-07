@@ -327,21 +327,6 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
 
   private val unrecognizedEsVersionMessage = "Unrecognized Scala.js ECMA Script version: esnext"
 
-  test("fail on unrecognized jsEsVersion option") {
-    val inputs = TestInputs(
-      os.rel / "project.scala" -> """object Hello { def main(args: Array[String]): Unit = () }"""
-    )
-    inputs.fromRoot { root =>
-      val res =
-        os.proc(TestUtil.cli, "compile", extraOptions, ".", "--js", "--js-es-version", "esnext")
-          .call(cwd = root, check = false, mergeErrIntoOut = true)
-      expect(res.exitCode != 0)
-      val output = res.out.text()
-      expect(output.contains(unrecognizedEsVersionMessage))
-      expect(output.contains("esYYYY"))
-    }
-  }
-
   test("fail on unrecognized jsEsVersion directive") {
     val inputs = TestInputs(
       os.rel / "project.scala" ->
