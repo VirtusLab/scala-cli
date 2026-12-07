@@ -889,22 +889,25 @@ abstract class RunTestDefinitions
   }
 
   defaultScalaVersionOnlyTest("multiple using directives warning message, and suppressing it") {
-    val inputs = TestInputs(
+    // already cached versions, rather than ones downloaded just for this test
+    val scalaDirective = s"//> using scala ${Constants.scala3Next}"
+    val jvmDirective   = s"//> using jvm ${Constants.defaultJvmVersion}"
+    val inputs         = TestInputs(
       os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
+        s"""$scalaDirective
            |
            |object Foo extends App {
            |  println("Foo")
            |}
            |""".stripMargin,
       os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
+      os.rel / "Hello.java" -> jvmDirective
     )
     inputs.fromRoot { root =>
       val warningMessage =
-        """Using directives detected in multiple files:
-          |- Foo.scala:1:1-22
-          |- Hello.java:1:1-17""".stripMargin
+        s"""Using directives detected in multiple files:
+           |- Foo.scala:1:1-${scalaDirective.length + 1}
+           |- Hello.java:1:1-${jvmDirective.length + 1}""".stripMargin
       val warningPrefix                   = "Using directives detected in"
       def stderrOf(args: String*): String =
         os.proc(TestUtil.cli, args).call(cwd = root, stderr = os.Pipe).err.trim()

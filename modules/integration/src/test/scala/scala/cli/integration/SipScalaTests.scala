@@ -594,6 +594,15 @@ class SipScalaTests extends ScalaCliSuite
     }
   }
 
+  // only read by the tests below (they run --offline against it), so cloned once per suite
+  private lazy val mavenTestRepo: os.Path = {
+    val dir  = os.temp.dir(prefix = "scala-cli-maven-test-repo-")
+    val repo = dir / "local-repo"
+    os.proc("git", "clone", "https://github.com/dotty-staging/maven-test-repo.git", repo.toString)
+      .call(cwd = dir)
+    repo
+  }
+
   for {
     withBloop <- Seq(true, false)
     withBloopString = if (withBloop) "with Bloop" else "with --server=false"
@@ -607,7 +616,7 @@ class SipScalaTests extends ScalaCliSuite
         os.rel / "simple.sc" -> "println(dotty.tools.dotc.config.Properties.versionNumberString)"
       )
         .fromRoot { root =>
-          val localRepoPath = root / "local-repo"
+          val localRepoPath = if (Properties.isWin) root / "local-repo" else mavenTestRepo
           val sv            = sv3
           if (Properties.isWin) {
             // 3.5.0-RC1-fakeversion-bin-SNAPSHOT has too long filenames for Windows.
@@ -626,15 +635,6 @@ class SipScalaTests extends ScalaCliSuite
                 .call(cwd = root)
               expect(csRes.exitCode == 0)
             }
-          }
-          else {
-            TestUtil.initializeGit(root)
-            os.proc(
-              "git",
-              "clone",
-              "https://github.com/dotty-staging/maven-test-repo.git",
-              localRepoPath.toString
-            ).call(cwd = root)
           }
           val buildServerOptions =
             if (withBloop) Nil else Seq("--server=false")
