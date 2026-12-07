@@ -170,7 +170,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  if (actualScalaVersion.startsWith("3.2"))
+  if (scalaVersionArgs.isEmpty)
     test("Scala 3 in Scala Native") {
       TestUtil.retryOnCi() {
         val message  = "using Scala 3 Native"
@@ -182,7 +182,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
                |
                |@main def main() =
                |  val message = "$message"
-               |  Zone { implicit z =>
+               |  Zone {
                |    stdio.printf(toCString(message))
                |  }
                |""".stripMargin

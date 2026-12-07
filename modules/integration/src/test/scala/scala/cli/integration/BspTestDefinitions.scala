@@ -313,8 +313,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         val (expectedMessage, expectedEndCharacter) =
           if (actualScalaVersion.startsWith("2."))
             "not found: value zz" -> 4
-          else if (actualScalaVersion == "3.0.0")
-            "Not found: zz" -> 2
           else
             "Not found: zz" -> 4
         checkDiagnostic(

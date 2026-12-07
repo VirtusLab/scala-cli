@@ -940,24 +940,11 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
             "lib/Messages$.html",
             "simple$.html"
           )
-        else if (
-          actualScalaVersion.coursierVersion >= "3.5.0".coursierVersion ||
-          (actualScalaVersion.coursierVersion >= "3.3.4".coursierVersion &&
-          actualScalaVersion.coursierVersion < "3.4.0".coursierVersion) ||
-          actualScalaVersion.startsWith("3.3.4") ||
-          actualScalaVersion.startsWith("3.5")
-        )
-          Seq(
-            "index.html",
-            "inkuire-db.json",
-            "$lessempty$greater$/simple$_.html",
-            "lib/Messages$.html"
-          )
         else
           Seq(
             "index.html",
             "inkuire-db.json",
-            "_empty_/simple$_.html",
+            "$lessempty$greater$/simple$_.html",
             "lib/Messages$.html"
           )
       val entries = zf.entries().asScala.iterator.map(_.getName).toSet

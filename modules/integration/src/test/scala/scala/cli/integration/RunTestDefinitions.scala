@@ -2367,10 +2367,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  if (
-    !actualScalaVersion.contains("RC") &&
-    actualScalaVersion != "3.6.0" && actualScalaVersion != "3.6.1"
-  ) {
+  if (!actualScalaVersion.contains("RC")) {
     val actualAnnouncedScalaVersion = actualScalaVersion match {
       case _
           if actualScalaVersion == Constants.scala3Next &&
