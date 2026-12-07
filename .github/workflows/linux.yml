@@ -124,7 +124,7 @@ jobs:
 
   native-linux-tests-default:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -182,7 +182,7 @@ jobs:
 
   native-linux-tests-scala-2-13:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -239,7 +239,7 @@ jobs:
 
   native-linux-tests-scala-2-12:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -296,7 +296,7 @@ jobs:
 
   native-linux-tests-lts:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -352,7 +352,7 @@ jobs:
 
   native-linux-tests-legacy-lts:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -408,7 +408,7 @@ jobs:
 
   native-linux-tests-rc:
     needs: [generate-linux-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -544,7 +544,7 @@ jobs:
 
   native-linux-arm64-tests-default:
     needs: [generate-linux-arm64-native-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 120
     runs-on: ubuntu-24.04-arm
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -600,7 +600,7 @@ jobs:
 
   native-linux-arm64-tests-rc:
     needs: [generate-linux-arm64-native-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04-arm
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -659,7 +659,7 @@ jobs:
 
   native-linux-arm64-tests-lts:
     needs: [generate-linux-arm64-native-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04-arm
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' && inputs.test_lts_all_platforms == 'true' }}
@@ -715,7 +715,7 @@ jobs:
 
   native-linux-arm64-tests-legacy-lts:
     needs: [generate-linux-arm64-native-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 90
     runs-on: ubuntu-24.04-arm
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' && inputs.test_legacy_lts == 'true' }}

@@ -160,7 +160,7 @@ jobs:
 
   native-windows-tests-lts:
     needs: [generate-windows-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 120
     runs-on: "windows-2025"
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -301,7 +301,7 @@ jobs:
 
   native-windows-tests-rc:
     needs: [generate-windows-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 100
     runs-on: "windows-2025"
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
