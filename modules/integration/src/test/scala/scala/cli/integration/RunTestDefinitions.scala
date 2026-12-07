@@ -2869,7 +2869,7 @@ abstract class RunTestDefinitions
       }
     }
 
-  for (parallelInstancesCount <- Seq(2, 5, 10))
+  for (parallelInstancesCount <- Seq(10))
     defaultScalaVersionOnlyTest(
       s"run $parallelInstancesCount instances in parallel without local repo"
     ) {

@@ -300,9 +300,14 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     for {
       useDirectives <- Seq(true, false)
       titleStr = if (useDirectives) "with directives" else "with command line args"
-      explicitNativeVersion <-
-        if isScala310OrNewer then Seq(Some(Constants.scalaNativeVersion05), None)
-        else Seq(Some(Constants.scalaNativeVersion04), Some(Constants.scalaNativeVersion05), None)
+      explicitNativeVersion <- {
+        // an explicit version equal to the default one would just repeat the default case
+        val explicitVersions =
+          (if isScala310OrNewer then Seq(Constants.scalaNativeVersion05)
+           else Seq(Constants.scalaNativeVersion04, Constants.scalaNativeVersion05))
+            .filter(_ != Constants.scalaNativeVersion)
+        explicitVersions.map(Some(_)) :+ None
+      }
       nativeVersionStr  = explicitNativeVersion.map(v => s"explicit: $v").getOrElse("default")
       nativeVersionOpts = explicitNativeVersion.toSeq.flatMap(v => Seq("--native-version", v))
       nativeVersionDirectiveStr =
@@ -419,7 +424,9 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     expectedMultithreadingState <- Seq(true, false)
     // multithreading should be enabled by Scala Native by default
     setExplicitly <- if (expectedMultithreadingState) Seq(true, false) else Seq(true)
-    useDirective  <- if (setExplicitly) Seq(true, false) else Seq(false)
+    // setting it to true with a directive is covered by the "false" directive case
+    useDirective <-
+      if (!setExplicitly || expectedMultithreadingState) Seq(false) else Seq(true, false)
     directive =
       if (useDirective && setExplicitly)
         s"//> using nativeMultithreading $expectedMultithreadingState"

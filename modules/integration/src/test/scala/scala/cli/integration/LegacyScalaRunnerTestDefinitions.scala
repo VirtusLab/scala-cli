@@ -49,12 +49,15 @@ trait LegacyScalaRunnerTestDefinitions { this: DefaultTests =>
   test("ensure -howtorun/--how-to-run works with the default command") {
     legacyOptionBackwardsCompatTest("-howtorun", "--how-to-run") {
       (legacyHtrOption, inputFile, root) =>
-        Seq("object", "script", "jar", "repl", "guess", "invalid").foreach { htrValue =>
-          val res =
-            os.proc(TestUtil.cli, legacyHtrOption, htrValue, inputFile, TestUtil.extraOptions)
-              .call(cwd = root, stderr = os.Pipe)
-          expect(res.err.trim().contains(deprecatedOptionWarning(legacyHtrOption)))
-          expect(res.err.trim().contains(htrValue))
+        val htrValues = Seq("object", "script", "jar", "repl", "guess", "invalid")
+        // the values are checked once, the other alias only needs one
+        (if legacyHtrOption == "-howtorun" then htrValues else htrValues.take(1)).foreach {
+          htrValue =>
+            val res =
+              os.proc(TestUtil.cli, legacyHtrOption, htrValue, inputFile, TestUtil.extraOptions)
+                .call(cwd = root, stderr = os.Pipe)
+            expect(res.err.trim().contains(deprecatedOptionWarning(legacyHtrOption)))
+            expect(res.err.trim().contains(htrValue))
         }
     }
   }

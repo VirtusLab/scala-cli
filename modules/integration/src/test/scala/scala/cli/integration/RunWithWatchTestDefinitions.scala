@@ -132,10 +132,11 @@ trait RunWithWatchTestDefinitions { this: RunTestDefinitions =>
     }
 
   for {
+    // the test scope on Native is covered by "run a main method from the test scope (Native)",
+    // and --watch by the JVM and JS cases
     (platformDescription, platformOpts) <- Seq(
-      "JVM"    -> Nil,
-      "JS"     -> Seq("--js"),
-      "Native" -> Seq("--native")
+      "JVM" -> Nil,
+      "JS"  -> Seq("--js")
     )
     // TODO make this pass reliably on Mac CI https://github.com/VirtusLab/scala-cli/issues/2517
     if !Properties.isMac || !TestUtil.isCI

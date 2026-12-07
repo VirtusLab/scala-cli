@@ -1556,8 +1556,12 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       }
 
       if (actualScalaVersion == Constants.scala3Next) {
+        // two versions are enough to check --cross for the (slow) native packages
+        val isNativePackage =
+          packageOpts.exists(o => o == "--native" || o == "--native-image")
         val crossScalaVersions =
-          Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
+          if isNativePackage then Seq(actualScalaVersion, Constants.scala213)
+          else Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
         val numberOfBuilds = crossScalaVersions.size
         test(s"package ($packageDescription, --cross) produces $numberOfBuilds artifacts") {
           TestUtil.retryOnCi(

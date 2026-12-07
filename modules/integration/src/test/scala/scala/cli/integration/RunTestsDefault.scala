@@ -524,6 +524,8 @@ class RunTestsDefault extends RunTestDefinitions
       case "--js"     => "JS"
       case other      => other
     }.getOrElse("JVM")
+    // the test scope only adds --test, which the JVM and JS cases cover: no need for a Native link
+    if !(useTestScope && platformDesc == "Native")
     crossScalaVersions = Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
     numberOfBuilds     = crossScalaVersions.size
     testInputs         = TestInputs(

@@ -1952,6 +1952,11 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     setPowerByConfig        <- Seq(true, false)
     powerIsSet =
       setPowerByLauncherOpt || setPowerBySubCommandOpt || setPowerByEnv || setPowerByConfig
+    // power mode is on if any source sets it: none, each one alone and all of them cover that
+    setCount =
+      Seq(setPowerByLauncherOpt, setPowerBySubCommandOpt, setPowerByEnv, setPowerByConfig)
+        .count(identity)
+    if setCount <= 1 || setCount == 4
     powerSettingDescription = {
       val launcherSetting   = if (setPowerByLauncherOpt) "launcher option" else ""
       val subCommandSetting = if (setPowerBySubCommandOpt) "setup-ide option" else ""

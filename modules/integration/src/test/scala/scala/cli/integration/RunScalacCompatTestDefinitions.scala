@@ -168,7 +168,8 @@ trait RunScalacCompatTestDefinitions {
         case v if v.startsWith("2.12") => printOptionsForAllVersions ++ printOptionsScala2
       }
     }
-    explicitSubcommand <- Seq(true, false)
+    // the explicit run subcommand doesn't depend on the option, one is enough for it
+    explicitSubcommand <- if printOption == "-X" then Seq(true, false) else Seq(false)
     explicitSubcommandString =
       if (explicitSubcommand) "(explicit run subcommand)" else "(default subcommand)"
   } test(s"scalac print option: $printOption $explicitSubcommandString") {
