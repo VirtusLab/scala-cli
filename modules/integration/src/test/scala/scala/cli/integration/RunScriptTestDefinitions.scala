@@ -730,9 +730,9 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
     defaultScalaVersionOnlyTest("user readable error when @main is used") {
       val inputs = TestInputs(
         os.rel / "script.sc" ->
-          """//> using dep com.lihaoyi::os-lib:0.9.1
-            |/*ignore this while regexing*/ @main def main(args: Strings*): Unit = println("Hello")
-            |""".stripMargin
+          s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+             |/*ignore this while regexing*/ @main def main(args: Strings*): Unit = println("Hello")
+             |""".stripMargin
       )
       inputs.fromRoot { root =>
         val res = os.proc(TestUtil.cli, "script.sc")

@@ -46,18 +46,18 @@ abstract class CompileTestDefinitions
         |}
         |""".stripMargin,
     os.rel / "Tests.test.scala" ->
-      """//> using dep com.lihaoyi::pprint:0.6.6
-        |
-        |import utest._
-        |
-        |object Tests extends TestSuite {
-        |  val tests = Tests {
-        |    test("message") {
-        |      assert(Main.message.startsWith("Hello"))
-        |    }
-        |  }
-        |}
-        |""".stripMargin
+      s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+         |
+         |import utest._
+         |
+         |object Tests extends TestSuite {
+         |  val tests = Tests {
+         |    test("message") {
+         |      assert(Main.message.startsWith("Hello"))
+         |    }
+         |  }
+         |}
+         |""".stripMargin
   )
 
   {
@@ -94,12 +94,12 @@ abstract class CompileTestDefinitions
   test("with one file per scope, no warning about spread directives should be printed") {
     TestInputs(
       os.rel / "Bar.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Bar extends App {
-          |  println(os.pwd)
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Bar extends App {
+           |  println(os.pwd)
+           |}
+           |""".stripMargin,
       os.rel / "Foo.test.scala" ->
         """//> using dep org.scalameta::munit:0.7.29
           |
@@ -120,17 +120,17 @@ abstract class CompileTestDefinitions
   test("with >1 file per scope, the warning about spread directives should be printed") {
     TestInputs(
       os.rel / "Bar.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Bar extends App {
-          |  pprint.pprintln(Foo(os.pwd.toString).value)
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Bar extends App {
+           |  pprint.pprintln(Foo(os.pwd.toString).value)
+           |}
+           |""".stripMargin,
       os.rel / "Foo.scala" ->
-        """//> using dep com.lihaoyi::pprint:0.9.6
-          |
-          |case class Foo(value: String)
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |
+           |case class Foo(value: String)
+           |""".stripMargin,
       os.rel / "Foo.test.scala" ->
         """//> using dep org.scalameta::munit:0.7.29
           |
@@ -755,12 +755,12 @@ abstract class CompileTestDefinitions
 
       os.write.over(
         root / filename,
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Main extends App {
-          |  println("Hello")
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Main extends App {
+           |  println("Hello")
+           |}
+           |""".stripMargin
       )
 
       os.proc(TestUtil.cli, "compile", extraOptions :+ "--test", ".").call(cwd = root)

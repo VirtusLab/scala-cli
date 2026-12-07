@@ -754,18 +754,18 @@ abstract class RunTestDefinitions
           |}
           |""".stripMargin,
       os.rel / "Tests.test.scala" ->
-        """//> using dep com.lihaoyi::pprint:0.6.6
-          |
-          |import utest._
-          |
-          |object Tests extends TestSuite {
-          |  val tests = Tests {
-          |    test("message") {
-          |      assert(Main.message.startsWith("Hello"))
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |
+           |import utest._
+           |
+           |object Tests extends TestSuite {
+           |  val tests = Tests {
+           |    test("message") {
+           |      assert(Main.message.startsWith("Hello"))
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
     inputs.fromRoot { root =>
       val res = os.proc(TestUtil.cli, extraOptions, ".").call(cwd = root)
@@ -824,11 +824,11 @@ abstract class RunTestDefinitions
   defaultScalaVersionOnlyTest("workspace dir") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
-        """|//> using dep com.lihaoyi::os-lib:0.7.8
-           |
-           |object Hello extends App {
-           |  println(os.pwd)
-           |}""".stripMargin
+        s"""|//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+            |
+            |object Hello extends App {
+            |  println(os.pwd)
+            |}""".stripMargin
     )
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "Hello.scala")(cwd = root)
@@ -1790,10 +1790,10 @@ abstract class RunTestDefinitions
     val testFile        = "Tests.test.scala"
     TestInputs(
       os.rel / projectFile ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |//> using test.dep org.scalameta::munit::0.7.29
-          |//> using test.dep com.lihaoyi::pprint:0.9.6
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |//> using test.dep org.scalameta::munit::0.7.29
+           |//> using test.dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |""".stripMargin,
       os.rel / invalidMainFile ->
         """object InvalidMain extends App {
           |  pprint.pprintln("Hello")
@@ -1982,7 +1982,7 @@ abstract class RunTestDefinitions
     val jvmId  = "25"
     val inputs = TestInputs(
       os.rel / "Main.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:0.9.1
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
            |//> using option -Xasync
            |//> using jvm $jvmId
            |//> using mainClass Main

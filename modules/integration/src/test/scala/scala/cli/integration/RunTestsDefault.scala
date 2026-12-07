@@ -415,17 +415,17 @@ class RunTestsDefault extends RunTestDefinitions
   test("as jar") {
     val inputs = TestInputs(
       os.rel / "CheckCp.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |object CheckCp {
-          |  def main(args: Array[String]): Unit = {
-          |    val cp = sys.props("java.class.path")
-          |      .split(java.io.File.pathSeparator)
-          |      .toVector
-          |      .map(os.Path(_, os.pwd))
-          |    assert(cp.forall(os.isFile(_)), "Not only files")
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |object CheckCp {
+           |  def main(args: Array[String]): Unit = {
+           |    val cp = sys.props("java.class.path")
+           |      .split(java.io.File.pathSeparator)
+           |      .toVector
+           |      .map(os.Path(_, os.pwd))
+           |    assert(cp.forall(os.isFile(_)), "Not only files")
+           |  }
+           |}
+           |""".stripMargin
     )
     inputs.fromRoot { root =>
       val res = os.proc(TestUtil.cli, "run", extraOptions, ".")

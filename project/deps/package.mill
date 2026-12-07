@@ -137,7 +137,10 @@ object Java {
 }
 
 // Dependencies used in integration test fixtures
+// Versions of the libraries the integration tests use as generic dependencies, exposed to them
+// through Constants. Tests needing a specific version (e.g. for Scala Native 0.4) pin it themselves.
 object TestDeps {
+  def osLib: Dep  = Deps.osLib
   def pprint: Dep = Deps.pprint
   def munit: Dep  = Deps.munit
 

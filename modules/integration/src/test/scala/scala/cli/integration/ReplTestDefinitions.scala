@@ -349,16 +349,16 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         test(s"$runInReplPrefix as jar") {
           val inputs = TestInputs(
             os.rel / "CheckCp.scala" ->
-              """//> using dep com.lihaoyi::os-lib:0.9.1
-                |package checkcp
-                |class CheckCp
-                |object CheckCp {
-                |  def hasDir: Boolean = {
-                |    val uri: java.net.URI = classOf[checkcp.CheckCp].getProtectionDomain.getCodeSource.getLocation.toURI
-                |    os.isDir(os.Path(java.nio.file.Paths.get(uri)))
-                |  }
-                |}
-                |""".stripMargin
+              s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+                 |package checkcp
+                 |class CheckCp
+                 |object CheckCp {
+                 |  def hasDir: Boolean = {
+                 |    val uri: java.net.URI = classOf[checkcp.CheckCp].getProtectionDomain.getCodeSource.getLocation.toURI
+                 |    os.isDir(os.Path(java.nio.file.Paths.get(uri)))
+                 |  }
+                 |}
+                 |""".stripMargin
           )
           val code = """println("hasDir=" + checkcp.CheckCp.hasDir)"""
           runInRepl(codeToRunInRepl = code, testInputs = inputs) {

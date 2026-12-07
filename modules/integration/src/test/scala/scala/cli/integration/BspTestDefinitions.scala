@@ -543,10 +543,10 @@ abstract class BspTestDefinitions extends ScalaCliSuite
 
         val didChangeParamsFuture = localClient.buildTargetDidChange()
         val updatedContent        =
-          """//> using dep com.lihaoyi::pprint:0.6.6
-            |val msg = "Hello"
-            |pprint.log(msg)
-            |""".stripMargin
+          s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+             |val msg = "Hello"
+             |pprint.log(msg)
+             |""".stripMargin
         os.write.over(root / "simple.sc", updatedContent)
 
         {
@@ -693,11 +693,11 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("test workspace update after adding file to main scope") {
     val inputs = TestInputs(
       os.rel / "Messages.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.7.8
-          |object Messages {
-          |  def msg = "Hello"
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |object Messages {
+           |  def msg = "Hello"
+           |}
+           |""".stripMargin,
       os.rel / "MyTests.test.scala" ->
         """//> using dep com.lihaoyi::utest::0.7.10
           |import utest._
@@ -752,7 +752,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             }
 
           expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
-          expect(foundDepSources.exists(_.startsWith(s"os-lib_$actualScalaMajorVersion-0.7.8")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
+          ))
 
           expect(foundDepSources.exists(_.startsWith("test-interface-1.0")))
           expect(foundDepSources.forall(_.endsWith("-sources.jar")))
@@ -791,7 +793,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             }
 
           expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
-          expect(!foundDepSources.exists(_.startsWith(s"os-lib_$actualScalaMajorVersion-0.7.8")))
+          expect(!foundDepSources.exists(
+            _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
+          ))
 
           expect(foundDepSources.exists(_.startsWith("test-interface-1.0")))
           expect(foundDepSources.forall(_.endsWith("-sources.jar")))
@@ -1429,6 +1433,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("bsp should report actionable diagnostic when enabled") {
     val fileName = "Hello.scala"
     val inputs   = TestInputs(
+      // an outdated version on purpose: the actionable diagnostic suggests updating it
       os.rel / fileName ->
         s"""//> using dep com.lihaoyi::os-lib:0.7.8
            |
@@ -1558,7 +1563,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("bsp should support jvmRunEnvironment request") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:0.7.8
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
            |
            |object Hello extends App {
            |  println("Hello")

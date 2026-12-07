@@ -205,7 +205,7 @@ class MarkdownTests extends ScalaCliSuite {
            |## `pprint`
            |And `pprint`, too.
            |```scala
-           |//> using dep com.lihaoyi::pprint:0.8.0
+           |//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
            |pprint.PPrinter.BlackWhite.pprintln("$msg2")
            |```
            |
@@ -256,7 +256,7 @@ class MarkdownTests extends ScalaCliSuite {
            |## `pprint`
            |And `pprint`, too.
            |```scala raw
-           |//> using dep com.lihaoyi::pprint:0.8.0
+           |//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
            |object PprintSnippet {
            |  def printStuff(): Unit =
            |    pprint.PPrinter.BlackWhite.pprintln("$msg2")

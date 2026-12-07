@@ -1333,8 +1333,9 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
 
   test("fat jar") {
     val inputs = TestInputs(
-      os.rel / "OsLibFatJar.scala" -> s"""//> using dep com.lihaoyi::os-lib:0.9.0""",
-      os.rel / "Hello.scala"       ->
+      os.rel / "OsLibFatJar.scala" ->
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}""",
+      os.rel / "Hello.scala" ->
         s"""object Main extends App {
            |  println(os.pwd)
            |}
