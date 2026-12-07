@@ -33,6 +33,17 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
 
   lazy val actualScalaVersion: String = scalaVersionOpt.getOrElse(Constants.defaultScala)
 
+  /** Registers a test in the suite testing the default Scala version only.
+    *
+    * Meant for tests whose outcome can't depend on the Scala version under test: they don't pass it
+    * to the CLI, only build Java sources, or only check launcher-level behaviour. Running them in
+    * every Scala version group would just repeat the very same commands.
+    */
+  def defaultScalaVersionOnlyTest(options: munit.TestOptions)(body: => Any)(using
+    munit.Location
+  ): Unit =
+    if scalaVersionArgs.isEmpty then test(options)(body)
+
   def isScala38OrNewer: Boolean = isScala38OrNewer(actualScalaVersion)
 
   def isScala38OrNewer(scalaVersion: String): Boolean =

@@ -1120,7 +1120,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("workspace/reload should restart bloop with correct JVM version from options") {
+  defaultScalaVersionOnlyTest(
+    "workspace/reload should restart bloop with correct JVM version from options"
+  ) {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
@@ -1190,7 +1192,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("workspace/reload should restart bloop with correct JVM version from directives") {
+  defaultScalaVersionOnlyTest(
+    "workspace/reload should restart bloop with correct JVM version from directives"
+  ) {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
@@ -1272,7 +1276,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("bsp should start bloop with correct JVM version from directives") {
+  defaultScalaVersionOnlyTest("bsp should start bloop with correct JVM version from directives") {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
@@ -1431,7 +1435,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         }
     }
   }
-  test("bsp should support parsing cancel params") { // TODO This test only checks if the native launcher of Scala CLI is able to parse cancel params,
+  defaultScalaVersionOnlyTest("bsp should support parsing cancel params") { // TODO This test only checks if the native launcher of Scala CLI is able to parse cancel params,
     // this test does not check if Bloop supports $/cancelRequest. The status of that is tracked under the https://github.com/scalacenter/bloop/issues/2030.
     val fileName = "Hello.scala"
     val inputs   = TestInputs(
@@ -1910,7 +1914,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
       }
     }
 
-  test("BSP respects JAVA_HOME") {
+  defaultScalaVersionOnlyTest("BSP respects JAVA_HOME") {
     TestUtil.retryOnCi() {
       val javaVersion = "23"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
@@ -1950,7 +1954,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP respects --java-home") {
+  defaultScalaVersionOnlyTest("BSP respects --java-home") {
     TestUtil.retryOnCi() {
       val javaVersion = "23"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
@@ -2008,7 +2012,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         s"BSP respects --power mode set by $powerSettingDescription (example: using python directive)"
       else
         "BSP fails when --power mode is not set for experimental directives (example: using python directive)"
-  } test(testDescription) {
+  } defaultScalaVersionOnlyTest(testDescription) {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2071,7 +2075,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP reloads --power mode after setting it via env passed to setup-ide") {
+  defaultScalaVersionOnlyTest(
+    "BSP reloads --power mode after setting it via env passed to setup-ide"
+  ) {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2115,7 +2121,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP reloads --power mode after setting it via config") {
+  defaultScalaVersionOnlyTest("BSP reloads --power mode after setting it via config") {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2173,7 +2179,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   for {
     cliVersion <- Seq("1.8.4", "1.5.0", "1.0.0")
   } // TODO: test for nightly, too
-    test(s"setup-ide doesn't pass unrecognised arguments to old --cli-versions: $cliVersion") {
+    defaultScalaVersionOnlyTest(
+      s"setup-ide doesn't pass unrecognised arguments to old --cli-versions: $cliVersion"
+    ) {
       TestUtil.retryOnCi() {
         val scriptName = "cli-version.sc"
         val inputs     = TestInputs(
@@ -2199,7 +2207,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   for {
     cliVersion <- Seq("1.8.4")
   } // TODO: test for nightly, too
-    test(
+    defaultScalaVersionOnlyTest(
       s"setup-ide prepares a valid BSP configuration with --cli-version $cliVersion"
     ) {
       TestUtil.retryOnCi() {
@@ -2319,7 +2327,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP loads verbosity on compile") {
+  defaultScalaVersionOnlyTest("BSP loads verbosity on compile") {
     val stderrFile = os.rel / "stderr.txt"
     val inputs     = TestInputs(
       os.rel / "Hello.scala" ->
@@ -2348,7 +2356,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP loads verbosity on compile when passed from setup-ide") {
+  defaultScalaVersionOnlyTest("BSP loads verbosity on compile when passed from setup-ide") {
     val stderrFile = os.rel / "stderr.txt"
     val inputs     = TestInputs(
       os.rel / "Hello.scala" ->
@@ -2463,7 +2471,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         .filter(_.last.endsWith(".semanticdb"))
         .filter(p => !p.segments.exists(_ == "bloop-internal-classes"))
 
-    test(s"workspaceBuildTargets baseDirectory: default workspace ($clientDescription)") {
+    defaultScalaVersionOnlyTest(
+      s"workspaceBuildTargets baseDirectory: default workspace ($clientDescription)"
+    ) {
       withBsp(
         inputs = TestInputs(
           os.rel / "Hello.scala" ->
@@ -2496,7 +2506,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
 
     if !Properties.isWin then
-      test(s"workspaceBuildTargets baseDirectory: non-writable workspace ($clientDescription)") {
+      defaultScalaVersionOnlyTest(
+        s"workspaceBuildTargets baseDirectory: non-writable workspace ($clientDescription)"
+      ) {
         val simpleHelloInputsInDir = TestInputs(
           os.rel / "dir" / "Hello.scala" ->
             """object Hello {

@@ -119,7 +119,7 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     dryRun(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"), inputArgs = Seq("."))
   }
 
-  test("default scala version in help") {
+  defaultScalaVersionOnlyTest("default scala version in help") {
     TestInputs.empty.fromRoot { root =>
       val res   = stableStdoutOf(TestUtil.cli, "repl", extraOptions, "--help")(cwd = root)
       val lines = removeAnsiColors(res).linesIterator.toVector
@@ -152,7 +152,9 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     }
 
     if !Properties.isWin then {
-      test(s"$runInReplPrefix pure Java sources available with --jshell=false (#4329)") {
+      defaultScalaVersionOnlyTest(
+        s"$runInReplPrefix pure Java sources available with --jshell=false (#4329)"
+      ) {
         val expectedMessage = "1337"
         runInRepl(
           codeToRunInRepl = """println(new JavaClass().hi())""",
@@ -172,7 +174,9 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-      test(s"$runInReplPrefix Java sources available next to an empty Scala source (#4329)") {
+      defaultScalaVersionOnlyTest(
+        s"$runInReplPrefix Java sources available next to an empty Scala source (#4329)"
+      ) {
         val expectedMessage = "1337"
         runInRepl(
           codeToRunInRepl = """println(new JavaClass().hi())""",

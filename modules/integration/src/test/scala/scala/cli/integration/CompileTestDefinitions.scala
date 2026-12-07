@@ -79,7 +79,9 @@ abstract class CompileTestDefinitions
         expect(!output.contains(warningMessage))
       }
     }
-    test("Pure Java with --server=false: no warning about .java files not being compiled") {
+    defaultScalaVersionOnlyTest(
+      "Pure Java with --server=false: no warning about .java files not being compiled"
+    ) {
       inputs.fromRoot { root =>
         val warningMessage = ".java files are not compiled to .class files"
         val output         = os.proc(TestUtil.cli, "compile", "--server=false", extraOptions, ".")
@@ -585,7 +587,7 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("override settings from tests") {
+  defaultScalaVersionOnlyTest("override settings from tests") {
     val olderJava      = Constants.scala38MinJavaVersion.toString
     val newerJava      = latestJava.toString
     val olderJavaJvmId = TestUtil.jvmId(Constants.scala38MinJavaVersion)
@@ -694,7 +696,7 @@ abstract class CompileTestDefinitions
       }
   }
 
-  test(s"reuse cached project file under .scala-build") {
+  defaultScalaVersionOnlyTest(s"reuse cached project file under .scala-build") {
     TestInputs(os.rel / "main.scala" ->
       """object Main extends App {
         |  println("Hello")

@@ -53,7 +53,7 @@ trait RunSnippetTestDefinitions { this: RunTestDefinitions =>
   }
 
   for (javaVersion <- Constants.allJavaVersions.filter(_ >= Constants.jep512MinJavaVersion))
-    test(s"correctly run a compact java snippet on JDK $javaVersion") {
+    defaultScalaVersionOnlyTest(s"correctly run a compact java snippet on JDK $javaVersion") {
       TestUtil.retryOnCi() {
         emptyInputs.fromRoot { root =>
           val quotation = TestUtil.argQuotationMark

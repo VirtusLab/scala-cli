@@ -998,7 +998,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (Properties.isWin)
-    test("availableDriveLetter") {
+    defaultScalaVersionOnlyTest("availableDriveLetter") {
       val message    = "Hello from native-image"
       val dest       = "hello"
       val actualDest =
@@ -1079,7 +1079,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
     }
   }
 
-  test("pass java and javac options") {
+  defaultScalaVersionOnlyTest("pass java and javac options") {
     val fileName           = "Hello.scala"
     val destFile           = if (Properties.isWin) "hello.bat" else "hello"
     val (fooProp, barProp) = ("abc", "xyz")
@@ -1255,28 +1255,28 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
 
   if (Properties.isLinux) {
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("pass java options to docker".flaky) {
+    defaultScalaVersionOnlyTest("pass java options to docker".flaky) {
       TestUtil.retryOnCi() {
         javaOptionsDockerTest()
       }
     }
 
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("pass extra directory to docker".flaky) {
+    defaultScalaVersionOnlyTest("pass extra directory to docker".flaky) {
       TestUtil.retryOnCi() {
         dockerWithExtraDirsTest()
       }
     }
 
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("expose ports in docker image".flaky) {
+    defaultScalaVersionOnlyTest("expose ports in docker image".flaky) {
       TestUtil.retryOnCi() {
         dockerWithExposedPortsTest()
       }
     }
   }
 
-  test("default values in help") {
+  defaultScalaVersionOnlyTest("default values in help") {
     TestInputs.empty.fromRoot { root =>
       val res = stableStdoutOf(
         TestUtil.cli,

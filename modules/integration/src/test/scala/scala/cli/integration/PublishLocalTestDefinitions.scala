@@ -170,7 +170,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local with ivy.home") {
+  defaultScalaVersionOnlyTest("publish local with ivy.home") {
     PublishTestInputs.inputs().fromRoot { root =>
       def publishLocal(): os.CommandResult =
         os.proc(
@@ -203,7 +203,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local with user.home") {
+  defaultScalaVersionOnlyTest("publish local with user.home") {
     PublishTestInputs.inputs().fromRoot { root =>
       def publishLocal(): os.CommandResult =
         os.proc(
@@ -451,7 +451,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local ivy.xml includes license scm and developers") {
+  defaultScalaVersionOnlyTest("publish local ivy.xml includes license scm and developers") {
     val licenseId  = "MIT"
     val licenseUrl = "https://spdx.org/licenses/MIT.html"
     val vcsOrg     = "it-integ"

@@ -563,7 +563,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("interconnection between scripts") {
+  defaultScalaVersionOnlyTest("interconnection between scripts") {
     val inputs = TestInputs(
       os.rel / "f.sc"     -> "def f(x: String) = println(x + x + x)",
       os.rel / "main0.sc" -> "f.f(args(0))"
@@ -574,21 +574,21 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       expect(res == "202020")
     }
   }
-  test("CLI args passed to script") {
+  defaultScalaVersionOnlyTest("CLI args passed to script") {
     val inputs = TestInputs(os.rel / "f.sc" -> "println(args(0))")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "f.sc", "--", "16")(cwd = root)
       expect(p == "16")
     }
   }
-  test("print the name of script") {
+  defaultScalaVersionOnlyTest("print the name of script") {
     val inputs = TestInputs(os.rel / "hello.sc" -> "println(scriptPath)")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "hello.sc")(cwd = root)
       expect(p == "hello.sc")
     }
   }
-  test("print the name of nested script") {
+  defaultScalaVersionOnlyTest("print the name of nested script") {
     val inputs = TestInputs(os.rel / "dir" / "hello.sc" -> "println(scriptPath)")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "dir/hello.sc")(cwd = root)
@@ -721,7 +721,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test("user readable error when @main is used") {
+    defaultScalaVersionOnlyTest("user readable error when @main is used") {
       val inputs = TestInputs(
         os.rel / "script.sc" ->
           """//> using dep com.lihaoyi::os-lib:0.9.1
@@ -773,7 +773,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test("@main error unchanged in .scala") {
+    defaultScalaVersionOnlyTest("@main error unchanged in .scala") {
       val inputs = TestInputs(
         os.rel / "main.scala" ->
           """class Main {

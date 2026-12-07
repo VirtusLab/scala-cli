@@ -113,7 +113,7 @@ trait RunScalacCompatTestDefinitions {
       commandLineScalacYOption()
     }
 
-  test("-X.. options passed to the child app") {
+  defaultScalaVersionOnlyTest("-X.. options passed to the child app") {
     val inputs = TestInputs(os.rel / "Hello.scala" -> "object Hello extends App {}")
     inputs.fromRoot { root =>
       // Binaries generated with Graal's native-image are run under SubstrateVM
@@ -289,7 +289,7 @@ trait RunScalacCompatTestDefinitions {
     }
   }
 
-  test("run main class from --dep even when no explicit inputs are passed") {
+  defaultScalaVersionOnlyTest("run main class from --dep even when no explicit inputs are passed") {
     shutdownBloop()
     val output = os.proc(
       TestUtil.cli,
@@ -307,7 +307,9 @@ trait RunScalacCompatTestDefinitions {
     assertNoDiff(shutdownBloop().out.text(), "No running Bloop server found.")
   }
 
-  test("find and run main class from --dep even when no explicit inputs are passed") {
+  defaultScalaVersionOnlyTest(
+    "find and run main class from --dep even when no explicit inputs are passed"
+  ) {
     shutdownBloop()
     val output = os.proc(
       TestUtil.cli,
@@ -511,7 +513,9 @@ trait RunScalacCompatTestDefinitions {
          |}
          |""".stripMargin
 
-    test("rewrite code to new syntax and then run it correctly (no -O required)") {
+    defaultScalaVersionOnlyTest(
+      "rewrite code to new syntax and then run it correctly (no -O required)"
+    ) {
       TestInputs(os.rel / fileName -> oldSyntaxCode)
         .fromRoot { root =>
           val res = os.proc(
@@ -528,7 +532,9 @@ trait RunScalacCompatTestDefinitions {
         }
     }
 
-    test("rewrite code to old syntax and then run it correctly (no -O required)") {
+    defaultScalaVersionOnlyTest(
+      "rewrite code to old syntax and then run it correctly (no -O required)"
+    ) {
       TestInputs(os.rel / fileName -> newSyntaxCode)
         .fromRoot { root =>
           val res = os.proc(
@@ -573,7 +579,9 @@ trait RunScalacCompatTestDefinitions {
     optionsSource = if (useDirective) "using directive" else "command line"
     if actualScalaVersion == Constants.scala3Next || actualScalaVersion == Constants.scala3NextRc
   }
-    test(s"consecutive -Xmacro-settings:* flags are not ignored (passed via $optionsSource)") {
+    defaultScalaVersionOnlyTest(
+      s"consecutive -Xmacro-settings:* flags are not ignored (passed via $optionsSource)"
+    ) {
       val sourceFileName                                                   = "example.scala"
       val macroFileName                                                    = "macro.scala"
       val macroSettings @ Seq(macroSetting1, macroSetting2, macroSetting3) =

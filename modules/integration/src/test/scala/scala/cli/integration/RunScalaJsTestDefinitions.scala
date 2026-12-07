@@ -255,7 +255,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
       jsDomTest()
     }
 
-  test("help js") {
+  defaultScalaVersionOnlyTest("help js") {
     val helpJsOption  = "--help-js"
     val helpJs        = stableStdoutOf(TestUtil.cli, "run", helpJsOption)(check = false)
     val lines         = removeAnsiColors(helpJs).linesIterator.toVector
@@ -789,7 +789,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-  test("remap imports directive") {
+  defaultScalaVersionOnlyTest("remap imports directive") {
     val importmapFile = "importmap.json"
     val outDir        = "out"
     val fileName      = os.rel / "run.scala"
@@ -840,7 +840,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("remap imports directive error") {
+  defaultScalaVersionOnlyTest("remap imports directive error") {
     val fileName = os.rel / "run.scala"
     val notexist = "I_DONT_EXIST.json"
     val inputs   = TestInputs(
@@ -888,7 +888,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("remap imports cmd") {
+  defaultScalaVersionOnlyTest("remap imports cmd") {
     val importmapFile = "importmap.json"
     val outDir        = "out"
     val fileName      = os.rel / "run.scala"

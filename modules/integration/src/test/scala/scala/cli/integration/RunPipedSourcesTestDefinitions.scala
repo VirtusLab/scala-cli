@@ -73,7 +73,7 @@ trait RunPipedSourcesTestDefinitions { this: RunTestDefinitions =>
     }
 
     for (javaVersion <- Constants.allJavaVersions.filter(_ >= Constants.jep512MinJavaVersion))
-      test(s"piped compact Java source runs on JDK $javaVersion") {
+      defaultScalaVersionOnlyTest(s"piped compact Java source runs on JDK $javaVersion") {
         TestUtil.retryOnCi() {
           val pipedInput = """void main() { System.out.println("piped"); }"""
           emptyInputs.fromRoot { root =>

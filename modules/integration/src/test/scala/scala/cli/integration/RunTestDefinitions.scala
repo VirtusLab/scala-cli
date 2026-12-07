@@ -621,7 +621,7 @@ abstract class RunTestDefinitions
   }
 
   if (!Properties.isWin)
-    test("no .scala in non-writable directory") {
+    defaultScalaVersionOnlyTest("no .scala in non-writable directory") {
       nonWritableTest()
     }
 
@@ -641,7 +641,7 @@ abstract class RunTestDefinitions
   }
 
   if (!Properties.isWin)
-    test("no .scala in forbidden directory") {
+    defaultScalaVersionOnlyTest("no .scala in forbidden directory") {
       forbiddenDirTest()
     }
 
@@ -665,7 +665,7 @@ abstract class RunTestDefinitions
            |""".stripMargin
     )
 
-  test("resources via command line") {
+  defaultScalaVersionOnlyTest("resources via command line") {
     val expectedMessage = "hello"
     resourcesInputs(resourceContent = expectedMessage).fromRoot { root =>
       val res = stableStdoutOf(
@@ -678,7 +678,7 @@ abstract class RunTestDefinitions
       expect(res == expectedMessage)
     }
   }
-  test("resources via directive") {
+  defaultScalaVersionOnlyTest("resources via directive") {
     val expectedMessage = "hello"
     resourcesInputs(
       directive = "//> using resourceDirs ./resources",
@@ -689,7 +689,7 @@ abstract class RunTestDefinitions
         expect(res == expectedMessage)
       }
   }
-  test("resources via test directive") {
+  defaultScalaVersionOnlyTest("resources via test directive") {
     val expectedMessage = "hello"
     resourcesInputs(
       directive = "//> using test.resourceDirs ./resources",
@@ -825,7 +825,7 @@ abstract class RunTestDefinitions
 
   {
     val jvm = Constants.scala38MinJavaVersion
-    test(s"Runs with JVM $jvm") {
+    defaultScalaVersionOnlyTest(s"Runs with JVM $jvm") {
       val inputs =
         TestInputs(
           os.rel / "run.scala" ->
@@ -838,7 +838,7 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"Runs with JVM $jvm with using directive") {
+    defaultScalaVersionOnlyTest(s"Runs with JVM $jvm with using directive") {
       val inputs =
         TestInputs(os.rel / "run.scala" ->
           s"""//> using jvm $jvm
@@ -851,7 +851,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("workspace dir") {
+  defaultScalaVersionOnlyTest("workspace dir") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         """|//> using dep com.lihaoyi::os-lib:0.7.8
@@ -866,7 +866,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("-D.. options passed to the child app") {
+  defaultScalaVersionOnlyTest("-D.. options passed to the child app") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         """object ClassHello extends App {
@@ -879,7 +879,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("java style -Dproperty=value system properties") {
+  defaultScalaVersionOnlyTest("java style -Dproperty=value system properties") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         """object Hello extends App {
@@ -892,7 +892,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("add to class path sources from using directive") {
+  defaultScalaVersionOnlyTest("add to class path sources from using directive") {
     val fileName       = "Hello.scala"
     val (hello, world) = ("Hello", "World")
     val inputs         = TestInputs(
@@ -918,7 +918,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("multiple using directives warning message") {
+  defaultScalaVersionOnlyTest("multiple using directives warning message") {
     val inputs = TestInputs(
       os.rel / "Foo.scala" ->
         s"""//> using scala 3.2.0
@@ -945,7 +945,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("suppress multiple using directives warning message") {
+  defaultScalaVersionOnlyTest("suppress multiple using directives warning message") {
     val inputs = TestInputs(
       os.rel / "Foo.scala" ->
         s"""//> using scala 3.2.0
@@ -968,7 +968,9 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("suppress multiple using directives warning message with global config") {
+  defaultScalaVersionOnlyTest(
+    "suppress multiple using directives warning message with global config"
+  ) {
     val inputs = TestInputs(
       os.rel / "Foo.scala" ->
         s"""//> using scala 3.2.0
@@ -1169,13 +1171,13 @@ abstract class RunTestDefinitions
     (Properties.isLinux && !TestUtil.isAarch64) || (Properties.isMac && !TestUtil.isCI)
 
   if (runAuthProxyTests) {
-    test("auth proxy (legacy)") {
+    defaultScalaVersionOnlyTest("auth proxy (legacy)") {
       TestUtil.retry() {
         authProxyTest(legacySetup = true)
       }
     }
 
-    test("auth proxy") {
+    defaultScalaVersionOnlyTest("auth proxy") {
       TestUtil.retry() {
         authProxyTest(legacySetup = false)
       }
@@ -1482,7 +1484,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"run a Java compact source with an instance main on JDK $javaVersion") {
+    defaultScalaVersionOnlyTest(
+      s"run a Java compact source with an instance main on JDK $javaVersion"
+    ) {
       TestUtil.retryOnCi() {
         TestInputs(
           os.rel / "Hello.java" ->
@@ -1601,7 +1605,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("run jar file") {
+  defaultScalaVersionOnlyTest("run jar file") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""object Hello extends App {
@@ -1658,7 +1662,7 @@ abstract class RunTestDefinitions
   }
 
   if (actualScalaVersion.startsWith("3"))
-    test("should throw exception for code compiled by scala 3.1.3") {
+    defaultScalaVersionOnlyTest("should throw exception for code compiled by scala 3.1.3") {
       val exceptionMsg = "Throw exception in Scala"
       val inputs       = TestInputs(
         os.rel / "hello.sc" ->
@@ -1692,7 +1696,7 @@ abstract class RunTestDefinitions
       }
     }
 
-  test("should add toolkit to classpath") {
+  defaultScalaVersionOnlyTest("should add toolkit to classpath") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""object Hello extends App {
@@ -1707,7 +1711,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("should add typelevel toolkit to classpath") {
+  defaultScalaVersionOnlyTest("should add typelevel toolkit to classpath") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""|import cats.effect.*
@@ -1732,7 +1736,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("should add typelevel toolkit-test to classpath") {
+  defaultScalaVersionOnlyTest("should add typelevel toolkit-test to classpath") {
     val inputs = TestInputs(
       os.rel / "HelloSuite.test.scala" ->
         s"""|import cats.effect.*
@@ -1787,7 +1791,7 @@ abstract class RunTestDefinitions
   val commands = Seq("", "run", "compile")
 
   for (command <- commands) {
-    test(
+    defaultScalaVersionOnlyTest(
       s"error output for unrecognized source type for ${if (command == "") "default" else command}"
     ) {
       val inputs = TestInputs(
@@ -1805,7 +1809,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"error output for nonexistent file for ${if (command == "") "default" else command}") {
+    defaultScalaVersionOnlyTest(
+      s"error output for nonexistent file for ${if (command == "") "default" else command}"
+    ) {
       val inputs = TestInputs(
         os.rel / "print.hehe" ->
           s"""println("Foo")
@@ -1821,7 +1827,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"error output for invalid sub-command for ${if (command == "") "default" else command}") {
+    defaultScalaVersionOnlyTest(
+      s"error output for invalid sub-command for ${if (command == "") "default" else command}"
+    ) {
       val inputs = TestInputs(
         os.rel / "print.hehe" ->
           s"""println("Foo")
@@ -1841,7 +1849,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("declare test scope dependencies from main scope") {
+  defaultScalaVersionOnlyTest("declare test scope dependencies from main scope") {
     val projectFile     = "project.scala"
     val invalidMainFile = "InvalidMain.scala"
     val validMainFile   = "ValidMain.scala"
@@ -2003,7 +2011,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("decoded classNames in interactive ask") {
+  defaultScalaVersionOnlyTest("decoded classNames in interactive ask") {
     val fileName = "watch.scala"
 
     val inputs = TestInputs(
@@ -2153,7 +2161,7 @@ abstract class RunTestDefinitions
   }
 
   // Credentials tests
-  test("repository credentials passed to coursier") {
+  defaultScalaVersionOnlyTest("repository credentials passed to coursier") {
     val testOrg     = "test-org"
     val testName    = "the-messages"
     val testVersion = "0.1.2"
@@ -2209,7 +2217,7 @@ abstract class RunTestDefinitions
         // coursier only sends credentials with a bare host over HTTPS,
         // so we need to pass the scheme and port explicitly for a plain HTTP repository
         val credentialsHost = s"http://$host:$port"
-        // This codeblock represents test("No repository credentials passed to coursier")
+        // This codeblock represents defaultScalaVersionOnlyTest("No repository credentials passed to coursier")
         {
           val resWithNoCreds = os.proc(
             TestUtil.cli,
@@ -2232,7 +2240,7 @@ abstract class RunTestDefinitions
           expect(resWithNoCreds.exitCode == 1)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - environment variables")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - environment variables")
         {
           val resWithEnvVar = os.proc(
             TestUtil.cli,
@@ -2255,7 +2263,7 @@ abstract class RunTestDefinitions
           expect(resWithEnvVar.exitCode == 0)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - config entry")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - config entry")
         {
           os.write(
             configFile,
@@ -2285,7 +2293,7 @@ abstract class RunTestDefinitions
           expect(resWithConfig.exitCode == 0)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - java properties")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - java properties")
         {
           os.write(
             root / ".scala-jvmopts",
@@ -2315,7 +2323,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("warn about transitive `using file` directive") {
+  defaultScalaVersionOnlyTest("warn about transitive `using file` directive") {
     TestInputs(
       os.rel / "Main.scala" ->
         """//> using file bar/Bar.scala
@@ -2930,7 +2938,7 @@ abstract class RunTestDefinitions
     }
 
   for (parallelInstancesCount <- Seq(2, 5, 10))
-    test(
+    defaultScalaVersionOnlyTest(
       s"run $parallelInstancesCount instances in parallel without local repo"
     ) {
       TestInputs.empty.fromRoot { root =>

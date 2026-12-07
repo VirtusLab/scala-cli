@@ -93,13 +93,13 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     }
   }
 
-  test(s"$jshellDryRunPrefix default") {
+  defaultScalaVersionOnlyTest(s"$jshellDryRunPrefix default") {
     val res = dryRunJshell(TestInputs.empty)
     expect(res.exitCode == 0)
     expect(res.out.text().toLowerCase.contains("jshell"))
   }
 
-  test(s"$jshellDryRunPrefix pure Java defaults to JShell") {
+  defaultScalaVersionOnlyTest(s"$jshellDryRunPrefix pure Java defaults to JShell") {
     TestInputs(
       os.rel / "Main.java" ->
         """public class Main {
@@ -146,14 +146,16 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     }
   }
 
-  test(s"$jshellDryRunPrefix calling repl with a directory with no scala artifacts") {
+  defaultScalaVersionOnlyTest(
+    s"$jshellDryRunPrefix calling repl with a directory with no scala artifacts"
+  ) {
     val res =
       dryRunJshell(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"))
     expect(res.exitCode == 0)
     expect(res.out.text().toLowerCase.contains("jshell"))
   }
 
-  test(s"$jshellDryRunPrefix --jshell with --test scope") {
+  defaultScalaVersionOnlyTest(s"$jshellDryRunPrefix --jshell with --test scope") {
     val res = dryRunJshell(
       TestInputs(
         os.rel / "Main.java" ->
@@ -169,7 +171,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     expect(res.out.text().toLowerCase.contains("jshell"))
   }
 
-  test(s"$runInJShellPrefix simple") {
+  defaultScalaVersionOnlyTest(s"$runInJShellPrefix simple") {
     val expectedMessage = "1337"
     runInJShell(s"""System.out.println("$expectedMessage");""") { (res, _) =>
       expect(jshellOutput(res).contains(expectedMessage))
@@ -177,7 +179,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
   }
 
   for javaVersion <- Constants.allJavaVersions.filter(_ >= 11) do
-    test(s"$runInJShellPrefix simple on JDK $javaVersion") {
+    defaultScalaVersionOnlyTest(s"$runInJShellPrefix simple on JDK $javaVersion") {
       val versionSpecific = javaVersion match {
         case v if v >= 23 =>
           """System.out.println(javax.print.attribute.standard.OutputBin.LEFT);"""
@@ -194,7 +196,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     }
 
   if !Properties.isWin then
-    test(s"$runInJShellPrefix with extra JAR") {
+    defaultScalaVersionOnlyTest(s"$runInJShellPrefix with extra JAR") {
       runInJShell(
         initScript =
           """System.out.println(Class.forName("org.slf4j.Logger").getName());"""
@@ -213,7 +215,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
       )
     }
 
-  test(s"$runInJShellPrefix pure Java project") {
+  defaultScalaVersionOnlyTest(s"$runInJShellPrefix pure Java project") {
     runInJShell(
       initScript = """System.out.println(demo.Demo.greet());""",
       testInputs = TestInputs(
@@ -227,7 +229,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     )((res, _) => expect(jshellOutput(res).contains("hi-java")))
   }
 
-  test(s"$runInJShellPrefix mixed Java/Scala project, JShell sees both") {
+  defaultScalaVersionOnlyTest(s"$runInJShellPrefix mixed Java/Scala project, JShell sees both") {
     runInJShell(
       initScript =
         """System.out.println(demo.JavaPart.hello());
@@ -258,7 +260,7 @@ trait ReplJShellTestDefinitions { this: ReplTestDefinitions =>
     }
   }
 
-  test(s"$runInJShellPrefix Scala project exposed to JShell via reflection") {
+  defaultScalaVersionOnlyTest(s"$runInJShellPrefix Scala project exposed to JShell via reflection") {
     runInJShell(
       initScript =
         """var c = Class.forName("demo.Smth$");

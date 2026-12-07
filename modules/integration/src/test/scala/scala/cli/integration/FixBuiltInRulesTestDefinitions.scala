@@ -5,7 +5,7 @@ import com.eed3si9n.expecty.Expecty.expect
 import scala.cli.integration.TestUtil.stableStdoutOf
 
 trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
-  test("built-in rules with --check") {
+  defaultScalaVersionOnlyTest("built-in rules with --check") {
     val mainFileName    = "Main.scala"
     val mainFileContent =
       s"""//> using objectWrapper
@@ -72,7 +72,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("built-in rules remove comma separators from directives") {
+  defaultScalaVersionOnlyTest("built-in rules remove comma separators from directives") {
     val mainFileName = "Main.scala"
     val inputs       = TestInputs(
       os.rel / mainFileName ->
@@ -112,7 +112,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("built-in rules can be disabled separately") {
+  defaultScalaVersionOnlyTest("built-in rules can be disabled separately") {
     val mainFileContent =
       """//> using dep com.lihaoyi::os-lib:0.9.1, com.lihaoyi::pprint:0.6.6
         |
@@ -163,7 +163,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("comma separators are not removed from excluded sources") {
+  defaultScalaVersionOnlyTest("comma separators are not removed from excluded sources") {
     val excludedFileContent =
       """//> using options -Werror, -deprecation
         |
@@ -201,7 +201,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("comma separators are removed from sources for inactive targets") {
+  defaultScalaVersionOnlyTest("comma separators are removed from sources for inactive targets") {
     val inputs = TestInputs(
       os.rel / "Main.scala" -> "object Main extends App",
       os.rel / "Js.scala"   ->
@@ -478,7 +478,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("built-in rules with complex inputs") {
+  defaultScalaVersionOnlyTest("built-in rules with complex inputs") {
     val mainSubPath = os.rel / "src" / "Main.scala"
     val testSubPath = os.rel / "test" / "MyTests.scala"
 

@@ -256,7 +256,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
       TestUtil.retryOnCi()(directoryNative())
     }
 
-  test("help native") {
+  defaultScalaVersionOnlyTest("help native") {
     val helpNativeOption  = "--help-native"
     val helpNative        = stableStdoutOf(TestUtil.cli, "run", helpNativeOption)(check = false)
     val lines             = removeAnsiColors(helpNative).linesIterator.toVector
