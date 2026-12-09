@@ -326,22 +326,27 @@ class PublishTestsDefault extends PublishTestDefinitions with TestDefault {
     )
 
     TestCase.testInputs().fromRoot { root =>
-      val r = os.proc(
-        TestUtil.cli,
-        "--power",
-        "publish",
-        extraOptions,
-        signingOptions,
-        "project",
-        "--publish-repository",
-        "sonatype:central"
-      ).call(
-        cwd = root,
-        stdin = os.Inherit,
-        stdout = os.Inherit,
-        check = false
-      )
-      expect(r.exitCode != 0)
+      val repoDir = root / "remote-repo"
+      os.makeDir(repoDir)
+      // a local repository requiring credentials, which publish doesn't send: rejects the upload
+      TestUtil.serveFilesInHttpServer(repoDir, "user", "password", "realm") { (host, port) =>
+        val r = os.proc(
+          TestUtil.cli,
+          "--power",
+          "publish",
+          extraOptions,
+          signingOptions,
+          "project",
+          "--doc=false",
+          "--publish-repository",
+          s"http://$host:$port"
+        ).call(cwd = root, check = false, mergeErrIntoOut = true)
+        val output = r.out.text()
+        expect(r.exitCode != 0)
+        expect(output.contains("Failed to upload"))
+        expect(output.contains("Unauthorized"))
+      }
+      expect(os.list(repoDir).isEmpty)
     }
   }
 }
