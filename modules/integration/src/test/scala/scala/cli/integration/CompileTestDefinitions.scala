@@ -796,7 +796,8 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("i3389") {
+  // the error for unrecognized directives (with and without values) is unit-tested in SourcesTests
+  defaultScalaVersionOnlyTest("i3389: unrecognized directive error") {
     val filename = "Main.scala"
     val inputs   = TestInputs(
       os.rel / filename ->
@@ -816,30 +817,6 @@ abstract class CompileTestDefinitions
             |[error] Unrecognized directive: optionsdeprecation
             |[error] //> using optionsdeprecation
             |[error]           ^^^^^^^^^^^^^^^^^^""".stripMargin
-      )
-    }
-  }
-
-  test("i3389-2") {
-    val filename = "Main.scala"
-    val inputs   = TestInputs(
-      os.rel / filename ->
-        """//> using unrecognised.directive value1 value2
-          |""".stripMargin
-    )
-
-    inputs.fromRoot { root =>
-      val result = os.proc(TestUtil.cli, "compile", ".", extraOptions).call(
-        cwd = root,
-        check = false,
-        mergeErrIntoOut = true
-      )
-      assertEquals(
-        TestUtil.fullStableOutput(result).trim(),
-        s"""|[error] .${File.separatorChar}Main.scala:1:11
-            |[error] Unrecognized directive: unrecognised.directive with values: value1, value2
-            |[error] //> using unrecognised.directive value1 value2
-            |[error]           ^^^^^^^^^^^^^^^^^^^^^^""".stripMargin
       )
     }
   }

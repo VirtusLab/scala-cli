@@ -2560,24 +2560,23 @@ abstract class RunTestDefinitions
     }
   }
 
+  // the deprecation warning for the `toolkit latest` directive is unit-tested in SourcesTests
   for {
     suppressDeprecatedWarnings <- Seq(true, false)
-    useDirective               <- Seq(true, false)
-    toolkitDirective      = if (useDirective) "//> using toolkit latest" else ""
-    toolkitOptions        = if (useDirective) Nil else Seq("--toolkit", "latest")
-    useDirectiveText      = if (useDirective) "with directive" else "with command line option"
     suppressedWarningText = if (suppressDeprecatedWarnings) "suppressed" else "reported"
   }
-    test(s"warning about using toolkit latest $useDirectiveText should be $suppressedWarningText") {
-      val inputs = TestInputs(
+    defaultScalaVersionOnlyTest(
+      s"warning about using toolkit latest with command line option should be $suppressedWarningText"
+    ) {
+      val toolkitOptions = Seq("--toolkit", "latest")
+      val inputs         = TestInputs(
         os.rel / "Main.scala" ->
-          s"""$toolkitDirective
-             |object Main {
-             |  def main(args: Array[String]): Unit = {
-             |    println(os.pwd)
-             |  }
-             |}
-             |""".stripMargin
+          """object Main {
+            |  def main(args: Array[String]): Unit = {
+            |    println(os.pwd)
+            |  }
+            |}
+            |""".stripMargin
       )
 
       inputs.fromRoot { root =>
@@ -2621,7 +2620,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test(s"warn about invalid values present in JAVA_OPTS") {
+  defaultScalaVersionOnlyTest("warn about invalid values present in JAVA_OPTS") {
     val expectedOutput = "Hello"
     TestInputs(os.rel / "example.sc" -> s"println(\"$expectedOutput\")")
       .fromRoot { root =>
@@ -2639,7 +2638,7 @@ abstract class RunTestDefinitions
       }
   }
 
-  test(s"warn about invalid values present in .scala-jvmopts") {
+  defaultScalaVersionOnlyTest("warn about invalid values present in .scala-jvmopts") {
     val expectedOutput = "Hello"
     val invalidOpt     = "--invalid"
     val validOpt       = "-Dfoo=bar"

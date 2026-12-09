@@ -964,16 +964,23 @@ class SourcesTests extends TestUtil.ScalaCliBuildSuite {
 
   private val multipleFilesWarningPrefix = "Using directives detected in multiple files"
 
-  /** The "directives in multiple files" warnings logged while collecting the sources of `inputs` */
-  private def multipleFilesWarnings(
+  /** The diagnostics starting with `prefix` logged while collecting the sources of `inputs` */
+  private def warningsWithPrefix(
+    prefix: String,
     testInputs: TestInputs,
-    suppressWarningOptions: SuppressWarningOptions = SuppressWarningOptions()
+    suppressWarningOptions: SuppressWarningOptions
   ): Seq[Diagnostic] =
     testInputs.withInputs { (_, inputs) =>
       val logger = RecordingLogger()
       CrossSources.forInputs(inputs, preprocessors, logger, suppressWarningOptions).orThrow
-      logger.recordedDiagnostics.filter(_.message.startsWith(multipleFilesWarningPrefix))
+      logger.recordedDiagnostics.filter(_.message.startsWith(prefix))
     }
+
+  private def multipleFilesWarnings(
+    testInputs: TestInputs,
+    suppressWarningOptions: SuppressWarningOptions = SuppressWarningOptions()
+  ): Seq[Diagnostic] =
+    warningsWithPrefix(multipleFilesWarningPrefix, testInputs, suppressWarningOptions)
 
   test("no warning about directives in multiple files with one file with directives per scope") {
     val testInputs = TestInputs(
@@ -1036,4 +1043,61 @@ class SourcesTests extends TestUtil.ScalaCliBuildSuite {
       SuppressWarningOptions(suppressDirectivesInMultipleFilesWarning = Some(true))
     ).isEmpty)
   }
+
+  private val toolkitLatestWarningPrefix = "Using 'latest' for toolkit is deprecated"
+
+  for (
+    (toolkitValue, expectedReplacement) <- Seq(
+      "latest"               -> "toolkit default",
+      "typelevel:latest"     -> "toolkit typelevel:default",
+      "org.typelevel:latest" -> "toolkit typelevel:default"
+    )
+  )
+    test(s"using toolkit $toolkitValue is reported as deprecated once, with a fix") {
+      val testInputs = TestInputs(
+        os.rel / "Main.scala" -> s"//> using toolkit $toolkitValue\nobject Main"
+      )
+      val warnings =
+        warningsWithPrefix(toolkitLatestWarningPrefix, testInputs, SuppressWarningOptions())
+      expect(warnings.length == 1)
+      val textEdits = warnings.head.textEdit.toSeq
+      expect(textEdits.map(_.newText) == Seq(expectedReplacement))
+      expect(warnings.head.positions.collect { case f: Position.File =>
+        f.path.toOption.get.last
+      } == Seq("Main.scala"))
+    }
+
+  test("the deprecation warning about using toolkit latest can be suppressed") {
+    val testInputs = TestInputs(os.rel / "Main.scala" -> "//> using toolkit latest\nobject Main")
+    val warnings   = warningsWithPrefix(
+      toolkitLatestWarningPrefix,
+      testInputs,
+      SuppressWarningOptions(suppressDeprecatedFeatureWarning = Some(true))
+    )
+    expect(warnings.isEmpty)
+  }
+
+  for (
+    (directive, expectedMessage) <- Seq(
+      "optionsdeprecation"                   -> "Unrecognized directive: optionsdeprecation",
+      "unrecognised.directive value1 value2" ->
+        "Unrecognized directive: unrecognised.directive with values: value1, value2"
+    )
+  )
+    test(s"unrecognized directive error, with the position of its key: $directive") {
+      val testInputs = TestInputs(os.rel / "Main.scala" -> s"//> using $directive\n")
+      testInputs.withInputs { (_, inputs) =>
+        val result =
+          CrossSources.forInputs(inputs, preprocessors, TestLogger(), SuppressWarningOptions())
+        result match
+          case Left(error) =>
+            expect(error.message == expectedMessage)
+            val key       = directive.takeWhile(_ != ' ')
+            val positions = error.positions.collect { case f: Position.File => f }
+            expect(positions.map(_.path.toOption.get.last) == Seq("Main.scala"))
+            expect(positions.map(_.startPos) == Seq((0, 10)))
+            expect(positions.map(_.endPos) == Seq((0, 10 + key.length)))
+          case Right(_) => fail("expected an unrecognized directive error")
+      }
+    }
 }
