@@ -44,6 +44,11 @@ Run integration tests with a native-image-based `scala-cli` with
 ./mill integration.test.native
 ```
 
+The CI runs them in two parallel shards, each with its own Bloop server (see [DEV.md](DEV.md)), with
+```bash
+./mill -i -j 2 'integration.shard[_].native'
+```
+
 ## General workflow in most `scala-cli` commands
 
 We roughly go from user inputs to byte code through 3 classes:
