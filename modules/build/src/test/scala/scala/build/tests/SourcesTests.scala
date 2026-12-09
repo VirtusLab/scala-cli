@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets
 
 import scala.build.Ops.*
 import scala.build.errors.{
+  Diagnostic,
   UnrecognizedJsEsVersionError,
   UsingDirectiveValueNumError,
   UsingDirectiveWrongValueTypeError
@@ -961,4 +962,78 @@ class SourcesTests extends TestUtil.ScalaCliBuildSuite {
     }
   }
 
+  private val multipleFilesWarningPrefix = "Using directives detected in multiple files"
+
+  /** The "directives in multiple files" warnings logged while collecting the sources of `inputs` */
+  private def multipleFilesWarnings(
+    testInputs: TestInputs,
+    suppressWarningOptions: SuppressWarningOptions = SuppressWarningOptions()
+  ): Seq[Diagnostic] =
+    testInputs.withInputs { (_, inputs) =>
+      val logger = RecordingLogger()
+      CrossSources.forInputs(inputs, preprocessors, logger, suppressWarningOptions).orThrow
+      logger.recordedDiagnostics.filter(_.message.startsWith(multipleFilesWarningPrefix))
+    }
+
+  test("no warning about directives in multiple files with one file with directives per scope") {
+    val testInputs = TestInputs(
+      os.rel / "Bar.scala"      -> "//> using dep com.lihaoyi::os-lib:0.11.4\nobject Bar",
+      os.rel / "Foo.scala"      -> "case class Foo(value: String)",
+      os.rel / "Foo.test.scala" -> "//> using dep org.scalameta::munit:1.1.1\nclass FooTest"
+    )
+    expect(multipleFilesWarnings(testInputs).isEmpty)
+  }
+
+  test(
+    "warning about directives in multiple files of the same scope lists all files with directives"
+  ) {
+    val barDirective = "//> using dep com.lihaoyi::os-lib:0.11.4"
+    val fooDirective = "//> using dep com.lihaoyi::pprint:0.9.6"
+    val testInputs   = TestInputs(
+      os.rel / "Bar.scala"      -> s"$barDirective\nobject Bar",
+      os.rel / "Foo.scala"      -> s"$fooDirective\ncase class Foo(value: String)",
+      os.rel / "Foo.test.scala" -> "//> using dep org.scalameta::munit:1.1.1\nclass FooTest"
+    )
+    val warnings = multipleFilesWarnings(testInputs)
+    expect(warnings.length == 1)
+    val positions = warnings.head.positions.collect { case f: Position.File => f }
+    // once any scope has more than one file with directives, files from all scopes are listed
+    expect(
+      positions.map(_.path.toOption.get.last).sorted ==
+        Seq("Bar.scala", "Foo.scala", "Foo.test.scala")
+    )
+  }
+
+  test("no warning about directives in multiple files for the project file") {
+    val testInputs = TestInputs(
+      os.rel / "project.scala" -> "//> using scala 3.3.0",
+      os.rel / "Foo.scala"     -> "//> using dep com.lihaoyi::pprint:0.9.6\nobject Foo"
+    )
+    val warnings = multipleFilesWarnings(testInputs)
+    expect(warnings.length == 1)
+    val reported = warnings.head.positions.collect { case f: Position.File =>
+      f.path.toOption.get.last
+    }
+    expect(reported == Seq("Foo.scala"))
+  }
+
+  test("target directives alone in each scope don't trigger the multiple files warning") {
+    val testInputs = TestInputs(
+      os.rel / "Bar.scala"      -> "//> using target.platform jvm\nobject Bar",
+      os.rel / "Foo.test.scala" -> "//> using target.scala.>= 2.13\nclass Foo"
+    )
+    expect(multipleFilesWarnings(testInputs).isEmpty)
+  }
+
+  test("the warning about directives in multiple files can be suppressed") {
+    val testInputs = TestInputs(
+      os.rel / "Bar.scala" -> "//> using dep com.lihaoyi::os-lib:0.11.4\nobject Bar",
+      os.rel / "Foo.scala" -> "//> using dep com.lihaoyi::pprint:0.9.6\nobject Foo"
+    )
+    expect(multipleFilesWarnings(testInputs).nonEmpty)
+    expect(multipleFilesWarnings(
+      testInputs,
+      SuppressWarningOptions(suppressDirectivesInMultipleFilesWarning = Some(true))
+    ).isEmpty)
+  }
 }

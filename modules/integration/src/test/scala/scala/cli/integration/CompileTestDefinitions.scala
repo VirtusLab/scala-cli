@@ -91,64 +91,8 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("with one file per scope, no warning about spread directives should be printed") {
-    TestInputs(
-      os.rel / "Bar.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
-           |
-           |object Bar extends App {
-           |  println(os.pwd)
-           |}
-           |""".stripMargin,
-      os.rel / "Foo.test.scala" ->
-        """//> using dep org.scalameta::munit:0.7.29
-          |
-          |class Foo extends munit.FunSuite {
-          |  test("Hello") {
-          |    assert(true)
-          |  }
-          |}
-          |""".stripMargin
-    ).fromRoot { root =>
-      val warningMessage = "Using directives detected in multiple files"
-      val output         = os.proc(TestUtil.cli, "compile", ".", "--test", extraOptions)
-        .call(cwd = root, stderr = os.Pipe).err.trim()
-      expect(!output.contains(warningMessage))
-    }
-  }
-
-  test("with >1 file per scope, the warning about spread directives should be printed") {
-    TestInputs(
-      os.rel / "Bar.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
-           |
-           |object Bar extends App {
-           |  pprint.pprintln(Foo(os.pwd.toString).value)
-           |}
-           |""".stripMargin,
-      os.rel / "Foo.scala" ->
-        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
-           |
-           |case class Foo(value: String)
-           |""".stripMargin,
-      os.rel / "Foo.test.scala" ->
-        """//> using dep org.scalameta::munit:0.7.29
-          |
-          |class FooTest extends munit.FunSuite {
-          |  test("Hello") {
-          |    assert(true)
-          |  }
-          |}
-          |""".stripMargin
-    ).fromRoot { root =>
-      val warningMessage = "Using directives detected in multiple files"
-      val output         = os.proc(TestUtil.cli, "compile", ".", "--test", extraOptions)
-        .call(cwd = root, stderr = os.Pipe).err.trim()
-      expect(output.contains(warningMessage))
-    }
-  }
-
-  test(
+  // which files trigger the "directives in multiple files" warning is unit-tested in SourcesTests
+  defaultScalaVersionOnlyTest(
     "having target + using directives in files: no using-directives or .java-not-compiled warnings"
   ) {
     val inputs = TestInputs(
@@ -185,7 +129,7 @@ abstract class CompileTestDefinitions
           |class Foo {}
           |""".stripMargin
     )
-    test("warn about directives in multiple files") {
+    defaultScalaVersionOnlyTest("warn about directives in multiple files") {
       inputs.fromRoot { root =>
         val warningMessage = "Using directives detected in multiple files"
         val output         = os.proc(TestUtil.cli, "--power", "compile", extraOptions, ".")
