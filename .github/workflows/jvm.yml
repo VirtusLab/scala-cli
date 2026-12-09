@@ -136,7 +136,7 @@ jobs:
         run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.jvmBootstrapped
+        run: ./mill -i -j 2 'integration.shard[_].jvmBootstrapped'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 1
@@ -192,7 +192,7 @@ jobs:
       run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i integration.test.jvm
+      run: ./mill -i -j 2 'integration.shard[_].jvm'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 1
@@ -247,7 +247,7 @@ jobs:
       run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i integration.test.jvm
+      run: ./mill -i -j 2 'integration.shard[_].jvm'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 2
@@ -303,7 +303,7 @@ jobs:
       run: df -h
     - name: JVM integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i integration.test.jvm
+      run: ./mill -i -j 2 'integration.shard[_].jvm'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_GROUP: 3
@@ -359,7 +359,7 @@ jobs:
         run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.jvm
+        run: ./mill -i -j 2 'integration.shard[_].jvm'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 4
@@ -417,7 +417,7 @@ jobs:
         run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.jvm
+        run: ./mill -i -j 2 'integration.shard[_].jvm'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 6
@@ -475,7 +475,7 @@ jobs:
         run: df -h
       - name: JVM integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.jvm
+        run: ./mill -i -j 2 'integration.shard[_].jvm'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_GROUP: 5
