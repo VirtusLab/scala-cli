@@ -160,7 +160,7 @@ jobs:
       run: df -h
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i nativeIntegrationTests
+      run: ./mill -i -j 2 'integration.shard[_].native'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -220,7 +220,7 @@ jobs:
       run: df -h
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i nativeIntegrationTests
+      run: ./mill -i -j 2 'integration.shard[_].native'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -279,7 +279,7 @@ jobs:
       run: df -h
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i nativeIntegrationTests
+      run: ./mill -i -j 2 'integration.shard[_].native'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -338,8 +338,6 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        # the suites are split in 2 shards running side by side, each with its own Bloop server
-        # (trial on this job only, before doing the same in the other jobs)
         run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -398,7 +396,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -456,7 +454,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -594,7 +592,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -652,7 +650,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -713,7 +711,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
@@ -771,7 +769,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
