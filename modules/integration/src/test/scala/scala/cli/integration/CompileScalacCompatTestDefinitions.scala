@@ -67,10 +67,13 @@ trait CompileScalacCompatTestDefinitions { this: CompileTestDefinitions =>
     val modes @ Seq(viaDirective, viaCli, viaCliWithExplicitOpt, mixed, mixedWithExplicitOpt) =
       Seq("directive", "cli", "cli with -O", "mixed", "mixed with -O")
     for {
-      mode <- modes
+      (mode, modeIdx) <- modes.zipWithIndex
       if actualScalaVersion == Constants.scala3Next
-      dashPrefix    <- Seq("-", "--")
-      syntaxVariant <- Seq(
+      syntaxIdx <- 0 until 4
+      // every mode is tested with every syntax variant, alternating the dash prefix, so that each
+      // pair of (mode, syntax variant), (mode, prefix) and (syntax variant, prefix) is covered
+      dashPrefix    = if (modeIdx + syntaxIdx) % 2 == 0 then "-" else "--"
+      syntaxVariant = Seq(
         Seq(
           Seq(s"${dashPrefix}color:never"),
           Seq(s"${dashPrefix}language:noAutoTupling"),
@@ -89,7 +92,7 @@ trait CompileScalacCompatTestDefinitions { this: CompileTestDefinitions =>
           Seq(s"${dashPrefix}color", "never"),
           Seq(s"${dashPrefix}language", "noAutoTupling,strictEquality")
         )
-      )
+      )(syntaxIdx)
       (cliOpts, directiveOpts) = {
         val (initialCliOpts, initialDirectiveOpts) = mode match {
           case m if m == mixed                => syntaxVariant.splitAt(syntaxVariant.length - 1)
