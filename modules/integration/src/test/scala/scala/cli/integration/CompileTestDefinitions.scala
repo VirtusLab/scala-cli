@@ -34,17 +34,17 @@ abstract class CompileTestDefinitions
 
   val mainAndTestInputs: TestInputs = TestInputs(
     os.rel / "Main.scala" ->
-      """//> using dep com.lihaoyi::utest:0.7.10
-        |
-        |object Main {
-        |  val err = utest.compileError("pprint.log(2)")
-        |  def message = "Hello from " + "tests"
-        |  def main(args: Array[String]): Unit = {
-        |    println(message)
-        |    println(err)
-        |  }
-        |}
-        |""".stripMargin,
+      s"""//> using dep com.lihaoyi::utest:${Constants.utestVersion}
+         |
+         |object Main {
+         |  val err = utest.assertCompileError("pprint.log(2)")
+         |  def message = "Hello from " + "tests"
+         |  def main(args: Array[String]): Unit = {
+         |    println(message)
+         |    println(err)
+         |  }
+         |}
+         |""".stripMargin,
     os.rel / "Tests.test.scala" ->
       s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
          |
@@ -271,19 +271,19 @@ abstract class CompileTestDefinitions
           |}
           |""".stripMargin,
       os.rel / "Tests.test.scala" ->
-        """//> using dep com.lihaoyi::utest:0.7.10
-          |
-          |import utest._
-          |
-          |object Tests extends TestSuite {
-          |  val tests = Tests {
-          |    test("message") {
-          |      pprint.log(Main.message)
-          |      assert(Main.message.startsWith("Hello"))
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::utest:${Constants.utestVersion}
+           |
+           |import utest._
+           |
+           |object Tests extends TestSuite {
+           |  val tests = Tests {
+           |    test("message") {
+           |      pprint.log(Main.message)
+           |      assert(Main.message.startsWith("Hello"))
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
     inputs.fromRoot { root =>
       val res = os.proc(TestUtil.cli, "compile", "--test", extraOptions, ".")
@@ -565,7 +565,7 @@ abstract class CompileTestDefinitions
            |""".stripMargin,
       os.rel / "TestStuff.test.scala" ->
         s"""//> using jvm $newerJavaJvmId
-           |//> using dep org.scalameta::munit:0.7.29
+           |//> using dep org.scalameta::munit:${Constants.munitVersion}
            |class TestStuff extends munit.FunSuite {
            |  test("the test") {
            |    val javaVer = MainStuff.javaVer

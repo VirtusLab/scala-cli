@@ -180,20 +180,20 @@ class TestTestsDefault extends TestTestDefinitions with LazyValTests with TestDe
           |}
           |""".stripMargin,
       os.rel / "test" / "MessagesTests.scala" ->
-        """//> using scala 2.13
-          |//> using dep com.lihaoyi::utest::0.7.10
-          |package messages
-          |package tests
-          |import utest._
-          |
-          |object MessagesTests extends TestSuite {
-          |  val tests = Tests {
-          |    test("hello") {
-          |      assert(Messages.HELLO == "Hello")
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using scala 2.13
+           |//> using dep com.lihaoyi::utest::${Constants.utestVersion}
+           |package messages
+           |package tests
+           |import utest._
+           |
+           |object MessagesTests extends TestSuite {
+           |  val tests = Tests {
+           |    test("hello") {
+           |      assert(Messages.HELLO == "Hello")
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
 
     inputs.fromRoot { root =>

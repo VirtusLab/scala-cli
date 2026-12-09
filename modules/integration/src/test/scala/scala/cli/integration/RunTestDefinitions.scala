@@ -742,17 +742,17 @@ abstract class RunTestDefinitions
   test("test scope") {
     val inputs = TestInputs(
       os.rel / "Main.scala" ->
-        """//> using dep com.lihaoyi::utest:0.7.10
-          |
-          |object Main {
-          |  val err = utest.compileError("pprint.log(2)")
-          |  def message = "Hello from " + "tests"
-          |  def main(args: Array[String]): Unit = {
-          |    println(message)
-          |    println(err)
-          |  }
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::utest:${Constants.utestVersion}
+           |
+           |object Main {
+           |  val err = utest.assertCompileError("pprint.log(2)")
+           |  def message = "Hello from " + "tests"
+           |  def main(args: Array[String]): Unit = {
+           |    println(message)
+           |    println(err)
+           |  }
+           |}
+           |""".stripMargin,
       os.rel / "Tests.test.scala" ->
         s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
            |
@@ -1791,7 +1791,7 @@ abstract class RunTestDefinitions
     TestInputs(
       os.rel / projectFile ->
         s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
-           |//> using test.dep org.scalameta::munit::0.7.29
+           |//> using test.dep org.scalameta::munit::${Constants.munitVersion}
            |//> using test.dep com.lihaoyi::pprint:${Constants.pprintVersion}
            |""".stripMargin,
       os.rel / invalidMainFile ->
@@ -1842,7 +1842,7 @@ abstract class RunTestDefinitions
       os.rel / projectFile ->
         s"""//> using jar $mainMessageJar
            |//> using test.jar $testMessageJar
-           |//> using test.dep org.scalameta::munit::0.7.29
+           |//> using test.dep org.scalameta::munit::${Constants.munitVersion}
            |""".stripMargin,
       os.rel / mainMessageFile ->
         """case class MainMessage(value: String)
@@ -1864,9 +1864,8 @@ abstract class RunTestDefinitions
         s"""class Tests extends munit.FunSuite {
            |  val msg1 = MainMessage("$expectedMessage1").value
            |  val msg2 = TestMessage("$expectedMessage2").value
-           |  val testName = msg1 + msg2
-           |  test(testName) {
-           |    assert(1 + 1 == 2)
+           |  test("messages") {
+           |    println(msg1 + msg2)
            |  }
            |}
            |""".stripMargin
@@ -2024,15 +2023,15 @@ abstract class RunTestDefinitions
            |}
            |""".stripMargin,
       os.rel / "test" / "Test.scala" ->
-        """//> using dep org.scalameta::munit::0.7.29
-          |
-          |class MyTests extends munit.FunSuite {
-          |  test("foo") {
-          |    assert(2 + 2 == 4)
-          |    println("Hello from " + "tests")
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep org.scalameta::munit::${Constants.munitVersion}
+           |
+           |class MyTests extends munit.FunSuite {
+           |  test("foo") {
+           |    assert(2 + 2 == 4)
+           |    println("Hello from " + "tests")
+           |  }
+           |}
+           |""".stripMargin
     )
 
     inputs.fromRoot { root =>

@@ -699,17 +699,17 @@ abstract class BspTestDefinitions extends ScalaCliSuite
            |}
            |""".stripMargin,
       os.rel / "MyTests.test.scala" ->
-        """//> using dep com.lihaoyi::utest::0.7.10
-          |import utest._
-          |
-          |object MyTests extends TestSuite {
-          |  val tests = Tests {
-          |    test("foo") {
-          |      assert(Messages.msg == "Hello")
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::utest::${Constants.utestVersion}
+           |import utest._
+           |
+           |object MyTests extends TestSuite {
+           |  val tests = Tests {
+           |    test("foo") {
+           |      assert(Messages.msg == "Hello")
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
 
     val actualScalaMajorVersion = actualScalaVersion.split("\\.")
@@ -751,7 +751,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               uri.drop(idx + 1)
             }
 
-          expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"utest_$actualScalaMajorVersion-${Constants.utestVersion}")
+          ))
           expect(foundDepSources.exists(
             _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
           ))
@@ -792,7 +794,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               uri.drop(idx + 1)
             }
 
-          expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"utest_$actualScalaMajorVersion-${Constants.utestVersion}")
+          ))
           expect(!foundDepSources.exists(
             _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
           ))

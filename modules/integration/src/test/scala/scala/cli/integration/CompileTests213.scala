@@ -35,14 +35,14 @@ class CompileTests213 extends CompileTestDefinitions with Test213 {
             |}
             |""".stripMargin,
       os.rel / "Test.test.scala" ->
-        """|//> using test.dep org.scalameta::munit::1.0.0
-           |package example
-           |
-           |class Tests extends munit.FunSuite {
-           |  test("macro works OK") {
-           |    Scala2Example.macroMethod(1 -> "test")
-           |  }
-           |}""".stripMargin
+        s"""|//> using test.dep org.scalameta::munit::${Constants.munitVersion}
+            |package example
+            |
+            |class Tests extends munit.FunSuite {
+            |  test("macro works OK") {
+            |    Scala2Example.macroMethod(1 -> "test")
+            |  }
+            |}""".stripMargin
     ).fromRoot { root =>
       val result = os.proc(TestUtil.cli, "test", ".", extraOptions).call(
         cwd = root,
