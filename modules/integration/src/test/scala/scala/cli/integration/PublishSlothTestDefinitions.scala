@@ -31,7 +31,9 @@ trait PublishSlothTestDefinitions extends LazyValTests:
       extraArgs: Seq[String],
       repo: os.Path,
       mergeErrIntoOut: Boolean = false,
-      scalaVersionOverride: String = actualScalaVersion
+      scalaVersionOverride: String = actualScalaVersion,
+      // scaladoc is the slowest part of publishing, and only one test checks it
+      docArgs: Seq[String] = Seq("--doc=false")
     ): os.CommandResult = {
       val baseCall = os.proc(
         TestUtil.cli,
@@ -41,6 +43,7 @@ trait PublishSlothTestDefinitions extends LazyValTests:
         "-S",
         scalaVersionOverride,
         extraArgs,
+        docArgs,
         ".",
         "--publish-repo",
         repo
@@ -79,7 +82,13 @@ trait PublishSlothTestDefinitions extends LazyValTests:
           os.rel / "Main.scala" -> lazyValProjFile
         ).fromRoot { root =>
           val repo = root / "test-repo"
-          val r    = publishToRepo(root, slothOptions ++ Seq("-v"), repo, mergeErrIntoOut = true)
+          val r    = publishToRepo(
+            root,
+            slothOptions ++ Seq("-v"),
+            repo,
+            mergeErrIntoOut = true,
+            docArgs = Nil
+          )
           expect(r.exitCode == 0)
           expectScaladocClasspathContains(r.out.text(), slothCacheSegment)
         }

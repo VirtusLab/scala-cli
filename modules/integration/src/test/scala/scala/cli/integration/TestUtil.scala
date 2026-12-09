@@ -340,6 +340,19 @@ object TestUtil {
     */
   def argQuotationMark: String = if (Properties.isWin) "\"\"" else "\""
 
+  /** Waits until something accepts TCP connections on `host:port`. */
+  def waitForPort(host: String, port: Int, timeout: FiniteDuration = 30.seconds): Unit = {
+    val deadline = timeout.fromNow
+    @tailrec
+    def loop(): Unit =
+      val connected = Try(new java.net.Socket(host, port).close()).isSuccess
+      if !connected then
+        if deadline.isOverdue() then sys.error(s"Nothing listening on $host:$port after $timeout")
+        Thread.sleep(100L)
+        loop()
+    loop()
+  }
+
   def serveFilesInHttpServer[T](
     path: os.Path,
     user: String,
@@ -388,10 +401,7 @@ object TestUtil {
         for (l <- lineOpt)
           System.err.println(l)
 
-      // Seems required, especially when using native launchers
-      val waitFor = Duration(2L, "s")
-      System.err.println(s"Waiting $waitFor")
-      Thread.sleep(waitFor.toMillis)
+      waitForPort(host, port)
 
       val t = suite.trackThread(
         new Thread("test-http-server-output") {

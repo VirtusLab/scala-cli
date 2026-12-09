@@ -2685,13 +2685,10 @@ abstract class RunTestDefinitions
         s"prioritise main class in a $inputExtension file passed as $inputPathToCall over main classes in dependencies on the classpath"
       ) {
         inputs.fromRoot { root =>
-          val localCache        = root / "local-cache"
           val dependencyVersion = "42.7.4"
           val csRes             = stableStdoutOf(
             TestUtil.cs,
             "fetch",
-            "--cache",
-            localCache,
             s"org.postgresql:postgresql:$dependencyVersion"
           )(cwd = root)
           val dependencyJar = csRes.linesIterator.toSeq.head
