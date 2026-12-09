@@ -2,8 +2,6 @@ package scala.cli.integration
 
 import com.eed3si9n.expecty.Expecty.expect
 
-import java.nio.file.Files
-
 import scala.cli.integration.TestUtil.stableStdoutOf
 import scala.util.Properties
 
@@ -56,42 +54,8 @@ class PackageTestsDefault extends PackageTestDefinitions with PackageSlothTestDe
     packageDescription = packageOpts.headOption.getOrElse("bootstrap")
     crossScalaVersions = Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
     numberOfBuilds     = crossScalaVersions.size
-  } {
-    test(s"package --cross ($packageDescription) produces $numberOfBuilds artifacts") {
-      TestUtil.retryOnCi() {
-        val mainClass = "Main"
-        val message   = "Hello"
-        TestInputs(
-          os.rel / "project.scala"     -> s"//> using scala ${crossScalaVersions.mkString(" ")}",
-          os.rel / s"$mainClass.scala" ->
-            s"""object $mainClass extends App { println("$message") }"""
-        ).fromRoot { root =>
-          os.proc(
-            TestUtil.cli,
-            "--power",
-            "package",
-            "--cross",
-            extraOptions,
-            ".",
-            packageOpts
-          ).call(cwd = root)
-
-          crossScalaVersions.foreach { version =>
-            val expectedFile = root / s"${mainClass}_$version$extension"
-            expect(os.isFile(expectedFile))
-          }
-
-          if packageDescription == "bootstrap" then
-            crossScalaVersions.foreach { version =>
-              val outputFile = root / s"${mainClass}_$version$extension"
-              expect(Files.isExecutable(outputFile.toNIO))
-              val output = TestUtil.stableStdout(TestUtil.maybeUseBash(outputFile)(cwd = root))
-              expect(output == message)
-            }
-        }
-      }
-    }
-
+  }
+    // `package --cross` itself is tested in PackageTestDefinitions, for every package type
     test(s"package without --cross ($packageDescription) produces single artifact") {
       TestUtil.retryOnCi() {
         val mainClass = "Main"
@@ -118,6 +82,5 @@ class PackageTestsDefault extends PackageTestDefinitions with PackageSlothTestDe
         }
       }
     }
-  }
 
 }

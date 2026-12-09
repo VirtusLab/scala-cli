@@ -1,24 +1,8 @@
 package scala.cli.integration
 
 import com.eed3si9n.expecty.Expecty.expect
-
-import scala.cli.integration.TestUtil.stableStdoutOf
 trait LegacyScalaRunnerTestDefinitions { this: DefaultTests =>
-  test("default to the run sub-command when a script snippet is passed with -e") {
-    TestInputs.empty.fromRoot { root =>
-      val msg       = "Hello world"
-      val quotation = TestUtil.argQuotationMark
-      val res       =
-        stableStdoutOf(
-          TestUtil.cli,
-          "-e",
-          s"println($quotation$msg$quotation)",
-          TestUtil.extraOptions
-        )(cwd = root)
-      expect(res == msg)
-    }
-  }
-
+  // defaulting to `run` with -e is checked in RunSnippetTestDefinitions
   test("running scala-cli with a script snippet passed with -e shouldn't allow repl-only options") {
     TestInputs.empty.fromRoot { root =>
       val replSpecificOption = "--repl-dry-run"

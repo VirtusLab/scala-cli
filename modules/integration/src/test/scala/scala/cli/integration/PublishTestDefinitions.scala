@@ -391,7 +391,6 @@ abstract class PublishTestDefinitions
         "publish",
         extraOptions,
         "--with-sources=false",
-        "--doc=false",
         "--checksum",
         "sha-1",
         "project",
@@ -433,7 +432,6 @@ abstract class PublishTestDefinitions
         "publish",
         extraOptions,
         "--with-sources=false",
-        "--doc=false",
         "--checksum",
         "sha1,md5",
         "--checksum",
@@ -543,27 +541,7 @@ abstract class PublishTestDefinitions
       expect((files0 -- expectedArtifacts).isEmpty)
       expect((expectedArtifacts -- files0).isEmpty)
       expect(files0 == expectedArtifacts) // just in case…
-
-      val repoArgs =
-        Seq[os.Shellable]("-r", "!central", "-r", (root / "test-repo").toNIO.toUri.toASCIIString)
-      val dep    = s"org.virtuslab.scalacli.test:simple${TestCase.scalaSuffix}:0.2.0-SNAPSHOT"
-      val res    = stableStdoutOf(TestUtil.cs, "launch", repoArgs, dep)(cwd = root)
-      val output = res
-      expect(output == "Hello")
-
-      val sourceJarViaCsStr =
-        stableStdoutOf(
-          TestUtil.cs,
-          "fetch",
-          repoArgs,
-          "--sources",
-          "--intransitive",
-          dep
-        )(cwd = root)
-      val sourceJarViaCs = os.Path(sourceJarViaCsStr, os.pwd)
-      val zf             = new ZipFile(sourceJarViaCs.toIO)
-      val entries        = zf.entries().asScala.toVector.map(_.getName).toSet
-      expect(entries == expectedSourceEntries())
+      // launching the published artifacts and their sources is checked in "simple"
 
       val signatures = expectedArtifacts.filter(_.last.endsWith(".asc"))
       assert(signatures.nonEmpty)
@@ -645,32 +623,7 @@ abstract class PublishTestDefinitions
         expect((files0 -- expectedArtifacts).isEmpty)
         expect((expectedArtifacts -- files0).isEmpty)
         expect(files0 == expectedArtifacts) // just in case…
-
-        val repoArgs =
-          Seq[os.Shellable](
-            "-r",
-            "!central",
-            "-r",
-            (root / "test-repo").toNIO.toUri.toASCIIString
-          )
-        val dep    = s"org.virtuslab.scalacli.test:simple${TestCase.scalaSuffix}:0.2.0-SNAPSHOT"
-        val res    = stableStdoutOf(TestUtil.cs, "launch", repoArgs, dep)(cwd = root)
-        val output = res
-        expect(output == "Hello")
-
-        val sourceJarViaCsStr =
-          stableStdoutOf(
-            TestUtil.cs,
-            "fetch",
-            repoArgs,
-            "--sources",
-            "--intransitive",
-            dep
-          )(cwd = root)
-        val sourceJarViaCs = os.Path(sourceJarViaCsStr, os.pwd)
-        val zf             = new ZipFile(sourceJarViaCs.toIO)
-        val entries        = zf.entries().asScala.toVector.map(_.getName).toSet
-        expect(entries == expectedSourceEntries())
+        // launching the published artifacts and their sources is checked in "simple"
 
         val publicKey = stableStdoutOf(
           TestUtil.cli,

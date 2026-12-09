@@ -78,14 +78,7 @@ class FmtTests extends ScalaCliSuite {
   private def noCrLf(input: String): String =
     input.replaceAll("\r\n", "\n")
 
-  test("simple") {
-    simpleInputs.fromRoot { root =>
-      os.proc(TestUtil.cli, "fmt", ".").call(cwd = root)
-      val updatedContent = noCrLf(os.read(root / "Foo.scala"))
-      expect(updatedContent == expectedSimpleInputsFormattedContent)
-    }
-  }
-
+  // plain `fmt .` is checked by "complete .scalafmt.conf is not duplicated under .scala-build"
   test("no inputs") {
     simpleInputs.fromRoot { root =>
       os.proc(TestUtil.cli, "fmt").call(cwd = root)

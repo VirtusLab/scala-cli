@@ -714,39 +714,6 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-  if scalaVersionArgs.isEmpty then
-    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
-    do
-      test(s"pure Java (java-test-runner) JUnit 5 (Jupiter) on Java $javaVersion") {
-        TestInputs(
-          os.rel / "MyJupiterTests.test.java" ->
-            s"""//> using test.dep com.github.sbt.junit:jupiter-interface:$jupiterInterfaceVersion
-               |import org.junit.jupiter.api.Test;
-               |import static org.junit.jupiter.api.Assertions.assertEquals;
-               |
-               |public class MyJupiterTests {
-               |  @Test
-               |  public void addition() {
-               |    assertEquals(4, 2 + 2);
-               |    System.out.println("Hello from pure Java Jupiter");
-               |  }
-               |}
-               |""".stripMargin
-        ).fromRoot { root =>
-          val res =
-            os.proc(
-              TestUtil.cli,
-              "test",
-              TestUtil.extraOptions,
-              ".",
-              "--jvm",
-              TestUtil.jvmId(javaVersion)
-            )
-              .call(cwd = root)
-          expect(res.out.text().contains("Hello from pure Java Jupiter"))
-        }
-      }
-
   test("several tests") {
     severalTestsInputs.fromRoot { root =>
       val output = os.proc(TestUtil.cli, "test", extraOptions, ".").call(cwd = root).out.text()

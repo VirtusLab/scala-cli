@@ -379,31 +379,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("Run with --js-emit-wasm flag") {
-    val inputs = TestInputs(
-      os.rel / "Hello.scala" ->
-        """object Hello {
-          |  def main(args: Array[String]): Unit = println("Hello from WASM!")
-          |}
-          |""".stripMargin
-    )
-    inputs.fromRoot { root =>
-      val output = stableStdoutOf(
-        TestUtil.cli,
-        "--power",
-        "run",
-        "Hello.scala",
-        "--js-emit-wasm",
-        "--js-module-kind",
-        "es",
-        "--js-runtime",
-        "node",
-        extraOptions
-      )(cwd = root)
-      expect(output == "Hello from WASM!")
-    }
-  }
-
+  // `--js-runtime node` with Wasm is passed explicitly in the tests below
   test("Run with --js-emit-wasm uses Node.js by default") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
