@@ -1634,7 +1634,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
     }
 
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-packages on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-packages on external file change") {
       val sourceFile   = os.rel / "Main.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(

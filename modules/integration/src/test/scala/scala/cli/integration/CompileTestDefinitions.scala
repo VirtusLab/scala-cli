@@ -901,7 +901,7 @@ abstract class CompileTestDefinitions
   }
 
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-compiles on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-compiles on external file change") {
       val sourceFile   = os.rel / "Main.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(

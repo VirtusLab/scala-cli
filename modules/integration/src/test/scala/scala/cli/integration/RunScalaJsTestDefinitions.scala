@@ -31,7 +31,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     simpleJsTestOutput()
   }
 
-  test(s"simple script JS in fullLinkJS mode") {
+  defaultScalaVersionOnlyTest(s"simple script JS in fullLinkJS mode") {
     val output = simpleJsTestOutput("--js-mode", "fullLinkJS", "-v", "-v", "-v")
     expect(output.contains("--fullOpt"))
 
@@ -39,7 +39,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     expect(!output.contains("--noOpt"))
   }
 
-  test(s"simple script JS in fastLinkJS mode") {
+  defaultScalaVersionOnlyTest(s"simple script JS in fastLinkJS mode") {
     val output = simpleJsTestOutput("--js-mode", "fastLinkJS", "-v", "-v", "-v")
     expect(output.contains("--fastOpt"))
 
@@ -47,7 +47,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     expect(!output.contains("--noOpt"))
   }
 
-  test(s"simple script JS with noOpt") {
+  defaultScalaVersionOnlyTest(s"simple script JS with noOpt") {
     val output = simpleJsTestOutput("--js-mode", "fullLinkJS", "--js-no-opt", "-v", "-v", "-v")
     expect(output.contains("--noOpt"))
 

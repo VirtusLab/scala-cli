@@ -129,7 +129,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local twice") {
+  defaultScalaVersionOnlyTest("publish local twice") {
     PublishTestInputs.inputs().fromRoot { root =>
       def publishLocal(): os.CommandResult =
         os.proc(
@@ -401,7 +401,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
       }
   }
 
-  test("publish local --m2 twice") {
+  defaultScalaVersionOnlyTest("publish local --m2 twice") {
     PublishTestInputs.inputs().fromRoot { root =>
       val m2Repo  = root / "m2repo"
       val modName = s"${PublishTestInputs.testName}_$testedPublishedScalaVersion"

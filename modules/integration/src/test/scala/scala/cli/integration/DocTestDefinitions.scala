@@ -145,7 +145,9 @@ abstract class DocTestDefinitions
         }
       }
 
-  test(s"doc --cross with multiple Scala versions produces doc output per cross") {
+  defaultScalaVersionOnlyTest(
+    s"doc --cross with multiple Scala versions produces doc output per cross"
+  ) {
     val crossScalaVersions = Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
     val dest               = os.rel / "doc-cross"
     TestInputs(

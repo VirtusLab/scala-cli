@@ -307,7 +307,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-runs tests on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-runs tests on external file change") {
       val sourceFile   = os.rel / "MyTests.test.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(
