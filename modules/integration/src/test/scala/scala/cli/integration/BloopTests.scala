@@ -29,7 +29,7 @@ class BloopTests extends ScalaCliSuite {
     shouldRestart: Boolean
   ): Unit = TestUtil.retryOnCi() {
     dummyInputs.fromRoot { root =>
-      BloopUtil.killBloop()
+      BloopUtil.killBloop(bloopDaemonDir)
 
       val bloop = BloopUtil.bloop(currentBloopVersion, bloopDaemonDir)
       bloop(Seq("about")).call(cwd = root, stdout = os.Inherit)
@@ -83,14 +83,11 @@ class BloopTests extends ScalaCliSuite {
   }
 
   test("bloop exit works") {
-    def bloopRunning(): Boolean = {
-      val javaProcesses = os.proc("jps", "-l").call().out.text()
-      javaProcesses.contains("bloop.BloopServer")
-    }
+    def bloopRunning(): Boolean = BloopUtil.runningBloopPid(bloopDaemonDir).nonEmpty
 
     val inputs = TestInputs.empty
     inputs.fromRoot { _ =>
-      BloopUtil.killBloop()
+      BloopUtil.killBloop(bloopDaemonDir)
       TestUtil.retry()(assert(!bloopRunning()))
 
       val res = runScalaCli("--power", "bloop", "start").call(check = false)

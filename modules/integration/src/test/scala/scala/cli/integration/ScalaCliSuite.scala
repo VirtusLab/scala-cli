@@ -47,13 +47,6 @@ abstract class ScalaCliSuite extends munit.FunSuite {
         s"X==== ${TestUtil.timestamp} ${Console.CYAN}Finishing '${context.test.name}' from $fileName${Console.RESET}"
       )
     }
-
-    override def afterAll(): Unit = {
-      super.afterAll()
-      // Clean up cached JDKs after all tests have run on Linux native CI runners
-      if isCI && Properties.isLinux then TestUtil.cleanCachedJdks()
-      else System.err.println("Skipping cached JDKs cleanup")
-    }
   }
 
   override def munitTimeout: Duration = new FiniteDuration(300, TimeUnit.SECONDS)

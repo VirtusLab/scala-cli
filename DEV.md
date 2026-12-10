@@ -118,6 +118,37 @@ The debug option uses 5005 port by default. It is possible to change it as follo
 ./mill integration.test.native 'scala.cli.integration.RunTestsDefault.*'
 ```
 
+`integration.test` also has `nativeStatic`, `nativeMostlyStatic` and `jvmBootstrapped` commands,
+running the tests with the corresponding launchers.
+
+#### Run integration tests in parallel shards (as on the CI)
+
+The CI runs the integration tests with the `integration.shard[0]` and `integration.shard[1]`
+modules. They run the same suites as `integration.test`, split in two shards of similar duration,
+which need `-j 2` to run side by side:
+
+```bash
+./mill -i -j 2 'integration.shard[_].jvm'
+./mill -i -j 2 'integration.shard[_].native'
+./mill -i -j 2 'integration.shard[_].jvm' 'scala.cli.integration.RunTestsDefault.*'
+```
+
+Each shard has its own Scala CLI home (`/tmp/scli-it-<hash>-<shard>`, or under the system
+temporary directory on Windows), so its own Bloop server: integration tests running at the same
+time must not share a Bloop server. Suites within a shard run one after the other, each in its own
+JVM. Suite filters apply to both shards; a shard with no matching suite runs nothing.
+
+Like on the CI, `SCALA_CLI_IT_GROUP=<n>` restricts the run to the suites of one test group (1:
+default Scala version, 2: Scala 2.13, 3: Scala 2.12, 4: Scala 3.9 LTS, 5: Scala 3 RC, 6: Scala 3.3
+LTS), and `SCALA_CLI_IT_SANITY=true` to the tests tagged for the sanity batches:
+
+```bash
+SCALA_CLI_IT_GROUP=4 ./mill -i -j 2 'integration.shard[_].native'
+```
+
+The shards have the same launcher commands as `integration.test`. Use `integration.test` to debug
+with `--debug`, as two shards would compete for the same debug port.
+
 #### Generate JUnit test reports
 
 As running tests with mill generates output in a non-standard JSON format, we have a script for converting it to the 
@@ -360,7 +391,8 @@ in [the reflect-config.json](modules/cli/src/main/resources/META-INF/native-imag
 file.
 
 When adding new functionalities or updating dependencies, it might turn out the reflection configuration for some class
-may be missing. The relevant error message when running `integration.test.native` may be misleading,
+may be missing. The relevant error message when running `integration.test.native` (or
+`integration.shard[_].native`) may be misleading,
 usually with a `ClassNotFoundException` or even with a functionality seemingly being skipped.
 This is because logic referring to classes with missing reflection configuration may be skipped for the used native
 image.

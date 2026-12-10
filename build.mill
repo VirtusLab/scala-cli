@@ -152,37 +152,38 @@ object `scala-cli-bsp` extends JavaModule
   )
 }
 object integration extends CliIntegration {
+
+  /** The integration test group selected with `SCALA_CLI_IT_GROUP`, if any. */
+  def itGroup: T[Option[Int]] = Task.Input {
+    Task.env.get("SCALA_CLI_IT_GROUP").flatMap(_.toIntOption)
+  }
+  def itSanity: T[Boolean] = Task.Input {
+    Task.env.get("SCALA_CLI_IT_SANITY").exists(_.equalsIgnoreCase("true"))
+  }
+
+  /** The group a suite belongs to, from its name (see `ScalaCliSuite.TestGroup`): suites testing a
+    * non-default Scala version are named after it.
+    */
+  private def suiteGroup(className: String): Int = {
+    val name = className.split('.').last
+    if name.endsWith("212") then 3
+    else if name.endsWith("213") then 2
+    else if name.endsWith("39Lts") then 4
+    else if name.endsWith("3NextRc") then 5
+    else if name.endsWith("33Lts") then 6
+    else 1
+  }
+
+  /** The suites of the selected group, one fork each on CI; the suites of other groups are skipped
+    * rather than forked just to be ignored (each fork costs ~0.65 s on Linux, ~0.9 s on Windows).
+    */
+  def ciTestClasses: T[Seq[String]] = Task {
+    test.discoveredTestClasses().filter(className => itGroup().forall(_ == suiteGroup(className)))
+  }
+
   object test extends IntegrationScalaTests {
-
-    /** The integration test group selected with `SCALA_CLI_IT_GROUP`, if any. */
-    def itGroup: T[Option[Int]] = Task.Input {
-      Task.env.get("SCALA_CLI_IT_GROUP").flatMap(_.toIntOption)
-    }
-    def itSanity: T[Boolean] = Task.Input {
-      Task.env.get("SCALA_CLI_IT_SANITY").exists(_.equalsIgnoreCase("true"))
-    }
-
-    /** The group a suite belongs to, from its name (see `ScalaCliSuite.TestGroup`): suites testing
-      * a non-default Scala version are named after it.
-      */
-    private def suiteGroup(className: String): Int = {
-      val name = className.split('.').last
-      if name.endsWith("212") then 3
-      else if name.endsWith("213") then 2
-      else if name.endsWith("39Lts") then 4
-      else if name.endsWith("3NextRc") then 5
-      else if name.endsWith("33Lts") then 6
-      else 1
-    }
-
     override def testForkGrouping: T[Seq[Seq[String]]] = Task {
-      if isCI && !itSanity() then
-        // one fork per suite; the suites of other groups are skipped rather than forked just to
-        // be ignored (each fork costs ~0.65 s on Linux, ~0.9 s on Windows)
-        discoveredTestClasses()
-          .filter(className => itGroup().forall(_ == suiteGroup(className)))
-          .grouped(1)
-          .toSeq
+      if isCI && !itSanity() then ciTestClasses().grouped(1).toSeq
       else super.testForkGrouping()
     }
     override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++ Seq(
@@ -191,6 +192,104 @@ object integration extends CliIntegration {
       Deps.jsoup
     )
   }
+
+  /** Suite durations in minutes, measured on CI (native launcher, Linux), used to balance
+    * [[shard]]s. Keyed by suite name without its Scala version suffix; unknown suites count as
+    * [[defaultSuiteWeight]].
+    */
+  private val suiteWeights: Map[String, Double] = Map(
+    "RunTests"                -> 12.6,
+    "PackageTests"            -> 8.6,
+    "TestTests"               -> 6.1,
+    "ExportMill1Tests"        -> 4.8,
+    "TestNativeImageOnScala3" -> 3.7,
+    "ReplTests"               -> 3.0,
+    "ExportSbt1Tests"         -> 2.9,
+    "ExportSbt2Tests"         -> 2.8,
+    "CompileTests"            -> 2.5,
+    "BspTests"                -> 1.5,
+    "FixTests"                -> 0.7
+  )
+  private val defaultSuiteWeight = 0.5
+
+  /** Suites running GraalVM `native-image`, which takes most of the runner's memory and cores:
+    * always run in the first shard, so that two of them never run at the same time.
+    */
+  private val nativeImageSuites =
+    Set("PackageTests", "TestNativeImageOnScala3", "NativePackagerTests")
+
+  private def suiteBaseName(className: String): String =
+    className.split('.').last.stripSuffix("212").stripSuffix("213").stripSuffix("39Lts")
+      .stripSuffix("3NextRc").stripSuffix("33Lts").stripSuffix("Default")
+
+  val shardCount = 2
+
+  def exportTestsEnabled: T[Boolean] = Task.Input {
+    Task.env.get("SCALA_CLI_IT_EXPORT_TESTS").exists(_.equalsIgnoreCase("true"))
+  }
+
+  /** Splits suites into `shardCount` shards of similar duration (longest suite first, each to the
+    * least busy shard), deterministically, so that every shard gets the same split.
+    */
+  private def shardSuites(
+    classNames: Seq[String],
+    exportTestsEnabled: Boolean
+  ): Seq[Seq[String]] = {
+    def weight(className: String) = {
+      val name = suiteBaseName(className)
+      // export suites only run their (long) tests on the job enabling them
+      if name.startsWith("Export") && !exportTestsEnabled then 0.1
+      else suiteWeights.getOrElse(name, defaultSuiteWeight)
+    }
+    val (pinned, others) =
+      classNames.partition(className => nativeImageSuites(suiteBaseName(className)))
+    val init = Vector.tabulate(shardCount)(i =>
+      if i == 0 then (pinned.map(weight).sum, pinned.toVector) else (0.0, Vector.empty[String])
+    )
+    others
+      .sortBy(className => (-weight(className), className))
+      .foldLeft(init) { (shards, className) =>
+        val idx            = shards.indices.minBy(i => (shards(i)._1, i))
+        val (total, names) = shards(idx)
+        shards.updated(idx, (total + weight(className), names :+ className))
+      }
+      .map(_._2)
+  }
+
+  /** The CI integration tests of the selected group, split across [[shardCount]] shards run with
+    * `./mill -j <shardCount> 'integration.shard[_].native'`. Each shard has its own Scala CLI home,
+    * so its own Bloop server (concurrent suites sharing one Bloop server break each other), its own
+    * temporary directory and config. Suites within a shard run one after the other.
+    */
+  object shard    extends Cross[TestShard](0 until shardCount)
+  trait TestShard extends IntegrationScalaTests with Cross.Module[Int] {
+    override def sources: T[Seq[PathRef]]   = integration.test.sources()
+    override def resources: T[Seq[PathRef]] = integration.test.resources()
+    override def mvnDeps: T[Seq[Dep]]       = integration.test.mvnDeps()
+    override def compile                    = Task(integration.test.compile())
+    def shardDir: T[PathRef]                = Task(persistent = true)(PathRef(Task.dest))
+
+    /** Kept short and out of `out/`: Bloop and its BSP connections use Unix sockets under it, and
+      * socket paths are limited to 104 (macOS) / 108 (Linux) bytes, which a path under `out/`
+      * exceeds on CI, and the macOS temporary directory exceeds locally.
+      */
+    def shardHome: T[String] = Task {
+      val workspaceHash = BuildCtx.workspaceRoot.toString.hashCode.toHexString
+      val tmpDir        =
+        if Properties.isWin then os.Path(System.getProperty("java.io.tmpdir")) else os.root / "tmp"
+      (tmpDir / s"scli-it-$workspaceHash-$crossValue").toString
+    }
+    override def forkEnv: T[Map[String, String]] = super.forkEnv() ++ Seq(
+      "SCALA_CLI_HOME"   -> shardHome(),
+      "SCALA_CLI_TMP"    -> (shardDir().path / "working-dir").toString,
+      "SCALA_CLI_CONFIG" -> (shardDir().path / "config" / "config.json").toString
+    )
+    override def testParallelism: T[Boolean]           = false
+    override def testForkGrouping: T[Seq[Seq[String]]] = Task {
+      shardSuites(ciTestClasses(), exportTestsEnabled())(crossValue).grouped(1).toSeq
+    }
+  }
+
   object docker extends CliIntegrationDocker {
     object test extends ScalaCliTests {
       override def sources: T[Seq[PathRef]] = super.sources() ++ integration.sources()
