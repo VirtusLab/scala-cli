@@ -60,6 +60,9 @@ jobs:
         cacheMode: read # the shared cache is saved by `windows / native-windows-tests-default` only
         ignoreJob: true
         extraKey: mill
+    - name: Make sure unzip is available (needed by scala-cli-setup)
+      if: env.SHOULD_RUN == 'true'
+      uses: ./.github/actions/windows-unzip
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -123,6 +126,9 @@ jobs:
         cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
+    - name: Make sure unzip is available (needed by scala-cli-setup)
+      if: env.SHOULD_RUN == 'true'
+      uses: ./.github/actions/windows-unzip
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:
@@ -194,6 +200,9 @@ jobs:
           cacheMode: read # the shared cache is saved by `windows / native-windows-tests-default` only
           ignoreJob: true
           extraKey: mill
+      - name: Make sure unzip is available (needed by scala-cli-setup)
+        if: env.SHOULD_RUN == 'true'
+        uses: ./.github/actions/windows-unzip
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -268,6 +277,9 @@ jobs:
           cacheMode: read # the shared cache is saved by `windows / native-windows-tests-default` only
           ignoreJob: true
           extraKey: mill
+      - name: Make sure unzip is available (needed by scala-cli-setup)
+        if: env.SHOULD_RUN == 'true'
+        uses: ./.github/actions/windows-unzip
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -339,6 +351,9 @@ jobs:
           cacheMode: read # the shared cache is saved by `windows / native-windows-tests-default` only
           ignoreJob: true
           extraKey: mill
+      - name: Make sure unzip is available (needed by scala-cli-setup)
+        if: env.SHOULD_RUN == 'true'
+        uses: ./.github/actions/windows-unzip
       - uses: VirtusLab/scala-cli-setup@v1
         if: env.SHOULD_RUN == 'true'
         with:
@@ -401,6 +416,9 @@ jobs:
         cacheMode: read # the shared cache is saved by `windows / native-windows-tests-default` only
         ignoreJob: true
         extraKey: mill
+    - name: Make sure unzip is available (needed by scala-cli-setup)
+      if: env.SHOULD_RUN == 'true'
+      uses: ./.github/actions/windows-unzip
     - uses: VirtusLab/scala-cli-setup@v1
       if: env.SHOULD_RUN == 'true'
       with:

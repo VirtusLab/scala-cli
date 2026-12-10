@@ -1,0 +1,48 @@
+name: windows-unzip
+description: >-
+  Make sure `unzip` is on the PATH, as VirtusLab/scala-cli-setup needs it to install coursier.
+  Git for Windows used to ship it in `C:\Program Files\Git\usr\bin`, but it is missing from the
+  windows-2025 images since 20261207 (Git 2.56.1.windows.2). When it is missing, this adds an
+  `unzip` shim backed by the 7-Zip shipped with the image, handling `unzip [-j] [-o] <zip>
+  [files...] [-d <dir>]`.
+runs:
+  using: "composite"
+  steps:
+    - name: Make sure unzip is available
+      shell: pwsh
+      run: |
+        if (Get-Command unzip -ErrorAction SilentlyContinue) {
+          Write-Host "unzip found: $((Get-Command unzip).Source)"
+          exit 0
+        }
+        $sevenZip = (Get-Command 7z -ErrorAction SilentlyContinue).Source
+        if (-not $sevenZip) { $sevenZip = 'C:\Program Files\7-Zip\7z.exe' }
+        if (-not (Test-Path $sevenZip)) {
+          Write-Error "Neither unzip nor 7-Zip are available"
+          exit 1
+        }
+        $shimDir = Join-Path $env:RUNNER_TEMP 'unzip-shim'
+        New-Item -ItemType Directory -Force -Path $shimDir | Out-Null
+        $ps1 = @'
+        $junkPaths = $false
+        $zip = $null
+        $dir = $null
+        $files = @()
+        for ($i = 0; $i -lt $args.Count; $i++) {
+          $arg = [string]$args[$i]
+          if ($arg -eq '-j') { $junkPaths = $true }
+          elseif ($arg -eq '-o' -or $arg -eq '-q') { }
+          elseif ($arg -eq '-d') { $i++; $dir = [string]$args[$i] }
+          elseif ($null -eq $zip) { $zip = $arg }
+          else { $files += $arg }
+        }
+        $command = if ($junkPaths) { 'e' } else { 'x' }
+        $sevenZipArgs = @($command, $zip) + $files + @('-y')
+        if ($dir) { $sevenZipArgs += "-o$dir" }
+        & '__SEVEN_ZIP__' @sevenZipArgs
+        exit $LASTEXITCODE
+        '@
+        Set-Content -Path (Join-Path $shimDir 'unzip.ps1') -Value $ps1.Replace('__SEVEN_ZIP__', $sevenZip)
+        Set-Content -Path (Join-Path $shimDir 'unzip.cmd') -Value "@pwsh -NoProfile -NonInteractive -File `"%~dp0unzip.ps1`" %*`r`n@exit /b %ERRORLEVEL%"
+        Add-Content -Path $env:GITHUB_PATH -Value $shimDir
+        Write-Host "unzip not found, added a 7-Zip based shim from $shimDir"

@@ -456,6 +456,8 @@ jobs:
       with:
         ignoreJob: true
         extraKey: mill
+    - name: Make sure unzip is available (needed by scala-cli-setup)
+      uses: ./.github/actions/windows-unzip
     - uses: VirtusLab/scala-cli-setup@v1
       with:
         jvm: "zulu:25"
