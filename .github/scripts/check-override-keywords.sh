@@ -13,14 +13,17 @@ if [[ "$EVENT_NAME" != "pull_request" ]]; then
   echo "test_skip=false" >> "$GITHUB_OUTPUT"
   # opt-in jobs only run on PRs, never on pushes to main or tags
   # likewise, the Scala 2 jobs only run sanity tests outside of PRs, like the macOS and static ones
-  for override in test_legacy_lts test_lts_all_platforms test_all_scala_2_12 test_all_scala_2_13; do
+  # (and so do the JVM LTS, Windows LTS and Linux ARM64 RC jobs)
+  # Pushes to main and v* tags must run exactly the same set of tests, so that a release never
+  # runs anything main hasn't already run: keep treating every non-PR event the same here.
+  for override in test_legacy_lts test_lts_all_platforms test_rc_arm64 test_all_scala_2_12 test_all_scala_2_13; do
     echo "$override=false" >> "$GITHUB_OUTPUT"
   done
   exit 0
 fi
 
 TEST_ALL=false; TEST_NATIVE=false; TEST_INTEGRATION=false; TEST_DOCS=false; TEST_FORMAT=false; TEST_SKIP=false
-TEST_LEGACY_LTS=false; TEST_LTS_ALL_PLATFORMS=false
+TEST_LEGACY_LTS=false; TEST_LTS_ALL_PLATFORMS=false; TEST_RC_ARM64=false
 TEST_ALL_SCALA_2=false; TEST_ALL_SCALA_2_12=false; TEST_ALL_SCALA_2_13=false
 
 check_override() {
@@ -40,6 +43,7 @@ check_override "[test_format]" "TEST_FORMAT"
 check_override "[test_skip]" "TEST_SKIP"
 check_override "[test_legacy_lts]" "TEST_LEGACY_LTS"
 check_override "[test_lts_all_platforms]" "TEST_LTS_ALL_PLATFORMS"
+check_override "[test_rc_arm64]" "TEST_RC_ARM64"
 check_override "[test_all_scala_2]" "TEST_ALL_SCALA_2"
 check_override "[test_all_scala_2_12]" "TEST_ALL_SCALA_2_12"
 check_override "[test_all_scala_2_13]" "TEST_ALL_SCALA_2_13"
@@ -48,6 +52,7 @@ check_override "[test_all_scala_2_13]" "TEST_ALL_SCALA_2_13"
 if [[ "$TEST_ALL" == "true" ]]; then
   TEST_LEGACY_LTS=true
   TEST_LTS_ALL_PLATFORMS=true
+  TEST_RC_ARM64=true
 fi
 
 # The Scala 2.12 and 2.13 jobs only run sanity tests, unless all of their tests were requested
@@ -65,6 +70,7 @@ echo "  test_format=$TEST_FORMAT"
 echo "  test_skip=$TEST_SKIP"
 echo "  test_legacy_lts=$TEST_LEGACY_LTS"
 echo "  test_lts_all_platforms=$TEST_LTS_ALL_PLATFORMS"
+echo "  test_rc_arm64=$TEST_RC_ARM64"
 echo "  test_all_scala_2_12=$TEST_ALL_SCALA_2_12"
 echo "  test_all_scala_2_13=$TEST_ALL_SCALA_2_13"
 
@@ -76,6 +82,7 @@ echo "test_format=$TEST_FORMAT" >> "$GITHUB_OUTPUT"
 echo "test_skip=$TEST_SKIP" >> "$GITHUB_OUTPUT"
 echo "test_legacy_lts=$TEST_LEGACY_LTS" >> "$GITHUB_OUTPUT"
 echo "test_lts_all_platforms=$TEST_LTS_ALL_PLATFORMS" >> "$GITHUB_OUTPUT"
+echo "test_rc_arm64=$TEST_RC_ARM64" >> "$GITHUB_OUTPUT"
 echo "test_all_scala_2_12=$TEST_ALL_SCALA_2_12" >> "$GITHUB_OUTPUT"
 echo "test_all_scala_2_13=$TEST_ALL_SCALA_2_13" >> "$GITHUB_OUTPUT"
 
@@ -90,5 +97,6 @@ echo "| [test_format] | $TEST_FORMAT |" >> "$GITHUB_STEP_SUMMARY"
 echo "| [test_skip] | $TEST_SKIP |" >> "$GITHUB_STEP_SUMMARY"
 echo "| [test_legacy_lts] | $TEST_LEGACY_LTS |" >> "$GITHUB_STEP_SUMMARY"
 echo "| [test_lts_all_platforms] | $TEST_LTS_ALL_PLATFORMS |" >> "$GITHUB_STEP_SUMMARY"
+echo "| [test_rc_arm64] | $TEST_RC_ARM64 |" >> "$GITHUB_STEP_SUMMARY"
 echo "| [test_all_scala_2_12] (or [test_all_scala_2]) | $TEST_ALL_SCALA_2_12 |" >> "$GITHUB_STEP_SUMMARY"
 echo "| [test_all_scala_2_13] (or [test_all_scala_2]) | $TEST_ALL_SCALA_2_13 |" >> "$GITHUB_STEP_SUMMARY"

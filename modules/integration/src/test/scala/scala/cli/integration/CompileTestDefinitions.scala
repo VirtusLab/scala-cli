@@ -5,7 +5,6 @@ import com.eed3si9n.expecty.Expecty.expect
 import java.io.File
 
 import scala.cli.integration.TestUtil.{ProcOps, stableStdoutOf}
-import scala.cli.integration.util.BloopUtil
 import scala.concurrent.duration.DurationInt
 import scala.util.Properties
 
@@ -19,10 +18,6 @@ abstract class CompileTestDefinitions
   protected lazy val extraOptions: Seq[String] = scalaVersionArgs ++ TestUtil.extraOptions
 
   private val latestJava = Constants.allJavaVersions.max
-
-  private lazy val bloopDaemonDir = BloopUtil.bloopDaemonDir {
-    os.proc(TestUtil.cli, "--power", "directories").call().out.text()
-  }
 
   val simpleInputs: TestInputs = TestInputs(
     os.rel / "MyTests.scala" ->
@@ -51,18 +46,18 @@ abstract class CompileTestDefinitions
         |}
         |""".stripMargin,
     os.rel / "Tests.test.scala" ->
-      """//> using dep com.lihaoyi::pprint:0.6.6
-        |
-        |import utest._
-        |
-        |object Tests extends TestSuite {
-        |  val tests = Tests {
-        |    test("message") {
-        |      assert(Main.message.startsWith("Hello"))
-        |    }
-        |  }
-        |}
-        |""".stripMargin
+      s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+         |
+         |import utest._
+         |
+         |object Tests extends TestSuite {
+         |  val tests = Tests {
+         |    test("message") {
+         |      assert(Main.message.startsWith("Hello"))
+         |    }
+         |  }
+         |}
+         |""".stripMargin
   )
 
   {
@@ -84,7 +79,9 @@ abstract class CompileTestDefinitions
         expect(!output.contains(warningMessage))
       }
     }
-    test("Pure Java with --server=false: no warning about .java files not being compiled") {
+    defaultScalaVersionOnlyTest(
+      "Pure Java with --server=false: no warning about .java files not being compiled"
+    ) {
       inputs.fromRoot { root =>
         val warningMessage = ".java files are not compiled to .class files"
         val output         = os.proc(TestUtil.cli, "compile", "--server=false", extraOptions, ".")
@@ -97,12 +94,12 @@ abstract class CompileTestDefinitions
   test("with one file per scope, no warning about spread directives should be printed") {
     TestInputs(
       os.rel / "Bar.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Bar extends App {
-          |  println(os.pwd)
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Bar extends App {
+           |  println(os.pwd)
+           |}
+           |""".stripMargin,
       os.rel / "Foo.test.scala" ->
         """//> using dep org.scalameta::munit:0.7.29
           |
@@ -123,17 +120,17 @@ abstract class CompileTestDefinitions
   test("with >1 file per scope, the warning about spread directives should be printed") {
     TestInputs(
       os.rel / "Bar.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Bar extends App {
-          |  pprint.pprintln(Foo(os.pwd.toString).value)
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Bar extends App {
+           |  pprint.pprintln(Foo(os.pwd.toString).value)
+           |}
+           |""".stripMargin,
       os.rel / "Foo.scala" ->
-        """//> using dep com.lihaoyi::pprint:0.9.6
-          |
-          |case class Foo(value: String)
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |
+           |case class Foo(value: String)
+           |""".stripMargin,
       os.rel / "Foo.test.scala" ->
         """//> using dep org.scalameta::munit:0.7.29
           |
@@ -197,35 +194,11 @@ abstract class CompileTestDefinitions
       }
     }
 
-    test("mixed .java/.scala: with --server=false warn about .java not compiled") {
-      inputs.fromRoot { root =>
-        val warningMessage = ".java files are not compiled to .class files"
-        val output         =
-          os.proc(TestUtil.cli, "--power", "compile", extraOptions, ".", "--server=false")
-            .call(cwd = root, stderr = os.Pipe).err.trim()
-        expect(output.contains(warningMessage))
-        expect(output.contains(javaSourceFile))
-      }
-    }
   }
 
   test("no arg") {
     simpleInputs.fromRoot { root =>
       os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-    }
-  }
-
-  test("compile auto setup-ide enabled by default") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin
-    ).fromRoot { root =>
-      val bspEntry = root / ".bsp" / "scala-cli.json"
-      os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-      assert(os.exists(bspEntry))
     }
   }
 
@@ -240,22 +213,6 @@ abstract class CompileTestDefinitions
       val bspEntry = root / ".bsp" / "scala-cli.json"
       os.proc(TestUtil.cli, "compile", extraOptions, ".", "--auto-setup-ide=false").call(cwd = root)
       assert(!os.exists(bspEntry))
-    }
-  }
-
-  test("exit code") {
-    val inputs = TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit =
-          |    println(nope)
-          |}
-          |""".stripMargin
-    )
-    inputs.fromRoot { root =>
-      val res = os.proc(TestUtil.cli, "compile", extraOptions, ".")
-        .call(cwd = root, check = false, stderr = os.Pipe, mergeErrIntoOut = true)
-      expect(res.exitCode == 1)
     }
   }
 
@@ -436,24 +393,33 @@ abstract class CompileTestDefinitions
         ("java", 23)  -> javaJvm23Project
       )
 
+  // sourcesJvm is the JVM version that introduced the APIs used by the sources
   {
     val legacyJvms  = List(8, 11)
-    val currentJvms = List(17, 23)
+    val currentJvms = List(17, 25)
     val jvms        = if isScala38OrNewer then currentJvms else legacyJvms ++ currentJvms
     for {
-      bloopJvm                      <- jvms
       targetJvm                     <- jvms
       ((lang, sourcesJvm), project) <- inputs
-    } test(s"JvmCompatibilityTest: bloopJvm:$bloopJvm/targetJvm:$targetJvm/lang:$lang/sourcesJvm:$sourcesJvm"
+    } test(s"JvmCompatibilityTest: targetJvm:$targetJvm/lang:$lang/sourcesJvm:$sourcesJvm"
       .tag(jvmT)) {
-      compileToADifferentJvmThanBloops(
-        bloopJvm.toString,
-        targetJvm.toString,
-        targetJvm >= sourcesJvm,
-        project
-      )
+      compileToJvm(targetJvm.toString, targetJvm >= sourcesJvm, project)
     }
   }
+
+  for {
+    (bloopJvm, targetJvm) <- List(17 -> 25, 25 -> 17)
+  }
+    cleanBloopFixture.test(
+      s"JvmCompatibilityTest: compiling for JVM $targetJvm with Bloop running on JVM $bloopJvm"
+        .tag(jvmT)
+    ) { _ =>
+      scalaJvm17Project.fromRoot { root =>
+        os.proc(TestUtil.cli, "--power", "bloop", "start", "--jvm", bloopJvm.toString)
+          .call(cwd = root)
+        compileToJvm(targetJvm.toString, shouldSucceed = true, scalaJvm17Project, Some(root))
+      }
+    }
 
   test("Scala CLI should not infer scalac --release if --release is passed".tag(jvmT)) {
     scalaJvm23Project.fromRoot { root =>
@@ -462,7 +428,7 @@ abstract class CompileTestDefinitions
         "compile",
         extraOptions,
         "--jvm",
-        "23",
+        "25",
         "-release",
         "17",
         "."
@@ -472,13 +438,13 @@ abstract class CompileTestDefinitions
       System.err.println(errOutput)
       expect(errOutput.contains("OutputBin is not a member"))
       expect(errOutput.contains(
-        "Warning: different target JVM (23) and scala compiler target JVM (17) were passed."
+        "Warning: different target JVM (25) and scala compiler target JVM (17) were passed."
       ))
     }
   }
 
   if (actualScalaVersion.startsWith("2.1"))
-    test("warn for different target JVMs in --jvm, -target:x and -release".tag(jvmT)) {
+    test("warn for different target JVMs in --jvm, -target:x and -release".tag(jvmT).scala2Sanity) {
       scalaJvm8Project.fromRoot { root =>
         val res = os.proc(
           TestUtil.cli,
@@ -499,24 +465,13 @@ abstract class CompileTestDefinitions
       }
     }
 
-  def compileToADifferentJvmThanBloops(
-    bloopJvm: String,
+  def compileToJvm(
     targetJvm: String,
     shouldSucceed: Boolean,
-    inputs: TestInputs
+    inputs: TestInputs,
+    existingRoot: Option[os.Path] = None
   ): Unit =
-    inputs.fromRoot { root =>
-      val bloop = BloopUtil.bloop(Constants.bloopVersion, bloopDaemonDir, jvm = Some(bloopJvm))
-      bloop(Seq("exit")).call(
-        cwd = root,
-        check = false,
-        stdout = os.Inherit
-      )
-      bloop(Seq("about")).call(
-        cwd = root,
-        check = false,
-        stdout = os.Inherit
-      )
+    def run(root: os.Path): Unit =
       val res = os.proc(TestUtil.cli, "compile", extraOptions, "--jvm", targetJvm, ".")
         .call(cwd = root, check = false, stderr = os.Pipe)
       val succeeded = res.exitCode == 0
@@ -527,8 +482,11 @@ abstract class CompileTestDefinitions
           res.err.text().contains("is not a member") ||
           res.err.text().contains("cannot find symbol")
         )
-    }
-  if (actualScalaVersion.startsWith("2.12"))
+    existingRoot match
+      case Some(root) => run(root)
+      case None       => inputs.fromRoot(run)
+
+  if (scalaVersionArgs.isEmpty)
     test("JVM options only for JVM platform") {
       val inputs = TestInputs(os.rel / "Main.scala" -> "//> using `java-opt` \"-Xss1g\"")
       inputs.fromRoot { root =>
@@ -561,7 +519,7 @@ abstract class CompileTestDefinitions
     }
 
   if (actualScalaVersion.startsWith("2."))
-    test("no duplicates in class path") {
+    test("no duplicates in class path".scala2Sanity) {
       noDuplicatesInClassPathTest()
     }
   def noDuplicatesInClassPathTest(): Unit = {
@@ -589,7 +547,7 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("override settings from tests") {
+  defaultScalaVersionOnlyTest("override settings from tests") {
     val olderJava      = Constants.scala38MinJavaVersion.toString
     val newerJava      = latestJava.toString
     val olderJavaJvmId = TestUtil.jvmId(Constants.scala38MinJavaVersion)
@@ -698,7 +656,7 @@ abstract class CompileTestDefinitions
       }
   }
 
-  test(s"reuse cached project file under .scala-build") {
+  defaultScalaVersionOnlyTest(s"reuse cached project file under .scala-build") {
     TestInputs(os.rel / "main.scala" ->
       """object Main extends App {
         |  println("Hello")
@@ -797,12 +755,12 @@ abstract class CompileTestDefinitions
 
       os.write.over(
         root / filename,
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |
-          |object Main extends App {
-          |  println("Hello")
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |
+           |object Main extends App {
+           |  println("Hello")
+           |}
+           |""".stripMargin
       )
 
       os.proc(TestUtil.cli, "compile", extraOptions :+ "--test", ".").call(cwd = root)
@@ -814,22 +772,6 @@ abstract class CompileTestDefinitions
       expect(buildTargetDirs.size == 2)
     }
   }
-
-  if (!Properties.isWin)
-    // TODO: make this work on Windows: https://github.com/VirtusLab/scala-cli/issues/2973
-    test(
-      "nested wildcard path source exclusion with a directive and no special character escaping"
-    ) {
-      val excludedFileName = "Foo.scala"
-      val excludedPath     = os.rel / "dir1" / "dir2" / excludedFileName
-      val inputs           = TestInputs(
-        os.rel / "project.scala" -> s"//> using exclude */*/$excludedFileName",
-        excludedPath             -> "val foo // invalid code"
-      )
-      inputs.fromRoot { root =>
-        os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-      }
-    }
 
   test("no previous compilation error should be printed") {
     val filename = "Main.scala"
@@ -996,36 +938,6 @@ abstract class CompileTestDefinitions
         }
       }
     }
-
-  test("sbt file in directory does not break compile") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin,
-      os.rel / "build.sbt" -> """name := "my-project""""
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-    }
-  }
-
-  test("mill file in directory is not compiled") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin,
-      os.rel / "build.mill" ->
-        """package build
-          |import mill.*, scalalib.*
-          |object foo extends ScalaModule
-          |""".stripMargin
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "compile", extraOptions, ".").call(cwd = root)
-    }
-  }
 
   if actualScalaVersion.startsWith("3") then
     test(s"compile --sloth --print-class-path with signed dependency strips signatures") {

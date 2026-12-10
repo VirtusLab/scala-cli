@@ -34,6 +34,13 @@ abstract class ExportMillTestDefinitions extends ScalaCliSuite
 
   override def commonTestDescriptionSuffix = s" (Mill $millVersion & Scala $actualScalaVersion)"
 
+  // Mill 0.12 export is only smoke-tested, the full suite runs against Mill 1
+  override def munitTests(): Seq[Test] =
+    val all = super.munitTests()
+    if millVersion == Constants.mill012Version then
+      all.filter(_.name == s"JVM$commonTestDescriptionSuffix")
+    else all
+
   override protected def defaultExportCommandArgs: Seq[String] = Seq("--mill-version", millVersion)
 
   def jvmTestScalacOptions(className: String, exportArgs: Seq[String]): Unit =

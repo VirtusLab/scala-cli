@@ -137,7 +137,9 @@ trait PublishSlothTestDefinitions extends LazyValTests:
     }
 
     for warningKeyword <- Seq("source jars") do
-      test(s"publish --sloth warns that sloth is not applicable to $warningKeyword") {
+      defaultScalaVersionOnlyTest(
+        s"publish --sloth warns that sloth is not applicable to $warningKeyword"
+      ) {
         TestInputs(
           os.rel / "Main.scala" -> lazyValProjFile
         ).fromRoot { root =>
@@ -148,7 +150,7 @@ trait PublishSlothTestDefinitions extends LazyValTests:
         }
       }
 
-    test("publish --sloth-agent is rejected with a warning") {
+    defaultScalaVersionOnlyTest("publish --sloth-agent is rejected with a warning") {
       TestInputs(
         os.rel / "Main.scala" -> lazyValProjFile
       ).fromRoot { root =>

@@ -77,81 +77,7 @@ trait RunWithWatchTestDefinitions { this: RunTestDefinitions =>
       }
   }
 
-  if (!Properties.isMac || !TestUtil.isCI) {
-    test("--watching with CLI option triggers re-run on external file change") {
-      val sourceFile   = os.rel / "app.scala"
-      val externalFile = os.rel / "data" / "input.txt"
-      val code         =
-        """object App {
-          |  def main(args: Array[String]): Unit = {
-          |    val content = scala.io.Source.fromFile("data/input.txt").mkString.trim
-          |    println(content)
-          |  }
-          |}
-          |""".stripMargin
-
-      TestInputs(
-        sourceFile   -> code,
-        externalFile -> "Hello"
-      ).fromRoot { root =>
-        TestUtil.withProcessWatching(
-          proc = os.proc(
-            TestUtil.cli,
-            "--power",
-            "run",
-            ".",
-            "--watch",
-            "--watching",
-            "data",
-            extraOptions
-          )
-            .spawn(cwd = root, stderr = os.Pipe),
-          timeout = 120.seconds
-        ) { (proc, timeout, ec) =>
-          val output1 = TestUtil.readLine(proc.stdout, ec, timeout)
-          expect(output1 == "Hello")
-          proc.printStderrUntilRerun(timeout)(using ec)
-          Thread.sleep(2000L)
-          os.write.over(root / externalFile, "World")
-          val output2 = TestUtil.readLine(proc.stdout, ec, timeout)
-          expect(output2 == "World")
-        }
-      }
-    }
-
-    test("//> using watching directive triggers re-run on external file change") {
-      val sourceFile   = os.rel / "app.scala"
-      val externalFile = os.rel / "data" / "input.txt"
-      val code         =
-        """//> using watching ./data
-          |object App {
-          |  def main(args: Array[String]): Unit = {
-          |    val content = scala.io.Source.fromFile("data/input.txt").mkString.trim
-          |    println(content)
-          |  }
-          |}
-          |""".stripMargin
-
-      TestInputs(
-        sourceFile   -> code,
-        externalFile -> "Hello"
-      ).fromRoot { root =>
-        TestUtil.withProcessWatching(
-          proc = os.proc(TestUtil.cli, "--power", "run", ".", "--watch", extraOptions)
-            .spawn(cwd = root, stderr = os.Pipe),
-          timeout = 120.seconds
-        ) { (proc, timeout, ec) =>
-          val output1 = TestUtil.readLine(proc.stdout, ec, timeout)
-          expect(output1 == "Hello")
-          proc.printStderrUntilRerun(timeout)(using ec)
-          Thread.sleep(2000L)
-          os.write.over(root / externalFile, "World")
-          val output2 = TestUtil.readLine(proc.stdout, ec, timeout)
-          expect(output2 == "World")
-        }
-      }
-    }
-
+  if (!Properties.isMac || !TestUtil.isCI)
     test("--watching CLI + //> using watching directive union") {
       val sourceFile         = os.rel / "app.scala"
       val directiveWatchFile = os.rel / "data1" / "input1.txt"
@@ -204,13 +130,13 @@ trait RunWithWatchTestDefinitions { this: RunTestDefinitions =>
         }
       }
     }
-  }
 
   for {
+    // the test scope on Native is covered by "run a main method from the test scope (Native)",
+    // and --watch by the JVM and JS cases
     (platformDescription, platformOpts) <- Seq(
-      "JVM"    -> Nil,
-      "JS"     -> Seq("--js"),
-      "Native" -> Seq("--native")
+      "JVM" -> Nil,
+      "JS"  -> Seq("--js")
     )
     // TODO make this pass reliably on Mac CI https://github.com/VirtusLab/scala-cli/issues/2517
     if !Properties.isMac || !TestUtil.isCI

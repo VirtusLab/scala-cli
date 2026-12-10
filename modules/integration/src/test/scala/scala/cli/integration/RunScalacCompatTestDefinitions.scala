@@ -60,7 +60,7 @@ trait RunScalacCompatTestDefinitions {
   }
 
   if (actualScalaVersion.startsWith("2.12."))
-    test("Command-line -X scalac options") {
+    test("Command-line -X scalac options".scala212Sanity) {
       commandLineScalacXOption()
     }
 
@@ -109,11 +109,11 @@ trait RunScalacCompatTestDefinitions {
   }
 
   if (actualScalaVersion.startsWith("2."))
-    test("Command-line -Y scalac options") {
+    test("Command-line -Y scalac options".scala2Sanity) {
       commandLineScalacYOption()
     }
 
-  test("-X.. options passed to the child app") {
+  defaultScalaVersionOnlyTest("-X.. options passed to the child app") {
     val inputs = TestInputs(os.rel / "Hello.scala" -> "object Hello extends App {}")
     inputs.fromRoot { root =>
       // Binaries generated with Graal's native-image are run under SubstrateVM
@@ -168,7 +168,8 @@ trait RunScalacCompatTestDefinitions {
         case v if v.startsWith("2.12") => printOptionsForAllVersions ++ printOptionsScala2
       }
     }
-    explicitSubcommand <- Seq(true, false)
+    // the explicit run subcommand doesn't depend on the option, one is enough for it
+    explicitSubcommand <- if printOption == "-X" then Seq(true, false) else Seq(false)
     explicitSubcommandString =
       if (explicitSubcommand) "(explicit run subcommand)" else "(default subcommand)"
   } test(s"scalac print option: $printOption $explicitSubcommandString") {
@@ -289,7 +290,7 @@ trait RunScalacCompatTestDefinitions {
     }
   }
 
-  test("run main class from --dep even when no explicit inputs are passed") {
+  defaultScalaVersionOnlyTest("run main class from --dep even when no explicit inputs are passed") {
     shutdownBloop()
     val output = os.proc(
       TestUtil.cli,
@@ -307,7 +308,9 @@ trait RunScalacCompatTestDefinitions {
     assertNoDiff(shutdownBloop().out.text(), "No running Bloop server found.")
   }
 
-  test("find and run main class from --dep even when no explicit inputs are passed") {
+  defaultScalaVersionOnlyTest(
+    "find and run main class from --dep even when no explicit inputs are passed"
+  ) {
     shutdownBloop()
     val output = os.proc(
       TestUtil.cli,
@@ -438,6 +441,11 @@ trait RunScalacCompatTestDefinitions {
             ".",
             "-S",
             scala212VersionString,
+            // Scala 2.12 versions this old predate JDK 9 support, so they can only compile
+            // on JDK 8, and Bloop doesn't run on it
+            "--server=false",
+            "--jvm",
+            "8",
             TestUtil.extraOptions
           )(cwd = root)
         expect(res == scala212VersionString)
@@ -450,9 +458,11 @@ trait RunScalacCompatTestDefinitions {
       if (TestUtil.isCI && Properties.isMac && TestUtil.isNativeCli) test(
         s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly".flaky
       )(verifyScala212VersionCompiles(scalaPatchVersion))
-      else test(
-        s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly"
-      )(verifyScala212VersionCompiles(scalaPatchVersion))
+      else test {
+        val name =
+          s"verify that Scala version 2.12.$scalaPatchVersion is respected and compiles correctly"
+        if scalaPatchVersion == "1" then name.scala212Sanity else munit.TestOptions(name)
+      }(verifyScala212VersionCompiles(scalaPatchVersion))
     }
 
   test("scalac verbose") {
@@ -504,7 +514,9 @@ trait RunScalacCompatTestDefinitions {
          |}
          |""".stripMargin
 
-    test("rewrite code to new syntax and then run it correctly (no -O required)") {
+    defaultScalaVersionOnlyTest(
+      "rewrite code to new syntax and then run it correctly (no -O required)"
+    ) {
       TestInputs(os.rel / fileName -> oldSyntaxCode)
         .fromRoot { root =>
           val res = os.proc(
@@ -521,7 +533,9 @@ trait RunScalacCompatTestDefinitions {
         }
     }
 
-    test("rewrite code to old syntax and then run it correctly (no -O required)") {
+    defaultScalaVersionOnlyTest(
+      "rewrite code to old syntax and then run it correctly (no -O required)"
+    ) {
       TestInputs(os.rel / fileName -> newSyntaxCode)
         .fromRoot { root =>
           val res = os.proc(
@@ -566,7 +580,9 @@ trait RunScalacCompatTestDefinitions {
     optionsSource = if (useDirective) "using directive" else "command line"
     if actualScalaVersion == Constants.scala3Next || actualScalaVersion == Constants.scala3NextRc
   }
-    test(s"consecutive -Xmacro-settings:* flags are not ignored (passed via $optionsSource)") {
+    defaultScalaVersionOnlyTest(
+      s"consecutive -Xmacro-settings:* flags are not ignored (passed via $optionsSource)"
+    ) {
       val sourceFileName                                                   = "example.scala"
       val macroFileName                                                    = "macro.scala"
       val macroSettings @ Seq(macroSetting1, macroSetting2, macroSetting3) =

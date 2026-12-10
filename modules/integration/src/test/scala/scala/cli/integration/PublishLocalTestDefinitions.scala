@@ -136,6 +136,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           TestUtil.cli,
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--ivy2-home",
           os.rel / "ivy2",
@@ -170,7 +171,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local with ivy.home") {
+  defaultScalaVersionOnlyTest("publish local with ivy.home") {
     PublishTestInputs.inputs().fromRoot { root =>
       def publishLocal(): os.CommandResult =
         os.proc(
@@ -178,6 +179,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--working-dir",
           os.rel / "work-dir",
@@ -186,7 +188,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           .call(
             cwd = root,
             env = Map(
-              "JAVA_OPTS" -> s"-Divy.home=${root / "ivyhome"} -Duser.home${root / "userhome"}"
+              "JAVA_OPTS" -> s"-Divy.home=${root / "ivyhome"} -Duser.home=${root / "userhome"}"
             ) // ivy.home takes precedence
           )
 
@@ -203,7 +205,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local with user.home") {
+  defaultScalaVersionOnlyTest("publish local with user.home") {
     PublishTestInputs.inputs().fromRoot { root =>
       def publishLocal(): os.CommandResult =
         os.proc(
@@ -211,6 +213,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--working-dir",
           os.rel / "work-dir",
@@ -245,6 +248,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
             "--power",
             "publish",
             "local",
+            "--doc=false", // docs are not checked here
             ".",
             extraOptions
           )
@@ -256,6 +260,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--compile-dep",
           genyDep,
@@ -332,6 +337,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
         "--power",
         "publish",
         "local",
+        "--doc=false", // docs are not checked here
         ".",
         "--test",
         scalaVersionArgs,
@@ -409,6 +415,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
           "--power",
           "publish",
           "local",
+          "--doc=false", // docs are not checked here
           ".",
           "--m2",
           "--m2-home",
@@ -451,7 +458,7 @@ abstract class PublishLocalTestDefinitions extends ScalaCliSuite with TestScalaV
     }
   }
 
-  test("publish local ivy.xml includes license scm and developers") {
+  defaultScalaVersionOnlyTest("publish local ivy.xml includes license scm and developers") {
     val licenseId  = "MIT"
     val licenseUrl = "https://spdx.org/licenses/MIT.html"
     val vcsOrg     = "it-integ"

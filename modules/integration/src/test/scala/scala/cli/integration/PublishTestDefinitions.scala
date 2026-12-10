@@ -372,7 +372,7 @@ abstract class PublishTestDefinitions
     }
   }
 
-  test("custom checksums") {
+  defaultScalaVersionOnlyTest("custom checksums") {
     val baseExpectedArtifacts = Seq(
       s"simple${TestCase.scalaSuffix}-0.2.0-SNAPSHOT.pom",
       s"simple${TestCase.scalaSuffix}-0.2.0-SNAPSHOT.jar"
@@ -417,7 +417,7 @@ abstract class PublishTestDefinitions
     }
   }
 
-  test("checksums passed by extension, including SHA-256 and SHA-512") {
+  defaultScalaVersionOnlyTest("checksums passed by extension, including SHA-256 and SHA-512") {
     val expectedArtifacts = Seq(
       s"simple${TestCase.scalaSuffix}-0.2.0-SNAPSHOT.pom",
       s"simple${TestCase.scalaSuffix}-0.2.0-SNAPSHOT.jar"
@@ -491,7 +491,7 @@ abstract class PublishTestDefinitions
     }
   }
 
-  test("no secret key password") {
+  defaultScalaVersionOnlyTest("no secret key password") {
     val signingOptions = Seq(
       "--secret-key",
       s"file:key.skr",
@@ -582,7 +582,7 @@ abstract class PublishTestDefinitions
   }
 
   if (!Properties.isWin) // TODO: fix intermittent failures on Windows
-    test("secret keys in config") {
+    defaultScalaVersionOnlyTest("secret keys in config") {
 
       TestCase.testInputs().fromRoot { root =>
         val confDir  = root / "config"
@@ -699,7 +699,7 @@ abstract class PublishTestDefinitions
       }
     }
 
-  test("signer=none overrides other options") {
+  defaultScalaVersionOnlyTest("signer=none overrides other options") {
 
     TestCase.testInputs().fromRoot { root =>
       val confDir  = root / "config"
@@ -758,7 +758,7 @@ abstract class PublishTestDefinitions
     }
   }
 
-  test("incorrect or missing secret key password") {
+  defaultScalaVersionOnlyTest("incorrect or missing secret key password") {
 
     TestCase.testInputs().fromRoot { root =>
       val confDir  = root / "config"

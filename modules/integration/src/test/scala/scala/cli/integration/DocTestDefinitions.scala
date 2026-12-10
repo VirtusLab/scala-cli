@@ -17,7 +17,7 @@ abstract class DocTestDefinitions
     scopeDescription = scopeOpts.headOption.getOrElse("main")
     testName         = s"generate static scala doc ($scopeDescription)"
   }
-    test(if useTestScope then munit.TestOptions(testName) else testName.scala2Sanity) {
+    test(if useTestScope then munit.TestOptions(testName) else testName.scala2Sanity.ltsSanity) {
       val dest   = os.rel / "doc-static"
       val inputs = TestInputs(
         os.rel / "lib" / "Messages.scala" ->
@@ -49,24 +49,11 @@ abstract class DocTestDefinitions
               "lib/Messages$.html",
               "simple$.html"
             )
-          else if (
-            actualScalaVersion.coursierVersion >= "3.5.0".coursierVersion ||
-            (actualScalaVersion.coursierVersion >= "3.3.4".coursierVersion &&
-            actualScalaVersion.coursierVersion < "3.4.0".coursierVersion) ||
-            actualScalaVersion.startsWith("3.3.4") ||
-            actualScalaVersion.startsWith("3.5")
-          )
-            Seq(
-              "index.html",
-              "inkuire-db.json",
-              "$lessempty$greater$/simple$_.html",
-              "lib/Messages$.html"
-            )
           else
             Seq(
               "index.html",
               "inkuire-db.json",
-              "_empty_/simple$_.html",
+              "$lessempty$greater$/simple$_.html",
               "lib/Messages$.html"
             )
         val entries =
@@ -102,10 +89,11 @@ abstract class DocTestDefinitions
 
   if actualScalaVersion.startsWith("3") then
     for {
-      javaVersion <-
+      javaVersion <- loopJavaVersions(
         if isScala38OrNewer then
           Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
         else Constants.allJavaVersions
+      )
     }
       test(s"doc generates correct external mapping URLs for JVM $javaVersion") {
         TestUtil.retryOnCi() {

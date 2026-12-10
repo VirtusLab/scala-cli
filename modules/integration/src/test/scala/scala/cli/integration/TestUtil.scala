@@ -31,12 +31,15 @@ object TestUtil {
   val isJvmCli: Boolean             = cliKind.startsWith("jvm")
   val isJvmBootstrappedCli: Boolean = cliKind.startsWith("jvmBootstrapped")
   val isCI: Boolean                 = System.getenv("CI") != null
-  val isAarch64: Boolean            = sys.props.get("os.arch").contains("aarch64")
-  val cliPath: String               = sys.props("test.scala-cli.path")
-  val debugPortOpt: Option[String]  = sys.props.get("test.scala-cli.debug.port")
-  val detectCliPath: String         = if (TestUtil.isNativeCli) TestUtil.cliPath else "scala-cli"
-  val cli: Seq[String]              = cliCommand(cliPath)
-  val ltsEqualsNext: Boolean        = Constants.scala3LegacyLts `equals` Constants.scala3Next
+  // set on the one CI job which runs the export tests (they are always enabled on macOS)
+  val exportTestsEnabled: Boolean =
+    Option(System.getenv("SCALA_CLI_IT_EXPORT_TESTS")).exists(_.equalsIgnoreCase("true"))
+  val isAarch64: Boolean           = sys.props.get("os.arch").contains("aarch64")
+  val cliPath: String              = sys.props("test.scala-cli.path")
+  val debugPortOpt: Option[String] = sys.props.get("test.scala-cli.debug.port")
+  val detectCliPath: String        = if (TestUtil.isNativeCli) TestUtil.cliPath else "scala-cli"
+  val cli: Seq[String]             = cliCommand(cliPath)
+  val ltsEqualsNext: Boolean       = Constants.scala3LegacyLts `equals` Constants.scala3Next
 
   /** JDK versions for which coursier's default JVM provider (Temurin on most platforms) has no
     * usable release, mapped to a provider which does have one.
@@ -644,9 +647,18 @@ object TestUtil {
     else System.err.println("Nothing to clean")
   }
 
+  /** Frees disk space on Linux CI runners, which used to run out of it (#3995).
+    *
+    * Deletes the downloaded JDK archives from the coursier cache (`v1`); the extracted JDKs (in
+    * `arc`) are kept, so this doesn't force re-downloads. The `graalvm` keyword also matches the
+    * `org.graalvm` Maven artifacts (native-image, sdk, truffle, …), which are deleted on purpose
+    * too: they're big, and re-fetched if needed.
+    */
   def cleanCachedJdks(): Unit = {
     System.err.println("Cleaning cached JDKs in Coursier cache…")
-    cleanCoursierCache(Seq("zulu", "temurin", "adoptium", "corretto", "liberica", "graalvm"))
+    val jdkVendors = Seq("zulu", "temurin", "adoptium", "corretto", "liberica")
+    val graalVm    = Seq("graalvm") // GraalVM JDK archives and the org.graalvm Maven artifacts
+    cleanCoursierCache(jdkVendors ++ graalVm)
   }
 
   def substedDrives: Set[Char] =

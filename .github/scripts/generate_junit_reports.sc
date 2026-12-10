@@ -6,7 +6,6 @@
 // adapted from https://github.com/vic/mill-test-junit-report
 import java.io.File
 import scala.collection.mutable.ArrayBuffer
-import scala.annotation.tailrec
 import java.nio.file.Paths
 import scala.util.Try
 
@@ -23,17 +22,16 @@ case class Test(
   failure: Option[Failure]
 )
 
-@tailrec
-def findFiles(paths: Seq[os.Path], result: Seq[os.Path] = Nil): Seq[os.Path] =
-  paths match
-    case Nil          => result
-    case head :: tail =>
-      val newFiles =
-        if head.segments.contains("test") && head.last.endsWith(".dest") && os.isDir(head) then
-          os.list(head).filter(f => f.last == "out.json").toList
-        else Seq.empty
-      val newDirs = os.list(head).filter(p => os.isDir(p)).toList
-      findFiles(tail ++ newDirs, result ++ newFiles)
+// Mill writes the results of a test run to an out.json file somewhere under the task's .dest
+// directory: directly in it, or deeper when tests are forked per class or worker
+// (e.g. out/integration/test/jvm.dest/<test class>/worker-0/out.json)
+def findFiles(root: os.Path): Seq[os.Path] =
+  os.walk(root)
+    .filter(f => f.last == "out.json" && os.isFile(f))
+    .filter { f =>
+      val dirs = f.relativeTo(root).segments.dropRight(1)
+      dirs.contains("test") && dirs.exists(_.endsWith(".dest"))
+    }
 
 extension (s: String)
   def toNormalisedPath: os.Path = if Paths.get(s).isAbsolute then os.Path(s) else os.Path(s, os.pwd)
@@ -61,7 +59,7 @@ if !os.isDir(rootPath) then {
   println(s"The path provided is not a directory: $pathArg")
   System.exit(1)
 }
-val reports: Seq[os.Path] = findFiles(Seq(rootPath))
+val reports: Seq[os.Path] = findFiles(rootPath)
 println(s"Found ${reports.length} mill json reports:")
 println(reports.mkString("\n"))
 if reports.isEmpty then println("Warn: no reports found!")
@@ -136,3 +134,40 @@ val prettyXmlPrinter = new scala.xml.PrettyPrinter(80, 2)
 val xmlToSave        = scala.xml.XML.loadString(prettyXmlPrinter.format(n))
 scala.xml.XML.save(filename = into.toString(), node = xmlToSave, xmlDecl = true)
 println(s"Generated report at: $into")
+
+// timings on the job page, so slow tests and suites are visible without digging through logs
+sys.env.get("GITHUB_STEP_SUMMARY").filter(_.nonEmpty).foreach { summaryFile =>
+  def fmt(seconds: Double): String = f"$seconds%.1f"
+  // munit test names follow their suite's fully qualified class name, which may be included in
+  // fullyQualifiedName: keep the segments up to the class one (the first upper-case one)
+  def suiteOf(test: Test): String = {
+    val segments = test.fullyQualifiedName.split('.').toSeq
+    val classIdx = segments.indexWhere(_.headOption.exists(_.isUpper))
+    if classIdx < 0 then test.fullyQualifiedName else segments.take(classIdx + 1).mkString(".")
+  }
+  val slowestTests = tests.sortBy(-_.duration).take(25)
+  val suiteTimes   = tests
+    .groupBy(suiteOf)
+    .toSeq
+    .map((suite, suiteTests) => (suite, suiteTests.length, suiteTests.map(_.duration).sum))
+    .sortBy(-_._3)
+  val summary =
+    (Seq(
+      s"## $name: test timings",
+      "",
+      s"${tests.length} tests, ${fmt(tests.map(_.duration).sum)} s in total.",
+      "",
+      "### Slowest tests",
+      "",
+      "| Test | Seconds |",
+      "|---|--:|"
+    ) ++ slowestTests.map(t => s"| `${t.selector}` | ${fmt(t.duration)} |") ++ Seq(
+      "",
+      "### Suites",
+      "",
+      "| Suite | Tests | Seconds |",
+      "|---|--:|--:|"
+    ) ++ suiteTimes.map((suite, count, total) => s"| `$suite` | $count | ${fmt(total)} |"))
+      .mkString("", "\n", "\n\n")
+  os.write.append(summaryFile.toNormalisedPath, summary)
+}

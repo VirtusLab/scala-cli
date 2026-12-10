@@ -5,7 +5,7 @@ import com.eed3si9n.expecty.Expecty.expect
 import scala.cli.integration.TestUtil.stableStdoutOf
 
 class RunTests212 extends RunTestDefinitions with Test212 {
-  test("Descriptive error message for unsupported native/script configurations") {
+  test("Descriptive error message for unsupported native/script configurations".scala212Sanity) {
     val inputs        = TestInputs(os.rel / "a.sc" -> "println(1)")
     val nativeVersion = "0.4.2"
     inputs.fromRoot { root =>

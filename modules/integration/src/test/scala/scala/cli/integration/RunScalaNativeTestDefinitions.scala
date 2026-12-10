@@ -39,6 +39,13 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
       .fromRoot { root =>
         val output = stableStdoutOf(TestUtil.cli, extraOptions, fileName, "--native")(cwd = root)
         expect(output == message)
+
+        // --command prints the command running the (now cached) binary instead
+        val commandOutput =
+          stableStdoutOf(TestUtil.cli, extraOptions, fileName, "--native", "--command")(cwd = root)
+        val command      = commandOutput.linesIterator.toVector.filter(!_.startsWith("["))
+        val actualOutput = stableStdoutOf(command)(cwd = root)
+        expect(actualOutput == message)
       }
   }
 
@@ -65,27 +72,6 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
 
   test("scala native with lto optimisation") {
     TestUtil.retryOnCi()(scalaNativeLtoTests())
-  }
-
-  test("simple script native command") {
-    TestUtil.retryOnCi() {
-      val fileName = "simple.sc"
-      val message  = "Hello"
-      TestInputs(os.rel / fileName -> simpleNativeScriptCode(message))
-        .fromRoot { root =>
-          val output =
-            stableStdoutOf(
-              TestUtil.cli,
-              extraOptions,
-              fileName,
-              "--native",
-              "--command"
-            )(cwd = root)
-          val command      = output.linesIterator.toVector.filter(!_.startsWith("["))
-          val actualOutput = stableStdoutOf(command)(cwd = root)
-          expect(actualOutput == message)
-        }
-    }
   }
 
   test("Resource embedding in Scala Native") {
@@ -170,7 +156,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  if (actualScalaVersion.startsWith("3.2"))
+  if (scalaVersionArgs.isEmpty)
     test("Scala 3 in Scala Native") {
       TestUtil.retryOnCi() {
         val message  = "using Scala 3 Native"
@@ -182,7 +168,7 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
                |
                |@main def main() =
                |  val message = "$message"
-               |  Zone { implicit z =>
+               |  Zone {
                |    stdio.printf(toCString(message))
                |  }
                |""".stripMargin
@@ -252,11 +238,11 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
 
   // TODO: make nice messages that the scenario is unsupported with 2.12
   if (actualScalaVersion.startsWith("2.13"))
-    test("Directory native") {
+    test("Directory native".scala213Sanity) {
       TestUtil.retryOnCi()(directoryNative())
     }
 
-  test("help native") {
+  defaultScalaVersionOnlyTest("help native") {
     val helpNativeOption  = "--help-native"
     val helpNative        = stableStdoutOf(TestUtil.cli, "run", helpNativeOption)(check = false)
     val lines             = removeAnsiColors(helpNative).linesIterator.toVector
@@ -314,9 +300,14 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     for {
       useDirectives <- Seq(true, false)
       titleStr = if (useDirectives) "with directives" else "with command line args"
-      explicitNativeVersion <-
-        if isScala310OrNewer then Seq(Some(Constants.scalaNativeVersion05), None)
-        else Seq(Some(Constants.scalaNativeVersion04), Some(Constants.scalaNativeVersion05), None)
+      explicitNativeVersion <- {
+        // an explicit version equal to the default one would just repeat the default case
+        val explicitVersions =
+          (if isScala310OrNewer then Seq(Constants.scalaNativeVersion05)
+           else Seq(Constants.scalaNativeVersion04, Constants.scalaNativeVersion05))
+            .filter(_ != Constants.scalaNativeVersion)
+        explicitVersions.map(Some(_)) :+ None
+      }
       nativeVersionStr  = explicitNativeVersion.map(v => s"explicit: $v").getOrElse("default")
       nativeVersionOpts = explicitNativeVersion.toSeq.flatMap(v => Seq("--native-version", v))
       nativeVersionDirectiveStr =
@@ -433,7 +424,9 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
     expectedMultithreadingState <- Seq(true, false)
     // multithreading should be enabled by Scala Native by default
     setExplicitly <- if (expectedMultithreadingState) Seq(true, false) else Seq(true)
-    useDirective  <- if (setExplicitly) Seq(true, false) else Seq(false)
+    // setting it to true with a directive is covered by the "false" directive case
+    useDirective <-
+      if (!setExplicitly || expectedMultithreadingState) Seq(false) else Seq(true, false)
     directive =
       if (useDirective && setExplicitly)
         s"//> using nativeMultithreading $expectedMultithreadingState"

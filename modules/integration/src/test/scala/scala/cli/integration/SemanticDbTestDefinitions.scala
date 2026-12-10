@@ -27,7 +27,7 @@ trait SemanticDbTestDefinitions { this: CompileTestDefinitions =>
                                              |println("Hello")
                                              |""".stripMargin
 
-  test("Java SemanticDB (manual)") {
+  defaultScalaVersionOnlyTest("Java SemanticDB (manual)") {
     TestInputs(os.rel / "foo" / "Test.java" -> javaHelloWorld("foo", "Test"))
       .fromRoot { root =>
         val compilerPackages = Seq(
@@ -69,6 +69,8 @@ trait SemanticDbTestDefinitions { this: CompileTestDefinitions =>
       case "ScalaScript" => "Scala script"
       case it            => it
     }
+    // javac's SemanticDB plugin doesn't depend on the Scala version
+    if inputType != "Java" || scalaVersionArgs.isEmpty
   } {
     val testName =
       s"$inputTypeString SemanticDB${semanticDbTargetDir.map(_ => " with forced target root").getOrElse("")}"

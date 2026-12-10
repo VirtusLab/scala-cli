@@ -119,7 +119,8 @@ trait PackageSlothTestDefinitions extends LazyValTests:
       }
     }
 
-  for ver <- assemblyScalaVersions do
+  // the toggle tests below cover the assembly for the LTS version
+  for ver <- assemblyScalaVersions if ver != ltsOnlyScalaVersion do
     packageSlothTest(
       "assembly",
       Seq("--assembly", "--preamble=false"),
@@ -153,29 +154,6 @@ trait PackageSlothTestDefinitions extends LazyValTests:
       ).call(cwd = root, stdin = os.Inherit, stdout = os.Inherit)
 
       val r = runBootstrapLauncher(root, launcher)
-      expect(r.out.trim().contains(expectedMessage))
-      expect(!r.err.trim().contains("sun.misc.Unsafe"))
-    }
-  }
-
-  test(s"package library $ltsOnlyScalaVersion --sloth patches lazy vals on JDK $latestJava") {
-    TestInputs(
-      os.rel / "Main.scala" -> lazyValApp(ltsOnlyScalaVersion)
-    ).fromRoot { root =>
-      val appJar = root / "app.jar"
-      os.proc(
-        TestUtil.cli,
-        "--power",
-        "package",
-        extraOptions,
-        "--sloth",
-        "--library",
-        ".",
-        "-o",
-        appJar
-      ).call(cwd = root, stdin = os.Inherit, stdout = os.Inherit)
-
-      val r = runLibraryJar(root, appJar)
       expect(r.out.trim().contains(expectedMessage))
       expect(!r.err.trim().contains("sun.misc.Unsafe"))
     }
@@ -233,34 +211,6 @@ trait PackageSlothTestDefinitions extends LazyValTests:
       }
     }
 
-  test(s"package native-image $ltsOnlyScalaVersion --sloth patches classpath on JDK $latestJava") {
-    TestUtil.retryOnCi() {
-      val dest       = "hello"
-      val actualDest = if Properties.isWin then "hello.exe" else "hello"
-      TestInputs(
-        os.rel / "Main.scala" -> lazyValApp(ltsOnlyScalaVersion)
-      ).fromRoot { root =>
-        os.proc(
-          TestUtil.cli,
-          "--power",
-          "package",
-          extraOptions,
-          "--sloth",
-          ".",
-          "--native-image",
-          "-o",
-          dest,
-          "--",
-          "--no-fallback"
-        ).call(cwd = root, stdin = os.Inherit, stdout = os.Inherit)
-
-        expect(os.isFile(root / actualDest))
-        val res = stableStdoutOf(root / actualDest)(cwd = root)
-        expect(res == expectedMessage)
-      }
-    }
-  }
-
   test(
     s"package native-image rebuilds when --sloth is toggled on ($ltsOnlyScalaVersion)"
   ) {
@@ -307,6 +257,9 @@ trait PackageSlothTestDefinitions extends LazyValTests:
         expect(os.isFile(root / actualDest))
         val withSlothBytes = os.read.bytes(root / actualDest)
         expect(!util.Arrays.equals(withoutSlothBytes, withSlothBytes))
+        // the --sloth image patches the class path, so it runs fine
+        val res = stableStdoutOf(root / actualDest)(cwd = root)
+        expect(res == expectedMessage)
       }
     }
   }

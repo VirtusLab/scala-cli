@@ -41,10 +41,15 @@ class TestNativeImageOnScala3 extends ScalaCliSuite {
     }
   }
 
+  // Scala 3.0 to 3.2 share one lazy val encoding, so its first and last versions are enough.
+  // The default Scala version (3 Next) is covered by "lazy vals and enums with default scala version".
+  private val preLegacyLtsBoundaries: Seq[String] = {
+    val legacy = TestUtil.legacyScalaVersionsOnePerMinor.sorted
+    (legacy.headOption.toSeq ++ legacy.lastOption.toSeq).distinct
+  }
   for {
-    scalaVersion <- TestUtil.legacyScalaVersionsOnePerMinor.sorted ++ Seq(
+    scalaVersion <- preLegacyLtsBoundaries ++ Seq(
       Constants.scala3LegacyLts,
-      Constants.scala3Next,
       Constants.scala3NextRc
     )
   }

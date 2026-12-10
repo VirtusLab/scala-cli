@@ -104,7 +104,9 @@ abstract class ScalaCliSuite extends munit.FunSuite {
     Option(System.getenv("SCALA_CLI_IT_SANITY")).exists(_.equalsIgnoreCase("true"))
 
   /** Tags selecting the tests of this suite which are run in the sanity batch. */
-  def sanityTags: Set[munit.Tag] = Set(ScalaCliSuite.sanity)
+  def sanityTags: Set[munit.Tag] =
+    Set(ScalaCliSuite.sanity) ++
+      (if Properties.isWin then Set(ScalaCliSuite.windowsSanity) else Set.empty)
 
   private[integration] def selectSanityTests(tests: Seq[Test]): Seq[Test] =
     tests.filter(_.tags.exists(sanityTags.contains))
@@ -118,6 +120,8 @@ abstract class ScalaCliSuite extends munit.FunSuite {
   // Mirrors munit's `.flaky`: `test("foo".sanity)` marks a test to be run in the sanity batch.
   // `.scala2Sanity`, `.scala212Sanity` and `.scala213Sanity` mark tests to be run in the sanity
   // batch of suites testing Scala 2 (any), 2.12 and 2.13, respectively.
+  // `.ltsSanity` marks tests to be run in the sanity batch of suites testing a Scala 3 LTS.
+  // `.windowsSanity` marks tests to be run in any sanity batch on Windows.
   // Both overloads are needed, as Scala won't chain the `String => TestOptions` conversion
   // with an extension method.
   extension (options: munit.TestOptions)
@@ -125,11 +129,15 @@ abstract class ScalaCliSuite extends munit.FunSuite {
     def scala2Sanity: munit.TestOptions   = options.tag(ScalaCliSuite.scala2Sanity)
     def scala212Sanity: munit.TestOptions = options.tag(ScalaCliSuite.scala212Sanity)
     def scala213Sanity: munit.TestOptions = options.tag(ScalaCliSuite.scala213Sanity)
+    def ltsSanity: munit.TestOptions      = options.tag(ScalaCliSuite.ltsSanity)
+    def windowsSanity: munit.TestOptions  = options.tag(ScalaCliSuite.windowsSanity)
   extension (name: String)(using munit.Location)
     def sanity: munit.TestOptions         = munit.TestOptions(name).sanity
     def scala2Sanity: munit.TestOptions   = munit.TestOptions(name).scala2Sanity
     def scala212Sanity: munit.TestOptions = munit.TestOptions(name).scala212Sanity
     def scala213Sanity: munit.TestOptions = munit.TestOptions(name).scala213Sanity
+    def ltsSanity: munit.TestOptions      = munit.TestOptions(name).ltsSanity
+    def windowsSanity: munit.TestOptions  = munit.TestOptions(name).windowsSanity
 
   def exitBloop: os.CommandResult = os.proc(TestUtil.cli, "--power", "bloop", "exit").call()
 
@@ -142,6 +150,8 @@ object ScalaCliSuite {
   val scala2Sanity: munit.Tag   = new munit.Tag("scala2Sanity")
   val scala212Sanity: munit.Tag = new munit.Tag("scala212Sanity")
   val scala213Sanity: munit.Tag = new munit.Tag("scala213Sanity")
+  val ltsSanity: munit.Tag      = new munit.Tag("ltsSanity")
+  val windowsSanity: munit.Tag  = new munit.Tag("windowsSanity")
 
   private final class TestBodyThread(name: String, body: () => Unit) extends Thread(name) {
     setDaemon(true)

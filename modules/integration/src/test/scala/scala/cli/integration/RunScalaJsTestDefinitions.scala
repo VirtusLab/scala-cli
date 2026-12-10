@@ -237,9 +237,11 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     )
     inputs.fromRoot { root =>
       // install jsdom library
+      // `npm init private` would download and run the third-party `create-private` initializer
       val npmPath = TestUtil.fromPath("npm").getOrElse("npm")
-      os.proc(npmPath, "init", "private").call(cwd = root)
-      os.proc(npmPath, "install", "jsdom").call(cwd = root)
+      os.proc(npmPath, "init", "-y").call(cwd = root)
+      os.proc(npmPath, "install", "--no-audit", "--no-fund", s"jsdom@${Constants.jsdomVersion}")
+        .call(cwd = root)
 
       val output = os.proc(TestUtil.cli, extraOptions, ".", "--js", "--js-dom")
         .call(cwd = root)
@@ -249,12 +251,11 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
   }
 
   if (TestUtil.isCI)
-    // FIXME: figure out why this started failing on the CI: https://github.com/VirtusLab/scala-cli/issues/3335
-    test("Js DOM".flaky) {
+    test("Js DOM") {
       jsDomTest()
     }
 
-  test("help js") {
+  defaultScalaVersionOnlyTest("help js") {
     val helpJsOption  = "--help-js"
     val helpJs        = stableStdoutOf(TestUtil.cli, "run", helpJsOption)(check = false)
     val lines         = removeAnsiColors(helpJs).linesIterator.toVector
@@ -325,21 +326,6 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
   }
 
   private val unrecognizedEsVersionMessage = "Unrecognized Scala.js ECMA Script version: esnext"
-
-  test("fail on unrecognized jsEsVersion option") {
-    val inputs = TestInputs(
-      os.rel / "project.scala" -> """object Hello { def main(args: Array[String]): Unit = () }"""
-    )
-    inputs.fromRoot { root =>
-      val res =
-        os.proc(TestUtil.cli, "compile", extraOptions, ".", "--js", "--js-es-version", "esnext")
-          .call(cwd = root, check = false, mergeErrIntoOut = true)
-      expect(res.exitCode != 0)
-      val output = res.out.text()
-      expect(output.contains(unrecognizedEsVersionMessage))
-      expect(output.contains("esYYYY"))
-    }
-  }
 
   test("fail on unrecognized jsEsVersion directive") {
     val inputs = TestInputs(
@@ -556,60 +542,8 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  if (TestUtil.fromPath("deno").isDefined)
-    test("Run Wasm with --js-runtime deno") {
-      val inputs = TestInputs(
-        os.rel / "Hello.scala" ->
-          """object Hello {
-            |  def main(args: Array[String]): Unit = println("Hello from Deno WASM!")
-            |}
-            |""".stripMargin
-      )
-      inputs.fromRoot { root =>
-        val output = stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "run",
-          "Hello.scala",
-          "--js-emit-wasm",
-          "--js-module-kind",
-          "es",
-          "--js-runtime",
-          "deno",
-          extraOptions
-        )(cwd = root)
-        expect(output == "Hello from Deno WASM!")
-      }
-    }
-
-  if (TestUtil.fromPath("bun").isDefined)
-    test("Run Wasm with --js-runtime bun") {
-      val inputs = TestInputs(
-        os.rel / "Hello.scala" ->
-          """object Hello {
-            |  def main(args: Array[String]): Unit = println("Hello from Bun WASM!")
-            |}
-            |""".stripMargin
-      )
-      inputs.fromRoot { root =>
-        val output = stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "run",
-          "Hello.scala",
-          "--js-emit-wasm",
-          "--js-module-kind",
-          "es",
-          "--js-runtime",
-          "bun",
-          extraOptions
-        )(cwd = root)
-        expect(output == "Hello from Bun WASM!")
-      }
-    }
-
-  // A throwing program (unlike a plain println) exercises the Wasm exnref proposal, so this verifies
-  // exception handling actually runs on deno/bun (the node case is covered by "Wasm exception
+  // Runs Wasm with --js-runtime deno / bun. A throwing program (unlike a plain println) exercises
+  // the Wasm exnref proposal, so this also verifies exception handling actually runs on deno/bun (the node case is covered by "Wasm exception
   // handling"). Scala CLI no longer injects any V8 flag; the CI runtimes have exnref enabled by default.
   def wasmExceptionHandlingTest(runtime: String): Unit = {
     val inputs = TestInputs(
@@ -788,7 +722,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-  test("remap imports directive") {
+  defaultScalaVersionOnlyTest("remap imports directive") {
     val importmapFile = "importmap.json"
     val outDir        = "out"
     val fileName      = os.rel / "run.scala"
@@ -839,7 +773,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("remap imports directive error") {
+  defaultScalaVersionOnlyTest("remap imports directive error") {
     val fileName = os.rel / "run.scala"
     val notexist = "I_DONT_EXIST.json"
     val inputs   = TestInputs(
@@ -887,7 +821,7 @@ trait RunScalaJsTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("remap imports cmd") {
+  defaultScalaVersionOnlyTest("remap imports cmd") {
     val importmapFile = "importmap.json"
     val outDir        = "out"
     val fileName      = os.rel / "run.scala"

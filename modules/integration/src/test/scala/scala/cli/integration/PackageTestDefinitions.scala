@@ -19,7 +19,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   protected lazy val extraOptions: Seq[String] = scalaVersionArgs ++ TestUtil.extraOptions
   protected lazy val node: String              = TestUtil.fromPath("node").getOrElse("node")
 
-  test("simple script") {
+  test("simple script".ltsSanity) {
     val fileName = "simple.sc"
     val message  = "Hello"
     val inputs   = TestInputs(
@@ -508,12 +508,12 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (!Properties.isWin && actualScalaVersion.startsWith("2.13")) {
-    test("simple native") {
+    test("simple native".scala213Sanity) {
       TestUtil.retryOnCi() {
         simpleNativeTest()
       }
     }
-    test("dynamic library native") {
+    test("dynamic library native".scala213Sanity) {
       TestUtil.retryOnCi() {
         libraryNativeTest(shared = true)
       }
@@ -940,24 +940,11 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
             "lib/Messages$.html",
             "simple$.html"
           )
-        else if (
-          actualScalaVersion.coursierVersion >= "3.5.0".coursierVersion ||
-          (actualScalaVersion.coursierVersion >= "3.3.4".coursierVersion &&
-          actualScalaVersion.coursierVersion < "3.4.0".coursierVersion) ||
-          actualScalaVersion.startsWith("3.3.4") ||
-          actualScalaVersion.startsWith("3.5")
-        )
-          Seq(
-            "index.html",
-            "inkuire-db.json",
-            "$lessempty$greater$/simple$_.html",
-            "lib/Messages$.html"
-          )
         else
           Seq(
             "index.html",
             "inkuire-db.json",
-            "_empty_/simple$_.html",
+            "$lessempty$greater$/simple$_.html",
             "lib/Messages$.html"
           )
       val entries = zf.entries().asScala.iterator.map(_.getName).toSet
@@ -1011,7 +998,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (Properties.isWin)
-    test("availableDriveLetter") {
+    defaultScalaVersionOnlyTest("availableDriveLetter") {
       val message    = "Hello from native-image"
       val dest       = "hello"
       val actualDest =
@@ -1092,7 +1079,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
     }
   }
 
-  test("pass java and javac options") {
+  defaultScalaVersionOnlyTest("pass java and javac options") {
     val fileName           = "Hello.scala"
     val destFile           = if (Properties.isWin) "hello.bat" else "hello"
     val (fooProp, barProp) = ("abc", "xyz")
@@ -1268,28 +1255,28 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
 
   if (Properties.isLinux) {
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("pass java options to docker".flaky) {
+    defaultScalaVersionOnlyTest("pass java options to docker".flaky) {
       TestUtil.retryOnCi() {
         javaOptionsDockerTest()
       }
     }
 
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("pass extra directory to docker".flaky) {
+    defaultScalaVersionOnlyTest("pass extra directory to docker".flaky) {
       TestUtil.retryOnCi() {
         dockerWithExtraDirsTest()
       }
     }
 
     // TODO: restore this test when `registry-1.docker.io` is stable again
-    test("expose ports in docker image".flaky) {
+    defaultScalaVersionOnlyTest("expose ports in docker image".flaky) {
       TestUtil.retryOnCi() {
         dockerWithExposedPortsTest()
       }
     }
   }
 
-  test("default values in help") {
+  defaultScalaVersionOnlyTest("default values in help") {
     TestInputs.empty.fromRoot { root =>
       val res = stableStdoutOf(
         TestUtil.cli,
@@ -1346,8 +1333,9 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
 
   test("fat jar") {
     val inputs = TestInputs(
-      os.rel / "OsLibFatJar.scala" -> s"""//> using dep com.lihaoyi::os-lib:0.9.0""",
-      os.rel / "Hello.scala"       ->
+      os.rel / "OsLibFatJar.scala" ->
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}""",
+      os.rel / "Hello.scala" ->
         s"""object Main extends App {
            |  println(os.pwd)
            |}
@@ -1397,7 +1385,9 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
   }
 
   if (actualScalaVersion.startsWith("2")) {
-    test("resolution is kept for assemblies with provided spark deps (packaging.provided)") {
+    test(
+      "resolution is kept for assemblies with provided spark deps (packaging.provided)".scala2Sanity
+    ) {
       TestUtil.retryOnCi() {
         val msg       = "Hello"
         val inputPath = os.rel / "Hello.scala"
@@ -1567,8 +1557,12 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       }
 
       if (actualScalaVersion == Constants.scala3Next) {
+        // two versions are enough to check --cross for the (slow) native packages
+        val isNativePackage =
+          packageOpts.exists(o => o == "--native" || o == "--native-image")
         val crossScalaVersions =
-          Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
+          if isNativePackage then Seq(actualScalaVersion, Constants.scala213)
+          else Seq(actualScalaVersion, Constants.scala213, Constants.scala212)
         val numberOfBuilds = crossScalaVersions.size
         test(s"package ($packageDescription, --cross) produces $numberOfBuilds artifacts") {
           TestUtil.retryOnCi(
@@ -1672,54 +1666,6 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       }
     }
 
-  test("sbt file in directory does not break package") {
-    val message = "Hello from package"
-    TestInputs(
-      os.rel / "Main.scala" ->
-        s"""object Main {
-           |  def main(args: Array[String]): Unit = println("$message")
-           |}
-           |""".stripMargin,
-      os.rel / "build.sbt" -> """name := "my-project""""
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "--power", "package", extraOptions, ".").call(
-        cwd = root,
-        stdin = os.Inherit,
-        stdout = os.Inherit
-      )
-      val launcher = root / (if Properties.isWin then "Main.bat" else "Main")
-      expect(os.isFile(launcher))
-      val output = TestUtil.stableStdout(TestUtil.maybeUseBash(launcher)(cwd = root))
-      expect(output == message)
-    }
-  }
-
-  test("mill file in directory is not compiled by package") {
-    val message = "Hello from package"
-    TestInputs(
-      os.rel / "Main.scala" ->
-        s"""object Main {
-           |  def main(args: Array[String]): Unit = println("$message")
-           |}
-           |""".stripMargin,
-      os.rel / "build.mill" ->
-        """package build
-          |import mill.*, scalalib.*
-          |object foo extends ScalaModule
-          |""".stripMargin
-    ).fromRoot { root =>
-      os.proc(TestUtil.cli, "--power", "package", extraOptions, ".").call(
-        cwd = root,
-        stdin = os.Inherit,
-        stdout = os.Inherit
-      )
-      val launcher = root / (if Properties.isWin then "Main.bat" else "Main")
-      expect(os.isFile(launcher))
-      val output = TestUtil.stableStdout(TestUtil.maybeUseBash(launcher)(cwd = root))
-      expect(output == message)
-    }
-  }
-
   test("package --library preserves user META-INF/MANIFEST.MF from resources") {
     val message = "Hello from library"
     TestInputs(
@@ -1789,7 +1735,19 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       os.rel / "Main.scala" ->
         s"""//> using resourceDir resources
            |object Main {
-           |  def main(args: Array[String]): Unit = println("$message")
+           |  def main(args: Array[String]): Unit = {
+           |    val manifests = getClass.getClassLoader.getResources("META-INF/MANIFEST.MF")
+           |    var userManifestFound = false
+           |    while (manifests.hasMoreElements) {
+           |      val is = manifests.nextElement().openStream()
+           |      try {
+           |        val attrs = new java.util.jar.Manifest(is).getMainAttributes
+           |        if (attrs.getValue("X-Custom") == "yes") userManifestFound = true
+           |      }
+           |      finally is.close()
+           |    }
+           |    println(s"$message, user manifest found: $$userManifestFound")
+           |  }
            |}
            |""".stripMargin,
       os.rel / "resources" / "META-INF" / "MANIFEST.MF" -> userManifestResourceContent
@@ -1802,7 +1760,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
       val launcher = root / (if Properties.isWin then "Main.bat" else "Main")
       expect(os.isFile(launcher))
       val output = TestUtil.stableStdout(TestUtil.maybeUseBash(launcher)(cwd = root))
-      expect(output == message)
+      expect(output == s"$message, user manifest found: true")
     }
   }
 

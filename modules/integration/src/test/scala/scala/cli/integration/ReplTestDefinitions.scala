@@ -64,13 +64,15 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   def dryRun(
     testInputs: TestInputs = TestInputs.empty,
     cliOptions: Seq[String] = Seq.empty,
-    useExtraOptions: Boolean = true
+    useExtraOptions: Boolean = true,
+    inputArgs: Seq[String] = Nil
   ): Unit = {
     testInputs.fromRoot { root =>
       os.proc(
         TestUtil.cli,
         "repl",
         "--repl-dry-run",
+        inputArgs,
         cliOptions,
         if useExtraOptions then extraOptions else Seq.empty
       )
@@ -78,7 +80,7 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     }
   }
 
-  test(s"$dryRunPrefix default".scala2Sanity)(dryRun())
+  test(s"$dryRunPrefix default".scala2Sanity.ltsSanity)(dryRun())
 
   test(s"$dryRunPrefix with main scope sources") {
     dryRun(
@@ -88,7 +90,8 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
             |  println("Hello")
             |}
             |""".stripMargin
-      )
+      ),
+      inputArgs = Seq(".")
     )
   }
 
@@ -107,15 +110,16 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
              |  test("is true true") { assert(true) }
              |}
              |""".stripMargin
-      )
+      ),
+      inputArgs = Seq(".", "--test")
     )
   }
 
   test(s"$dryRunPrefix calling repl with a directory with no scala artifacts") {
-    dryRun(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"))
+    dryRun(TestInputs(os.rel / "Testing.java" -> "public class Testing {}"), inputArgs = Seq("."))
   }
 
-  test("default scala version in help") {
+  defaultScalaVersionOnlyTest("default scala version in help") {
     TestInputs.empty.fromRoot { root =>
       val res   = stableStdoutOf(TestUtil.cli, "repl", extraOptions, "--help")(cwd = root)
       val lines = removeAnsiColors(res).linesIterator.toVector
@@ -148,7 +152,9 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     }
 
     if !Properties.isWin then {
-      test(s"$runInReplPrefix pure Java sources available with --jshell=false (#4329)") {
+      defaultScalaVersionOnlyTest(
+        s"$runInReplPrefix pure Java sources available with --jshell=false (#4329)"
+      ) {
         val expectedMessage = "1337"
         runInRepl(
           codeToRunInRepl = """println(new JavaClass().hi())""",
@@ -168,7 +174,9 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-      test(s"$runInReplPrefix Java sources available next to an empty Scala source (#4329)") {
+      defaultScalaVersionOnlyTest(
+        s"$runInReplPrefix Java sources available next to an empty Scala source (#4329)"
+      ) {
         val expectedMessage = "1337"
         runInRepl(
           codeToRunInRepl = """println(new JavaClass().hi())""",
@@ -341,16 +349,16 @@ abstract class ReplTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         test(s"$runInReplPrefix as jar") {
           val inputs = TestInputs(
             os.rel / "CheckCp.scala" ->
-              """//> using dep com.lihaoyi::os-lib:0.9.1
-                |package checkcp
-                |class CheckCp
-                |object CheckCp {
-                |  def hasDir: Boolean = {
-                |    val uri: java.net.URI = classOf[checkcp.CheckCp].getProtectionDomain.getCodeSource.getLocation.toURI
-                |    os.isDir(os.Path(java.nio.file.Paths.get(uri)))
-                |  }
-                |}
-                |""".stripMargin
+              s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+                 |package checkcp
+                 |class CheckCp
+                 |object CheckCp {
+                 |  def hasDir: Boolean = {
+                 |    val uri: java.net.URI = classOf[checkcp.CheckCp].getProtectionDomain.getCodeSource.getLocation.toURI
+                 |    os.isDir(os.Path(java.nio.file.Paths.get(uri)))
+                 |  }
+                 |}
+                 |""".stripMargin
           )
           val code = """println("hasDir=" + checkcp.CheckCp.hasDir)"""
           runInRepl(codeToRunInRepl = code, testInputs = inputs) {

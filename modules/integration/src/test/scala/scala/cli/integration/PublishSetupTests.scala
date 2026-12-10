@@ -16,7 +16,21 @@ class PublishSetupTests extends ScalaCliSuite {
   private def devUrl     = "https://alex.me"
   private def password   = "password"
 
+  // every test uses the same config (including a freshly generated PGP key, the slow part),
+  // so it's built once per suite and copied
+  private lazy val templateConfigFile: os.Path = {
+    val dir  = os.temp.dir(prefix = "scala-cli-publish-setup-config-")
+    val file = dir / "config" / "config.json"
+    buildConfig(file, dir)
+    file
+  }
+
   private def configSetup(configFile: os.Path, root: os.Path): Unit = {
+    os.makeDir.all(configFile / os.up)
+    os.copy.over(templateConfigFile, configFile, copyAttributes = true)
+  }
+
+  private def buildConfig(configFile: os.Path, root: os.Path): Unit = {
     val envs = Map("SCALA_CLI_CONFIG" -> configFile.toString)
     os.proc(TestUtil.cli, "--power", "config", "publish.user.name", devName)
       .call(cwd = root, stdout = os.Inherit, env = envs, stderr = os.Pipe)

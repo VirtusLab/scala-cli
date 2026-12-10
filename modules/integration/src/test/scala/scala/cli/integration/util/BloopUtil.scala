@@ -49,8 +49,7 @@ object BloopUtil {
     }
   def bloop(
     currentBloopVersion: String,
-    bloopDaemonDir: os.Path,
-    jvm: Option[String] = None
+    bloopDaemonDir: os.Path
   ): Seq[String] => os.proc = {
 
     val bloopOrg0 = bloopOrg(currentBloopVersion)
@@ -60,13 +59,11 @@ object BloopUtil {
       bloopOrg0 != "ch.epfl.scala" && Version(currentBloopVersion) >= Version("1.5.3-sc-1")
 
     if (useScalaCliBloopCommand) {
-      val jvmArgs = jvm.toList.flatMap(name => Seq("--bloop-java-opt", name))
       args =>
         os.proc(
           TestUtil.cli,
           "--power",
           "bloop",
-          jvmArgs,
           "--bloop-version",
           currentBloopVersion.toString,
           "--bloop-daemon-dir",
@@ -80,12 +77,10 @@ object BloopUtil {
           Seq("--nailgun-server", "127.0.0.1", "--nailgun-port", "8212")
         else
           Seq("--daemon-dir", bloopDaemonDir.toString)
-      val jvmArgs = jvm.toList.flatMap(name => Seq("--jvm", name))
       args =>
         os.proc(
           TestUtil.cs,
           "launch",
-          jvmArgs,
           s"$bloopOrg0:bloopgun_2.12:$currentBloopVersion",
           "--",
           daemonArgs,

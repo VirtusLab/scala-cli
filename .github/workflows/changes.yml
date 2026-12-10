@@ -47,6 +47,9 @@ on:
       test_lts_all_platforms:
         description: 'test_lts_all_platforms override flag (PRs only)'
         value: ${{ jobs.changes.outputs.test_lts_all_platforms }}
+      test_rc_arm64:
+        description: 'test_rc_arm64 override flag (all Scala 3 RC tests on Linux ARM64, not just sanity; PRs only)'
+        value: ${{ jobs.changes.outputs.test_rc_arm64 }}
       test_all_scala_2_12:
         description: 'test_all_scala_2_12 override flag (all Scala 2.12 tests, not just sanity; PRs only)'
         value: ${{ jobs.changes.outputs.test_all_scala_2_12 }}
@@ -74,6 +77,7 @@ jobs:
       test_skip: ${{ steps.overrides.outputs.test_skip }}
       test_legacy_lts: ${{ steps.overrides.outputs.test_legacy_lts }}
       test_lts_all_platforms: ${{ steps.overrides.outputs.test_lts_all_platforms }}
+      test_rc_arm64: ${{ steps.overrides.outputs.test_rc_arm64 }}
       test_all_scala_2_12: ${{ steps.overrides.outputs.test_all_scala_2_12 }}
       test_all_scala_2_13: ${{ steps.overrides.outputs.test_all_scala_2_13 }}
     steps:

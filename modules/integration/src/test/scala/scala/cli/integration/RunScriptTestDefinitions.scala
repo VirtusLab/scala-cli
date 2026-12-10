@@ -8,7 +8,11 @@ import scala.cli.integration.TestUtil.{normalizeConsoleOutput, stableStdoutOf}
 import scala.util.Properties
 
 trait RunScriptTestDefinitions { this: RunTestDefinitions =>
-  def simpleScriptTest(ignoreErrors: Boolean = false, extraArgs: Seq[String] = Nil): Unit = {
+  def simpleScriptTest(
+    ignoreErrors: Boolean = false,
+    extraArgs: Seq[String] = Nil,
+    alsoVerbose: Boolean = false
+  ): Unit = {
     val fileName = "simple.sc"
     val message  = "Hello"
     val inputs   = TestInputs(
@@ -21,15 +25,17 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       val output = stableStdoutOf(TestUtil.cli, extraOptions, extraArgs, fileName)(cwd = root)
       if (!ignoreErrors)
         expect(output == message)
+      if (alsoVerbose) {
+        val verboseOutput =
+          stableStdoutOf(TestUtil.cli, extraOptions, extraArgs, "-v", fileName)(cwd = root)
+        if (!ignoreErrors)
+          expect(verboseOutput == message)
+      }
     }
   }
 
-  test("simple script") {
-    simpleScriptTest()
-  }
-
-  test("verbosity") {
-    simpleScriptTest(extraArgs = Seq("-v"))
+  test("simple script, and with verbosity".ltsSanity) {
+    simpleScriptTest(alsoVerbose = true)
   }
 
   test("exclude directive in a script") {
@@ -275,7 +281,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
   else
-    test("warn when main.sc file is used together with other scripts") {
+    test("warn when main.sc file is used together with other scripts".scala2Sanity) {
       val message = "Hello"
       val inputs  = TestInputs(
         os.rel / "message.sc" ->
@@ -563,7 +569,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("interconnection between scripts") {
+  defaultScalaVersionOnlyTest("interconnection between scripts") {
     val inputs = TestInputs(
       os.rel / "f.sc"     -> "def f(x: String) = println(x + x + x)",
       os.rel / "main0.sc" -> "f.f(args(0))"
@@ -574,21 +580,21 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       expect(res == "202020")
     }
   }
-  test("CLI args passed to script") {
+  defaultScalaVersionOnlyTest("CLI args passed to script") {
     val inputs = TestInputs(os.rel / "f.sc" -> "println(args(0))")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "f.sc", "--", "16")(cwd = root)
       expect(p == "16")
     }
   }
-  test("print the name of script") {
+  defaultScalaVersionOnlyTest("print the name of script") {
     val inputs = TestInputs(os.rel / "hello.sc" -> "println(scriptPath)")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "hello.sc")(cwd = root)
       expect(p == "hello.sc")
     }
   }
-  test("print the name of nested script") {
+  defaultScalaVersionOnlyTest("print the name of nested script") {
     val inputs = TestInputs(os.rel / "dir" / "hello.sc" -> "println(scriptPath)")
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "dir/hello.sc")(cwd = root)
@@ -721,12 +727,12 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test("user readable error when @main is used") {
+    defaultScalaVersionOnlyTest("user readable error when @main is used") {
       val inputs = TestInputs(
         os.rel / "script.sc" ->
-          """//> using dep com.lihaoyi::os-lib:0.9.1
-            |/*ignore this while regexing*/ @main def main(args: Strings*): Unit = println("Hello")
-            |""".stripMargin
+          s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+             |/*ignore this while regexing*/ @main def main(args: Strings*): Unit = println("Hello")
+             |""".stripMargin
       )
       inputs.fromRoot { root =>
         val res = os.proc(TestUtil.cli, "script.sc")
@@ -773,7 +779,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test("@main error unchanged in .scala") {
+    defaultScalaVersionOnlyTest("@main error unchanged in .scala") {
       val inputs = TestInputs(
         os.rel / "main.scala" ->
           """class Main {
@@ -863,7 +869,10 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
       useObjectWrapper <- Seq(true, false)
       wrapperType = if (useObjectWrapper) "object" else "App"
     }
-      test(s"$wrapperType script wrapper satisfies strict compiler flags") {
+      test {
+        val name = s"$wrapperType script wrapper satisfies strict compiler flags"
+        if useObjectWrapper then name.scala2Sanity else munit.TestOptions(name)
+      } {
         val expectedMessage = "Hello"
         val sourceFileName  = "strictClassWrapper.sc"
         val warningOptions  =
@@ -892,7 +901,7 @@ trait RunScriptTestDefinitions { this: RunTestDefinitions =>
           }
       }
 
-  test("verify drive-relative JAVA_HOME works") {
+  test("verify drive-relative JAVA_HOME works".windowsSanity) {
     TestUtil.retryOnCi() {
       val jvmIndex =
         if TestUtil.isJvmCli && !isScala38OrNewer then Constants.minimumLauncherJavaVersion

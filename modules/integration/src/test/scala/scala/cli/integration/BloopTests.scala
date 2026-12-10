@@ -39,9 +39,9 @@ class BloopTests extends ScalaCliSuite {
         .out.text()
       expect(output.contains("Hello from test"))
       if (shouldRestart)
-        output.contains("Shutting down unsupported Bloop")
+        expect(output.contains("Shutting down unsupported Bloop"))
       else
-        output.contains("No need to restart Bloop")
+        expect(!output.contains("Shutting down unsupported Bloop"))
 
       val versionLine =
         TestUtil.dropJvmLogLines(bloop(Seq("about")).call(cwd = root).out.lines()).head
@@ -189,7 +189,7 @@ class BloopTests extends ScalaCliSuite {
       // start bloop with jvm 17
       runScalaCli("--power", "bloop", "start", "--jvm", "17").call(cwd = root)
       val res = runScalaCli("Simple.java").call(cwd = root)
-      res.out.text().contains(hello)
+      expect(res.out.text().contains(hello))
       // shut down bloop so other tests are run on JDK 17
       runScalaCli("bloop", "exit", "--power").call(cwd = root)
     }

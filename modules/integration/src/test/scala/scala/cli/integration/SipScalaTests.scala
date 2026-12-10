@@ -154,8 +154,12 @@ class SipScalaTests extends ScalaCliSuite
         stderr = os.Pipe
       )
       val output = res
-      if (!isPowerMode) expect(output.contains("The `export` sub-command is experimental."))
-      else expect(output.contains("The `export` sub-command is experimental."))
+      expect(output.contains("The `export` sub-command is experimental."))
+      if (!isPowerMode) {
+        expect(output.contains("--power"))
+        expect(!output.contains("Export current project to an external build tool"))
+      }
+      else expect(output.contains("Export current project to an external build tool"))
     }
 
   def testConfigCommandHelp(isPowerMode: Boolean, isFullHelp: Boolean): Unit =
@@ -590,6 +594,15 @@ class SipScalaTests extends ScalaCliSuite
     }
   }
 
+  // only read by the tests below (they run --offline against it), so cloned once per suite
+  private lazy val mavenTestRepo: os.Path = {
+    val dir  = os.temp.dir(prefix = "scala-cli-maven-test-repo-")
+    val repo = dir / "local-repo"
+    os.proc("git", "clone", "https://github.com/dotty-staging/maven-test-repo.git", repo.toString)
+      .call(cwd = dir)
+    repo
+  }
+
   for {
     withBloop <- Seq(true, false)
     withBloopString = if (withBloop) "with Bloop" else "with --server=false"
@@ -603,7 +616,7 @@ class SipScalaTests extends ScalaCliSuite
         os.rel / "simple.sc" -> "println(dotty.tools.dotc.config.Properties.versionNumberString)"
       )
         .fromRoot { root =>
-          val localRepoPath = root / "local-repo"
+          val localRepoPath = if (Properties.isWin) root / "local-repo" else mavenTestRepo
           val sv            = sv3
           if (Properties.isWin) {
             // 3.5.0-RC1-fakeversion-bin-SNAPSHOT has too long filenames for Windows.
@@ -622,15 +635,6 @@ class SipScalaTests extends ScalaCliSuite
                 .call(cwd = root)
               expect(csRes.exitCode == 0)
             }
-          }
-          else {
-            TestUtil.initializeGit(root)
-            os.proc(
-              "git",
-              "clone",
-              "https://github.com/dotty-staging/maven-test-repo.git",
-              localRepoPath.toString
-            ).call(cwd = root)
           }
           val buildServerOptions =
             if (withBloop) Nil else Seq("--server=false")
@@ -711,10 +715,9 @@ class SipScalaTests extends ScalaCliSuite
     val code      = """println(s"Default version: ${scala.util.Properties.versionNumberString}")"""
     val outputDir = "sbt-project"
     TestInputs(os.rel / input -> code).fromRoot { root =>
-      val defaultSv       = Constants.scala213
-      val expectedMessage = s"Default version: $defaultSv"
-      val launcherOpt     = "--cli-default-scala-version"
-      val exportRes       = os.proc(
+      val defaultSv   = Constants.scala213
+      val launcherOpt = "--cli-default-scala-version"
+      val exportRes   = os.proc(
         TestUtil.cli,
         launcherOpt,
         defaultSv,
@@ -726,9 +729,11 @@ class SipScalaTests extends ScalaCliSuite
         outputDir
       ).call(cwd = root)
       expect(exportRes.exitCode == 0)
-      val sbtRes = sbtCommand(Constants.sbt2Version, "run").call(cwd = root / outputDir)
-      val output = TestUtil.stableStdout(sbtRes)
-      expect(output.contains(expectedMessage))
+      // the exported build pins the overridden default version
+      // (running exported builds is covered by the export suites)
+      val buildFiles = os.walk(root / outputDir)
+        .filter(p => os.isFile(p) && Set("sbt", "mill", "sc").contains(p.ext))
+      expect(buildFiles.exists(p => os.read(p).contains(s"\"$defaultSv\"")))
     }
   }
 
@@ -750,10 +755,9 @@ class SipScalaTests extends ScalaCliSuite
     val outputDir = millOutputDir
     TestUtil.retryOnCi() {
       TestInputs(os.rel / input -> code).fromRoot { root =>
-        val defaultSv       = Constants.scala213
-        val expectedMessage = s"Default version: $defaultSv"
-        val launcherOpt     = "--cli-default-scala-version"
-        val exportRes       = os.proc(
+        val defaultSv   = Constants.scala213
+        val launcherOpt = "--cli-default-scala-version"
+        val exportRes   = os.proc(
           TestUtil.cli,
           launcherOpt,
           defaultSv,
@@ -765,9 +769,11 @@ class SipScalaTests extends ScalaCliSuite
           outputDir
         ).call(cwd = root)
         expect(exportRes.exitCode == 0)
-        val millRes = millCommand(root, s"$millDefaultProjectName.run").call(cwd = root / outputDir)
-        val output  = TestUtil.stableStdout(millRes)
-        expect(output.contains(expectedMessage))
+        // the exported build pins the overridden default version
+        // (running exported builds is covered by the export suites)
+        val buildFiles = os.walk(root / outputDir)
+          .filter(p => os.isFile(p) && Set("sbt", "mill", "sc").contains(p.ext))
+        expect(buildFiles.exists(p => os.read(p).contains(s"\"$defaultSv\"")))
       }
     }
   }

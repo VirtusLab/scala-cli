@@ -76,7 +76,7 @@ jobs:
 
   native-static-tests-default:
     needs: [generate-static-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -110,6 +110,9 @@ jobs:
     - uses: actions/setup-node@v7
       with:
         node-version: 24
+    - name: Disk usage before integration tests
+      if: env.SHOULD_RUN == 'true'
+      run: df -h
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i integration.test.nativeStatic
@@ -121,6 +124,9 @@ jobs:
     - name: Docker integration tests
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: ./mill integration.docker.test
+    - name: Disk usage after integration tests
+      if: (success() || failure()) && env.SHOULD_RUN == 'true'
+      run: df -h
     - name: Convert Mill test reports to JUnit XML format
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-default 'Scala CLI Native Static Tests (default, sanity)' test-report.xml out/
@@ -142,7 +148,7 @@ jobs:
 
   native-static-tests-rc:
     needs: [generate-static-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' }}
@@ -176,6 +182,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.nativeStatic
@@ -184,6 +193,9 @@ jobs:
           SCALA_CLI_IT_FORCED_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 5
           SCALA_CLI_IT_SANITY: true
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-rc 'Scala CLI Native Static Tests (5, sanity)' test-report.xml out/
@@ -196,7 +208,7 @@ jobs:
 
   native-static-tests-lts:
     needs: [generate-static-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' && inputs.test_lts_all_platforms == 'true' }}
@@ -230,6 +242,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.nativeStatic
@@ -238,6 +253,9 @@ jobs:
           SCALA_CLI_IT_FORCED_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 4
           SCALA_CLI_IT_SANITY: true
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-lts 'Scala CLI Native Static Tests (Scala 3.9 LTS, sanity)' test-report.xml out/
@@ -250,7 +268,7 @@ jobs:
 
   native-static-tests-legacy-lts:
     needs: [generate-static-launcher]
-    timeout-minutes: 150
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     env:
       SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' && inputs.test_legacy_lts == 'true' }}
@@ -284,6 +302,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
         run: ./mill -i integration.test.nativeStatic
@@ -292,6 +313,9 @@ jobs:
           SCALA_CLI_IT_FORCED_STATIC_LAUNCHER_DIRECTORY: artifacts/
           SCALA_CLI_IT_GROUP: 6
           SCALA_CLI_IT_SANITY: true
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
       - name: Convert Mill test reports to JUnit XML format
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-static-tests-legacy-lts 'Scala CLI Native Static Tests (Scala 3.3 LTS, sanity)' test-report.xml out/

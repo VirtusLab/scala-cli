@@ -20,6 +20,9 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
         Set(ScalaCliSuite.scala2Sanity, ScalaCliSuite.scala212Sanity)
       else if actualScalaVersion.startsWith("2.13.") then
         Set(ScalaCliSuite.scala2Sanity, ScalaCliSuite.scala213Sanity)
+      else if actualScalaVersion.startsWith(Constants.scala3LtsPrefix) ||
+        actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix)
+      then Set(ScalaCliSuite.ltsSanity)
       else Set.empty
     )
 
@@ -29,6 +32,29 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
   }
 
   lazy val actualScalaVersion: String = scalaVersionOpt.getOrElse(Constants.defaultScala)
+
+  /** The JDKs worth testing in JDK-version loops, out of `candidates`: the minimum one (17), the
+    * latest LTS (25) and the latest one. Scala 3.3 LTS still supports JDK 8 and 11, so its group
+    * tests those too.
+    */
+  def loopJavaVersions(candidates: Seq[Int]): Seq[Int] = {
+    val legacyLtsOnly =
+      if actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix) then Set(8, 11)
+      else Set.empty[Int]
+    val kept = Set(17, 25, Constants.allJavaVersions.max) ++ legacyLtsOnly
+    candidates.filter(kept)
+  }
+
+  /** Registers a test in the suite testing the default Scala version only.
+    *
+    * Meant for tests whose outcome can't depend on the Scala version under test: they don't pass it
+    * to the CLI, only build Java sources, or only check launcher-level behaviour. Running them in
+    * every Scala version group would just repeat the very same commands.
+    */
+  def defaultScalaVersionOnlyTest(options: munit.TestOptions)(body: => Any)(using
+    munit.Location
+  ): Unit =
+    if scalaVersionArgs.isEmpty then test(options)(body)
 
   def isScala38OrNewer: Boolean = isScala38OrNewer(actualScalaVersion)
 

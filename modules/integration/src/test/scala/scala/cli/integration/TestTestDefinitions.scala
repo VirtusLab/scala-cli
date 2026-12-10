@@ -101,8 +101,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
 
   val successfulScalaCheckFromCatsNativeInputs: TestInputs = TestInputs(
     os.rel / "MyTests.test.scala" ->
-      s"""//> using scala 2.13
-         |//> using platform native
+      s"""//> using platform native
          |//> using nativeVersion ${Constants.scalaNativeVersion04}
          |//> using dep org.typelevel::cats-kernel-laws::2.8.0
          |
@@ -286,14 +285,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
          |""".stripMargin
   )
 
-  test("successful test") {
-    successfulTestInputs().fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".").call(cwd = root).out.text()
-      expect(output.contains("Hello from tests"))
-    }
-  }
-
-  test("test auto setup-ide enabled by default") {
+  test("successful test, with auto setup-ide enabled by default".ltsSanity) {
     successfulTestInputs().fromRoot { root =>
       val bspEntry = root / ".bsp" / "scala-cli.json"
       val output   = os.proc(TestUtil.cli, "test", extraOptions, ".").call(cwd = root).out.text()
@@ -359,7 +351,10 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       }
     }
 
-  if (actualScalaVersion.startsWith("2"))
+  if (
+    actualScalaVersion.startsWith("2") ||
+    actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix)
+  )
     test("successful test JVM 8") {
       successfulTestInputs().fromRoot { root =>
         val output =
@@ -501,44 +496,32 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
 
   test("failing test") {
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
   }
 
   test("failing test JS") {
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
   }
 
   def failingNativeTest(): Unit =
     failingTestInputs.fromRoot { root =>
-      val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--native")
+      val res = os.proc(TestUtil.cli, "test", extraOptions, ".", "--native")
         .call(cwd = root, check = false)
-        .out.text()
-      expect(output.contains("Hello from tests"))
+      expect(res.exitCode == 1)
+      expect(res.out.text().contains("Hello from tests"))
     }
 
   test("failing test native") {
     TestUtil.retryOnCi()(failingNativeTest())
-  }
-
-  test("failing test return code") {
-    failingTestInputs.fromRoot { root =>
-      val res = os.proc(TestUtil.cli, "test", extraOptions, ".").call(
-        cwd = root,
-        stdin = os.Inherit,
-        stdout = os.Inherit,
-        check = false
-      )
-      expect(res.exitCode == 1)
-    }
   }
 
   test("failing test return code when compiling error") {
@@ -652,7 +635,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       (Seq("--js"), "Scala.js")
     )
   } test(s"junit on $platformName does not crash with NotImplementedError") {
-    TestUtil.retryOnCi(maxAttempts = if (platformName.contains("native")) 3 else 1) {
+    TestUtil.retryOnCi(maxAttempts = if (platformName.contains("Native")) 3 else 1) {
       successfulJunitInputs.fromRoot { root =>
         val res =
           os.proc(TestUtil.cli, "test", extraOptions ++ platformArgs, ".")
@@ -665,7 +648,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if actualScalaVersion.coursierVersion >= "3.3.0".coursierVersion then
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"jupiter on Java $javaVersion") {
         successfulJupiterInputs.fromRoot { root =>
@@ -706,7 +689,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"successful pure Java test with JUnit 5 (Jupiter) on Java $javaVersion") {
         TestInputs(
@@ -731,8 +714,8 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-  if scalaVersionOpt.isEmpty then
-    for javaVersion <- Constants.allJavaVersions.filter(_ >= 17)
+  if scalaVersionArgs.isEmpty then
+    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
     do
       test(s"pure Java (java-test-runner) JUnit 5 (Jupiter) on Java $javaVersion") {
         TestInputs(
@@ -796,7 +779,10 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   for ((platformName, platformArgs) <- platforms)
-    test(s"test framework arguments $platformName") {
+    test {
+      val name = s"test framework arguments $platformName"
+      if platformName == "native" then name.scala2Sanity else munit.TestOptions(name)
+    } {
       TestUtil.retryOnCi() {
         val inputs = TestInputs(
           os.rel / "MyTests.test.scala" ->
@@ -1034,9 +1020,11 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     )
     inputs.fromRoot { root =>
       // install jsdom library
+      // `npm init private` would download and run the third-party `create-private` initializer
       val npmPath = TestUtil.fromPath("npm").getOrElse("npm")
-      os.proc(npmPath, "init", "private").call(cwd = root)
-      os.proc(npmPath, "install", "jsdom").call(cwd = root)
+      os.proc(npmPath, "init", "-y").call(cwd = root)
+      os.proc(npmPath, "install", "--no-audit", "--no-fund", s"jsdom@${Constants.jsdomVersion}")
+        .call(cwd = root)
 
       val output = os.proc(TestUtil.cli, "test", extraOptions, ".", "--js", "--js-dom")
         .call(cwd = root)
@@ -1046,8 +1034,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if (TestUtil.isCI)
-    // FIXME: figure out why this started failing on the CI: https://github.com/VirtusLab/scala-cli/issues/3335
-    test("Js DOM".flaky) {
+    test("Js DOM") {
       jsDomTest()
     }
 
@@ -1336,10 +1323,11 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   for {
-    javaVersion <-
+    javaVersion <- loopJavaVersions(
       if isScala38OrNewer then
         Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
       else Constants.allJavaVersions.filter(_ < 24)
+    )
     expectedMessage = "Hello, world!"
     expectedWarning = s"Defaulting to a legacy test-runner module version"
   }

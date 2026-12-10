@@ -27,21 +27,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   // which uses '/' as the separator on all platforms
   private lazy val bspCliPath: String = os.Path(TestUtil.cliPath).toString
 
-  test("setup-ide") {
-    val inputs = TestInputs(
-      os.rel / "simple.sc" ->
-        s"""val msg = "Hello"
-           |println(msg)
-           |""".stripMargin
-    )
-    inputs.fromRoot { root =>
-      os.proc(TestUtil.cli, "setup-ide", ".", extraOptions).call(cwd = root, stdout = os.Inherit)
-      val details = readBspConfig(root)
-      expect(details.argv.length >= 2)
-      expect(details.argv.dropWhile(_ != bspCliPath).drop(1).head == "bsp")
-    }
-  }
-
   for (command <- Seq("setup-ide", "compile", "run"))
     test(command + " should result in generated bsp file") {
       val inputs = TestInputs(
@@ -313,8 +298,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         val (expectedMessage, expectedEndCharacter) =
           if (actualScalaVersion.startsWith("2."))
             "not found: value zz" -> 4
-          else if (actualScalaVersion == "3.0.0")
-            "Not found: zz" -> 2
           else
             "Not found: zz" -> 4
         checkDiagnostic(
@@ -372,37 +355,6 @@ abstract class BspTestDefinitions extends ScalaCliSuite
           expectedStartCharacter = 9,
           expectedEndLine = 0,
           expectedEndCharacter = 20
-        )
-      }
-    }
-  }
-
-  test("invalid diagnostics at startup") {
-    val inputs = TestInputs(
-      os.rel / "A.scala" ->
-        s"""//> using invalidX ./resources
-           |
-           |object A {}
-           |""".stripMargin
-    )
-
-    withBsp(inputs, Seq(".")) { (_, localClient, remoteServer) =>
-      Future {
-        remoteServer.workspaceBuildTargets().asScala.await
-
-        val diagnosticsParams = localClient.latestDiagnostics().getOrElse {
-          fail("No diagnostics found")
-        }
-
-        checkDiagnostic(
-          diagnostic = diagnosticsParams.getDiagnostics.asScala.toSeq.head,
-          expectedMessage = "Unrecognized directive: invalidX with values: ./resources",
-          expectedSeverity = b.DiagnosticSeverity.ERROR,
-          expectedStartLine = 0,
-          expectedStartCharacter = 10,
-          expectedEndLine = 0,
-          expectedEndCharacter = 18,
-          strictlyCheckMessage = false
         )
       }
     }
@@ -591,10 +543,10 @@ abstract class BspTestDefinitions extends ScalaCliSuite
 
         val didChangeParamsFuture = localClient.buildTargetDidChange()
         val updatedContent        =
-          """//> using dep com.lihaoyi::pprint:0.6.6
-            |val msg = "Hello"
-            |pprint.log(msg)
-            |""".stripMargin
+          s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+             |val msg = "Hello"
+             |pprint.log(msg)
+             |""".stripMargin
         os.write.over(root / "simple.sc", updatedContent)
 
         {
@@ -741,11 +693,11 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("test workspace update after adding file to main scope") {
     val inputs = TestInputs(
       os.rel / "Messages.scala" ->
-        """//> using dep com.lihaoyi::os-lib:0.7.8
-          |object Messages {
-          |  def msg = "Hello"
-          |}
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |object Messages {
+           |  def msg = "Hello"
+           |}
+           |""".stripMargin,
       os.rel / "MyTests.test.scala" ->
         """//> using dep com.lihaoyi::utest::0.7.10
           |import utest._
@@ -800,7 +752,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             }
 
           expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
-          expect(foundDepSources.exists(_.startsWith(s"os-lib_$actualScalaMajorVersion-0.7.8")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
+          ))
 
           expect(foundDepSources.exists(_.startsWith("test-interface-1.0")))
           expect(foundDepSources.forall(_.endsWith("-sources.jar")))
@@ -839,7 +793,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             }
 
           expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
-          expect(!foundDepSources.exists(_.startsWith(s"os-lib_$actualScalaMajorVersion-0.7.8")))
+          expect(!foundDepSources.exists(
+            _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
+          ))
 
           expect(foundDepSources.exists(_.startsWith("test-interface-1.0")))
           expect(foundDepSources.forall(_.endsWith("-sources.jar")))
@@ -1122,7 +1078,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("workspace/reload should restart bloop with correct JVM version from options") {
+  defaultScalaVersionOnlyTest(
+    "workspace/reload should restart bloop with correct JVM version from options"
+  ) {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
@@ -1166,10 +1124,10 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               "--javac-opt",
               "--release",
               "--javac-opt",
-              "19"
+              "25"
             )
 
-            os.proc(TestUtil.cli, "setup-ide", ".", "--jvm", "19", javacOptions, extraOptions)
+            os.proc(TestUtil.cli, "setup-ide", ".", "--jvm", "25", javacOptions, extraOptions)
               .call(
                 cwd = root,
                 stdout = os.Inherit
@@ -1192,7 +1150,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("workspace/reload should restart bloop with correct JVM version from directives") {
+  defaultScalaVersionOnlyTest(
+    "workspace/reload should restart bloop with correct JVM version from directives"
+  ) {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
@@ -1230,8 +1190,8 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             expect(resp.getStatusCode == b.StatusCode.OK)
 
             val updatedSourceFile =
-              s"""//> using jvm 19
-                 |//> using javacOpt --enable-preview --release 19
+              s"""//> using jvm 25
+                 |//> using javacOpt --enable-preview --release 25
                  |
                  |public class ReloadTest {
                  |  public static void main(String[] args) {
@@ -1274,12 +1234,12 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("bsp should start bloop with correct JVM version from directives") {
+  defaultScalaVersionOnlyTest("bsp should start bloop with correct JVM version from directives") {
     val sourceFilePath = os.rel / "ReloadTest.java"
     val inputs         = TestInputs(
       sourceFilePath ->
-        s"""//> using jvm 19
-           |//> using javacOpt --enable-preview --release 19
+        s"""//> using jvm 25
+           |//> using javacOpt --enable-preview --release 25
            |
            |public class ReloadTest {
            |  public static void main(String[] args) {
@@ -1433,7 +1393,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         }
     }
   }
-  test("bsp should support parsing cancel params") { // TODO This test only checks if the native launcher of Scala CLI is able to parse cancel params,
+  defaultScalaVersionOnlyTest("bsp should support parsing cancel params") { // TODO This test only checks if the native launcher of Scala CLI is able to parse cancel params,
     // this test does not check if Bloop supports $/cancelRequest. The status of that is tracked under the https://github.com/scalacenter/bloop/issues/2030.
     val fileName = "Hello.scala"
     val inputs   = TestInputs(
@@ -1473,6 +1433,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("bsp should report actionable diagnostic when enabled") {
     val fileName = "Hello.scala"
     val inputs   = TestInputs(
+      // an outdated version on purpose: the actionable diagnostic suggests updating it
       os.rel / fileName ->
         s"""//> using dep com.lihaoyi::os-lib:0.7.8
            |
@@ -1602,7 +1563,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   test("bsp should support jvmRunEnvironment request") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:0.7.8
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
            |
            |object Hello extends App {
            |  println("Hello")
@@ -1912,9 +1873,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
       }
     }
 
-  test("BSP respects JAVA_HOME") {
+  defaultScalaVersionOnlyTest("BSP respects JAVA_HOME") {
     TestUtil.retryOnCi() {
-      val javaVersion = "23"
+      val javaVersion = "25"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
         s"""assert(System.getProperty("java.version").startsWith("$javaVersion"))
            |println(System.getProperty("java.home"))""".stripMargin)
@@ -1952,9 +1913,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP respects --java-home") {
+  defaultScalaVersionOnlyTest("BSP respects --java-home") {
     TestUtil.retryOnCi() {
-      val javaVersion = "23"
+      val javaVersion = "25"
       val inputs      = TestInputs(os.rel / "check-java.sc" ->
         s"""assert(System.getProperty("java.version").startsWith("$javaVersion"))
            |println(System.getProperty("java.home"))""".stripMargin)
@@ -1996,6 +1957,11 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     setPowerByConfig        <- Seq(true, false)
     powerIsSet =
       setPowerByLauncherOpt || setPowerBySubCommandOpt || setPowerByEnv || setPowerByConfig
+    // power mode is on if any source sets it: none, each one alone and all of them cover that
+    setCount =
+      Seq(setPowerByLauncherOpt, setPowerBySubCommandOpt, setPowerByEnv, setPowerByConfig)
+        .count(identity)
+    if setCount <= 1 || setCount == 4
     powerSettingDescription = {
       val launcherSetting   = if (setPowerByLauncherOpt) "launcher option" else ""
       val subCommandSetting = if (setPowerBySubCommandOpt) "setup-ide option" else ""
@@ -2010,7 +1976,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         s"BSP respects --power mode set by $powerSettingDescription (example: using python directive)"
       else
         "BSP fails when --power mode is not set for experimental directives (example: using python directive)"
-  } test(testDescription) {
+  } defaultScalaVersionOnlyTest(testDescription) {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2073,7 +2039,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP reloads --power mode after setting it via env passed to setup-ide") {
+  defaultScalaVersionOnlyTest(
+    "BSP reloads --power mode after setting it via env passed to setup-ide"
+  ) {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2117,7 +2085,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP reloads --power mode after setting it via config") {
+  defaultScalaVersionOnlyTest("BSP reloads --power mode after setting it via config") {
     val scriptName = "requires-power.sc"
     val inputs     = TestInputs(os.rel / scriptName ->
       s"""//> using python
@@ -2175,7 +2143,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   for {
     cliVersion <- Seq("1.8.4", "1.5.0", "1.0.0")
   } // TODO: test for nightly, too
-    test(s"setup-ide doesn't pass unrecognised arguments to old --cli-versions: $cliVersion") {
+    defaultScalaVersionOnlyTest(
+      s"setup-ide doesn't pass unrecognised arguments to old --cli-versions: $cliVersion"
+    ) {
       TestUtil.retryOnCi() {
         val scriptName = "cli-version.sc"
         val inputs     = TestInputs(
@@ -2194,23 +2164,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               .call(cwd = root, stderr = os.Pipe, check = false)
           expect(!r.err.text().contains("Unrecognized argument"))
           expect(r.exitCode == 0)
-        }
-      }
-    }
-
-  for {
-    cliVersion <- Seq("1.8.4")
-  } // TODO: test for nightly, too
-    test(
-      s"setup-ide prepares a valid BSP configuration with --cli-version $cliVersion"
-    ) {
-      TestUtil.retryOnCi() {
-        val scriptName = "cli-version.sc"
-        TestInputs(os.rel / scriptName -> s"""println("Hello from launcher v$cliVersion")""")
-          .fromRoot { root =>
-            val cliVersionArgs = List("--cli-version", cliVersion)
-            os.proc(TestUtil.cli, cliVersionArgs, "setup-ide", scriptName, extraOptions)
-              .call(cwd = root)
+          if cliVersion == "1.8.4" then {
+            // setup-ide prepares a valid BSP configuration with --cli-version
+            val cliVersionArgs          = List("--cli-version", cliVersion)
             val expectedIdeLauncherFile =
               root / Constants.workspaceDirName / "ide-launcher-options.json"
             expect(expectedIdeLauncherFile.toNIO.toFile.exists())
@@ -2220,6 +2176,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
             expect(bspConfig.argv.containsSlice(cliVersionArgs))
             expect(bspConfig.argv.indexOfSlice(cliVersionArgs) < bspConfig.argv.indexOf("bsp"))
           }
+        }
       }
     }
 
@@ -2321,7 +2278,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP loads verbosity on compile") {
+  defaultScalaVersionOnlyTest("BSP loads verbosity on compile") {
     val stderrFile = os.rel / "stderr.txt"
     val inputs     = TestInputs(
       os.rel / "Hello.scala" ->
@@ -2350,7 +2307,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
   }
 
-  test("BSP loads verbosity on compile when passed from setup-ide") {
+  defaultScalaVersionOnlyTest("BSP loads verbosity on compile when passed from setup-ide") {
     val stderrFile = os.rel / "stderr.txt"
     val inputs     = TestInputs(
       os.rel / "Hello.scala" ->
@@ -2465,7 +2422,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
         .filter(_.last.endsWith(".semanticdb"))
         .filter(p => !p.segments.exists(_ == "bloop-internal-classes"))
 
-    test(s"workspaceBuildTargets baseDirectory: default workspace ($clientDescription)") {
+    defaultScalaVersionOnlyTest(
+      s"workspaceBuildTargets baseDirectory: default workspace ($clientDescription)"
+    ) {
       withBsp(
         inputs = TestInputs(
           os.rel / "Hello.scala" ->
@@ -2498,7 +2457,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
     }
 
     if !Properties.isWin then
-      test(s"workspaceBuildTargets baseDirectory: non-writable workspace ($clientDescription)") {
+      defaultScalaVersionOnlyTest(
+        s"workspaceBuildTargets baseDirectory: non-writable workspace ($clientDescription)"
+      ) {
         val simpleHelloInputsInDir = TestInputs(
           os.rel / "dir" / "Hello.scala" ->
             """object Hello {

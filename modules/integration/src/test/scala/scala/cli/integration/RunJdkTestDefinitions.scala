@@ -10,12 +10,12 @@ trait RunJdkTestDefinitions { this: RunTestDefinitions =>
     actualScalaVersion.startsWith("3") && actualScalaVersion.split('.').drop(1).head.toInt >= 5
 
   for {
-    javaVersion <- isScala38OrNewer -> TestUtil.isJvmCli match {
+    javaVersion <- loopJavaVersions(isScala38OrNewer -> TestUtil.isJvmCli match {
       case (false, true) =>
         Constants.allJavaVersions.filter(_ >= Constants.minimumLauncherJavaVersion)
       case (true, _) => Constants.allJavaVersions.filter(_ >= Constants.defaultJvmVersion)
       case _         => Constants.allJavaVersions
-    }
+    })
     jvmId = TestUtil.jvmId(javaVersion)
     useScalaInstallationWrapper <-
       if (canUseScalaInstallationWrapper) Seq(false, true) else Seq(false)
@@ -61,7 +61,12 @@ trait RunJdkTestDefinitions { this: RunTestDefinitions =>
       }
     }
 
-    test(s"hello world with $launcherString and --jvm $javaVersion") {
+    test {
+      val name = s"hello world with $launcherString and --jvm $javaVersion"
+      if useScalaInstallationWrapper && javaVersion == Constants.defaultJvmVersion then
+        name.windowsSanity
+      else munit.TestOptions(name)
+    } {
       TestUtil.retryOnCi() {
         val expectedMessage = "Hello, world!"
         TestInputs(

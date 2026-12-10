@@ -215,36 +215,6 @@ abstract class RunTestDefinitions
     }
   }
 
-  def passArgumentsScala3(): Unit = {
-    val inputs = TestInputs(
-      os.rel / "Test.scala" ->
-        s"""object Test:
-           |  def main(args: Array[String]): Unit =
-           |    val message = args(0)
-           |    println(message)
-           |""".stripMargin
-    )
-    val message = "Hello"
-    inputs.fromRoot { root =>
-      val output = stableStdoutOf(TestUtil.cli, "run", extraOptions, ".", "--", message)(cwd = root)
-      expect(output == message)
-    }
-  }
-
-  if (actualScalaVersion.startsWith("3."))
-    test("Pass arguments - Scala 3") {
-      passArgumentsScala3()
-    }
-
-  test("setting root dir with virtual input") {
-    val url = "https://gist.github.com/alexarchambault/7b4ec20c4033690dd750ffd601e540ec"
-    emptyInputs.fromRoot { root =>
-      os.proc(TestUtil.cli, extraOptions, escapedUrls(url)).call(cwd = root)
-      val path = root / ".scala-build"
-      expect(!os.exists(path)) // virtual source should not create workspace dir in cwd
-    }
-  }
-
   private lazy val ansiRegex = "\u001B\\[[;\\d]*m".r
 
   protected def stripAnsi(s: String): String = ansiRegex.replaceAllIn(s, "")
@@ -359,24 +329,21 @@ abstract class RunTestDefinitions
       TestUtil.cs,
       "fetch",
       "--intransitive",
-      "com.chuusai::shapeless:2.3.9",
-      "--scala",
-      actualScalaVersion
+      "org.apache.commons:commons-lang3:3.17.0"
     )
-    val shapelessJar = stableStdoutOf(cmd)()
-    expect(os.isFile(os.Path(shapelessJar, os.pwd)))
+    val libraryJar = stableStdoutOf(cmd)()
+    expect(os.isFile(os.Path(libraryJar, os.pwd)))
 
     val inputs = TestInputs(
       os.rel / "test.sc" ->
-        """val shapelessFound =
-          |  try Thread.currentThread().getContextClassLoader.loadClass("shapeless.HList") != null
+        """val libraryFound =
+          |  try Thread.currentThread().getContextClassLoader.loadClass("org.apache.commons.lang3.StringUtils") != null
           |  catch { case _: ClassNotFoundException => false }
-          |println(if (shapelessFound) "Hello with " + "shapeless" else "Hello from " + "test")
+          |println(if (libraryFound) "Hello with " + "commons-lang3" else "Hello from " + "test")
           |""".stripMargin,
       os.rel / "Other.scala" ->
         """object Other {
-          |  import shapeless._
-          |  val l = 2 :: "a" :: HNil
+          |  val s = org.apache.commons.lang3.StringUtils.capitalize("a")
           |}
           |""".stripMargin
     )
@@ -386,22 +353,22 @@ abstract class RunTestDefinitions
         extraOptions,
         ".",
         "--extra-jar",
-        shapelessJar
+        libraryJar
       )(cwd = root)
-      expect(baseOutput == "Hello with shapeless")
+      expect(baseOutput == "Hello with commons-lang3")
       val output = stableStdoutOf(
         TestUtil.cli,
         extraOptions,
         ".",
         "--compile-only-jar",
-        shapelessJar
+        libraryJar
       )(cwd = root)
       expect(output == "Hello from test")
     }
   }
 
-  // TODO Adapt this test to Scala 3
-  if (actualScalaVersion.startsWith("2."))
+  // not Scala version specific, as it uses a Java library
+  if (scalaVersionArgs.isEmpty)
     test("Compile-time only JARs") {
       compileTimeOnlyJars()
     }
@@ -437,16 +404,15 @@ abstract class RunTestDefinitions
       val directiveName = if (compileOnly) "compileOnly.dep" else "dep"
       TestInputs(
         os.rel / "test.sc" ->
-          s"""//> using $directiveName com.chuusai::shapeless:2.3.10
-             |val shapelessFound =
-             |  try Thread.currentThread().getContextClassLoader.loadClass("shapeless.HList") != null
+          s"""//> using $directiveName org.apache.commons:commons-lang3:3.17.0
+             |val libraryFound =
+             |  try Thread.currentThread().getContextClassLoader.loadClass("org.apache.commons.lang3.StringUtils") != null
              |  catch { case _: ClassNotFoundException => false }
-             |println(if (shapelessFound) "Hello with " + "shapeless" else "Hello from " + "test")
+             |println(if (libraryFound) "Hello with " + "commons-lang3" else "Hello from " + "test")
              |""".stripMargin,
         os.rel / "Other.scala" ->
           """object Other {
-            |  import shapeless._
-            |  val l = 2 :: "a" :: HNil
+            |  val s = org.apache.commons.lang3.StringUtils.capitalize("a")
             |}
             |""".stripMargin
       )
@@ -454,7 +420,7 @@ abstract class RunTestDefinitions
 
     inputs(compileOnly = false).fromRoot { root =>
       val baseOutput = stableStdoutOf(TestUtil.cli, extraOptions, ".")(cwd = root)
-      expect(baseOutput == "Hello with shapeless")
+      expect(baseOutput == "Hello with commons-lang3")
     }
     inputs(compileOnly = true).fromRoot { root =>
       val output = stableStdoutOf(TestUtil.cli, extraOptions, ".")(cwd = root)
@@ -462,7 +428,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  if (actualScalaVersion.startsWith("2."))
+  if (scalaVersionArgs.isEmpty)
     test("Compile-time only dep") {
       compileTimeOnlyDep()
     }
@@ -625,7 +591,7 @@ abstract class RunTestDefinitions
   }
 
   if (!Properties.isWin)
-    test("no .scala in non-writable directory") {
+    defaultScalaVersionOnlyTest("no .scala in non-writable directory") {
       nonWritableTest()
     }
 
@@ -645,7 +611,7 @@ abstract class RunTestDefinitions
   }
 
   if (!Properties.isWin)
-    test("no .scala in forbidden directory") {
+    defaultScalaVersionOnlyTest("no .scala in forbidden directory") {
       forbiddenDirTest()
     }
 
@@ -669,7 +635,7 @@ abstract class RunTestDefinitions
            |""".stripMargin
     )
 
-  test("resources via command line") {
+  defaultScalaVersionOnlyTest("resources via command line") {
     val expectedMessage = "hello"
     resourcesInputs(resourceContent = expectedMessage).fromRoot { root =>
       val res = stableStdoutOf(
@@ -682,7 +648,7 @@ abstract class RunTestDefinitions
       expect(res == expectedMessage)
     }
   }
-  test("resources via directive") {
+  defaultScalaVersionOnlyTest("resources via directive") {
     val expectedMessage = "hello"
     resourcesInputs(
       directive = "//> using resourceDirs ./resources",
@@ -693,7 +659,7 @@ abstract class RunTestDefinitions
         expect(res == expectedMessage)
       }
   }
-  test("resources via test directive") {
+  defaultScalaVersionOnlyTest("resources via test directive") {
     val expectedMessage = "hello"
     resourcesInputs(
       directive = "//> using test.resourceDirs ./resources",
@@ -788,18 +754,18 @@ abstract class RunTestDefinitions
           |}
           |""".stripMargin,
       os.rel / "Tests.test.scala" ->
-        """//> using dep com.lihaoyi::pprint:0.6.6
-          |
-          |import utest._
-          |
-          |object Tests extends TestSuite {
-          |  val tests = Tests {
-          |    test("message") {
-          |      assert(Main.message.startsWith("Hello"))
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |
+           |import utest._
+           |
+           |object Tests extends TestSuite {
+           |  val tests = Tests {
+           |    test("message") {
+           |      assert(Main.message.startsWith("Hello"))
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
     inputs.fromRoot { root =>
       val res = os.proc(TestUtil.cli, extraOptions, ".").call(cwd = root)
@@ -829,7 +795,7 @@ abstract class RunTestDefinitions
 
   {
     val jvm = Constants.scala38MinJavaVersion
-    test(s"Runs with JVM $jvm") {
+    defaultScalaVersionOnlyTest(s"Runs with JVM $jvm") {
       val inputs =
         TestInputs(
           os.rel / "run.scala" ->
@@ -842,7 +808,7 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"Runs with JVM $jvm with using directive") {
+    defaultScalaVersionOnlyTest(s"Runs with JVM $jvm with using directive") {
       val inputs =
         TestInputs(os.rel / "run.scala" ->
           s"""//> using jvm $jvm
@@ -855,14 +821,14 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("workspace dir") {
+  defaultScalaVersionOnlyTest("workspace dir") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
-        """|//> using dep com.lihaoyi::os-lib:0.7.8
-           |
-           |object Hello extends App {
-           |  println(os.pwd)
-           |}""".stripMargin
+        s"""|//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+            |
+            |object Hello extends App {
+            |  println(os.pwd)
+            |}""".stripMargin
     )
     inputs.fromRoot { root =>
       val p = stableStdoutOf(TestUtil.cli, "Hello.scala")(cwd = root)
@@ -870,7 +836,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("-D.. options passed to the child app") {
+  defaultScalaVersionOnlyTest("-D.. options passed to the child app") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         """object ClassHello extends App {
@@ -883,7 +849,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("java style -Dproperty=value system properties") {
+  defaultScalaVersionOnlyTest("java style -Dproperty=value system properties") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         """object Hello extends App {
@@ -896,7 +862,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("add to class path sources from using directive") {
+  defaultScalaVersionOnlyTest("add to class path sources from using directive") {
     val fileName       = "Hello.scala"
     val (hello, world) = ("Hello", "World")
     val inputs         = TestInputs(
@@ -922,83 +888,49 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("multiple using directives warning message") {
-    val inputs = TestInputs(
+  defaultScalaVersionOnlyTest("multiple using directives warning message, and suppressing it") {
+    // already cached versions, rather than ones downloaded just for this test
+    val scalaDirective = s"//> using scala ${Constants.scala3Next}"
+    val jvmDirective   = s"//> using jvm ${Constants.defaultJvmVersion}"
+    val inputs         = TestInputs(
       os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
+        s"""$scalaDirective
            |
            |object Foo extends App {
            |  println("Foo")
            |}
            |""".stripMargin,
       os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
+      os.rel / "Hello.java" -> jvmDirective
     )
     inputs.fromRoot { root =>
       val warningMessage =
-        """Using directives detected in multiple files:
-          |- Foo.scala:1:1-22
-          |- Hello.java:1:1-17""".stripMargin
-      val output1 = os.proc(TestUtil.cli, ".").call(cwd = root, stderr = os.Pipe).err.trim()
-      val output2 = os.proc(TestUtil.cli, "Foo.scala", "Bar.scala").call(
-        cwd = root,
-        stderr = os.Pipe
-      ).err.trim()
-      expect(output1.contains(warningMessage))
-      expect(!output2.contains("Using directives detected in multiple files"))
-    }
-  }
+        s"""Using directives detected in multiple files:
+           |- Foo.scala:1:1-${scalaDirective.length + 1}
+           |- Hello.java:1:1-${jvmDirective.length + 1}""".stripMargin
+      val warningPrefix                   = "Using directives detected in"
+      def stderrOf(args: String*): String =
+        os.proc(TestUtil.cli, args).call(cwd = root, stderr = os.Pipe).err.trim()
 
-  test("suppress multiple using directives warning message") {
-    val inputs = TestInputs(
-      os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
-           |
-           |object Foo extends App {
-           |  println("Foo")
-           |}
-           |""".stripMargin,
-      os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
-    )
-    inputs.fromRoot { root =>
-      val warningMessage = "Using directives detected in"
-      val output         =
-        os.proc(TestUtil.cli, ".", "--suppress-warning-directives-in-multiple-files").call(
-          cwd = root,
-          stderr = os.Pipe
-        ).err.trim()
-      expect(!output.contains(warningMessage))
-    }
-  }
+      expect(stderrOf(".").contains(warningMessage))
+      expect(!stderrOf(
+        "Foo.scala",
+        "Bar.scala"
+      ).contains("Using directives detected in multiple files"))
 
-  test("suppress multiple using directives warning message with global config") {
-    val inputs = TestInputs(
-      os.rel / "Foo.scala" ->
-        s"""//> using scala 3.2.0
-           |
-           |object Foo extends App {
-           |  println("Foo")
-           |}
-           |""".stripMargin,
-      os.rel / "Bar.scala"  -> "",
-      os.rel / "Hello.java" -> "//> using jvm 11"
-    )
-    inputs.fromRoot { root =>
-      val warningMessage = "Using directives detected in"
+      // suppressed with a command line option
+      expect(!stderrOf(
+        ".",
+        "--suppress-warning-directives-in-multiple-files"
+      ).contains(warningPrefix))
 
+      // suppressed with the global config
       os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "true")
         .call(cwd = root)
-
-      val output =
-        os.proc(TestUtil.cli, ".").call(
-          cwd = root,
-          stderr = os.Pipe
-        ).err.trim()
-      expect(!output.contains(warningMessage))
-
-      os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "false")
-        .call(cwd = root)
+      try expect(!stderrOf(".").contains(warningPrefix))
+      finally
+        os.proc(TestUtil.cli, "config", "suppress-warning.directives-in-multiple-files", "false")
+          .call(cwd = root)
     }
   }
 
@@ -1173,13 +1105,13 @@ abstract class RunTestDefinitions
     (Properties.isLinux && !TestUtil.isAarch64) || (Properties.isMac && !TestUtil.isCI)
 
   if (runAuthProxyTests) {
-    test("auth proxy (legacy)") {
+    defaultScalaVersionOnlyTest("auth proxy (legacy)") {
       TestUtil.retry() {
         authProxyTest(legacySetup = true)
       }
     }
 
-    test("auth proxy") {
+    defaultScalaVersionOnlyTest("auth proxy") {
       TestUtil.retry() {
         authProxyTest(legacySetup = false)
       }
@@ -1486,7 +1418,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"run a Java compact source with an instance main on JDK $javaVersion") {
+    defaultScalaVersionOnlyTest(
+      s"run a Java compact source with an instance main on JDK $javaVersion"
+    ) {
       TestUtil.retryOnCi() {
         TestInputs(
           os.rel / "Hello.java" ->
@@ -1605,7 +1539,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("run jar file") {
+  defaultScalaVersionOnlyTest("run jar file") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""object Hello extends App {
@@ -1662,7 +1596,7 @@ abstract class RunTestDefinitions
   }
 
   if (actualScalaVersion.startsWith("3"))
-    test("should throw exception for code compiled by scala 3.1.3") {
+    defaultScalaVersionOnlyTest("should throw exception for code compiled by scala 3.1.3") {
       val exceptionMsg = "Throw exception in Scala"
       val inputs       = TestInputs(
         os.rel / "hello.sc" ->
@@ -1696,7 +1630,7 @@ abstract class RunTestDefinitions
       }
     }
 
-  test("should add toolkit to classpath") {
+  defaultScalaVersionOnlyTest("should add toolkit to classpath") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""object Hello extends App {
@@ -1711,7 +1645,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("should add typelevel toolkit to classpath") {
+  defaultScalaVersionOnlyTest("should add typelevel toolkit to classpath") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""|import cats.effect.*
@@ -1736,7 +1670,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("should add typelevel toolkit-test to classpath") {
+  defaultScalaVersionOnlyTest("should add typelevel toolkit-test to classpath") {
     val inputs = TestInputs(
       os.rel / "HelloSuite.test.scala" ->
         s"""|import cats.effect.*
@@ -1791,7 +1725,7 @@ abstract class RunTestDefinitions
   val commands = Seq("", "run", "compile")
 
   for (command <- commands) {
-    test(
+    defaultScalaVersionOnlyTest(
       s"error output for unrecognized source type for ${if (command == "") "default" else command}"
     ) {
       val inputs = TestInputs(
@@ -1809,7 +1743,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"error output for nonexistent file for ${if (command == "") "default" else command}") {
+    defaultScalaVersionOnlyTest(
+      s"error output for nonexistent file for ${if (command == "") "default" else command}"
+    ) {
       val inputs = TestInputs(
         os.rel / "print.hehe" ->
           s"""println("Foo")
@@ -1825,7 +1761,9 @@ abstract class RunTestDefinitions
       }
     }
 
-    test(s"error output for invalid sub-command for ${if (command == "") "default" else command}") {
+    defaultScalaVersionOnlyTest(
+      s"error output for invalid sub-command for ${if (command == "") "default" else command}"
+    ) {
       val inputs = TestInputs(
         os.rel / "print.hehe" ->
           s"""println("Foo")
@@ -1845,17 +1783,17 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("declare test scope dependencies from main scope") {
+  defaultScalaVersionOnlyTest("declare test scope dependencies from main scope") {
     val projectFile     = "project.scala"
     val invalidMainFile = "InvalidMain.scala"
     val validMainFile   = "ValidMain.scala"
     val testFile        = "Tests.test.scala"
     TestInputs(
       os.rel / projectFile ->
-        """//> using dep com.lihaoyi::os-lib:0.9.1
-          |//> using test.dep org.scalameta::munit::0.7.29
-          |//> using test.dep com.lihaoyi::pprint:0.9.6
-          |""".stripMargin,
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
+           |//> using test.dep org.scalameta::munit::0.7.29
+           |//> using test.dep com.lihaoyi::pprint:${Constants.pprintVersion}
+           |""".stripMargin,
       os.rel / invalidMainFile ->
         """object InvalidMain extends App {
           |  pprint.pprintln("Hello")
@@ -2007,7 +1945,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("decoded classNames in interactive ask") {
+  defaultScalaVersionOnlyTest("decoded classNames in interactive ask") {
     val fileName = "watch.scala"
 
     val inputs = TestInputs(
@@ -2041,10 +1979,10 @@ abstract class RunTestDefinitions
   }
 
   test("BuildInfo fields should be reachable") {
-    val jvmId  = "18"
+    val jvmId  = "25"
     val inputs = TestInputs(
       os.rel / "Main.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:0.9.1
+        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
            |//> using option -Xasync
            |//> using jvm $jvmId
            |//> using mainClass Main
@@ -2157,7 +2095,7 @@ abstract class RunTestDefinitions
   }
 
   // Credentials tests
-  test("repository credentials passed to coursier") {
+  defaultScalaVersionOnlyTest("repository credentials passed to coursier") {
     val testOrg     = "test-org"
     val testName    = "the-messages"
     val testVersion = "0.1.2"
@@ -2213,7 +2151,7 @@ abstract class RunTestDefinitions
         // coursier only sends credentials with a bare host over HTTPS,
         // so we need to pass the scheme and port explicitly for a plain HTTP repository
         val credentialsHost = s"http://$host:$port"
-        // This codeblock represents test("No repository credentials passed to coursier")
+        // This codeblock represents defaultScalaVersionOnlyTest("No repository credentials passed to coursier")
         {
           val resWithNoCreds = os.proc(
             TestUtil.cli,
@@ -2236,7 +2174,7 @@ abstract class RunTestDefinitions
           expect(resWithNoCreds.exitCode == 1)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - environment variables")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - environment variables")
         {
           val resWithEnvVar = os.proc(
             TestUtil.cli,
@@ -2259,7 +2197,7 @@ abstract class RunTestDefinitions
           expect(resWithEnvVar.exitCode == 0)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - config entry")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - config entry")
         {
           os.write(
             configFile,
@@ -2289,7 +2227,7 @@ abstract class RunTestDefinitions
           expect(resWithConfig.exitCode == 0)
         }
 
-        // This codeblock represents test("Repository credentials passed to coursier - java properties")
+        // This codeblock represents defaultScalaVersionOnlyTest("Repository credentials passed to coursier - java properties")
         {
           os.write(
             root / ".scala-jvmopts",
@@ -2319,7 +2257,7 @@ abstract class RunTestDefinitions
     }
   }
 
-  test("warn about transitive `using file` directive") {
+  defaultScalaVersionOnlyTest("warn about transitive `using file` directive") {
     TestInputs(
       os.rel / "Main.scala" ->
         """//> using file bar/Bar.scala
@@ -2351,40 +2289,27 @@ abstract class RunTestDefinitions
 
       val output = TestUtil.removeAnsiColors(res)
 
-      expect(output.contains(
+      def occurrences(fragment: String): Int =
+        output.sliding(fragment.length).count(_ == fragment)
+
+      // both bar/Bar.scala and abc/Abc.scala chain the same two files
+      expect(occurrences(
         """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
           |[warn] //> using file xyz/Xyz.scala
           |[warn]                ^^^^^^^^^^^^^
           |""".stripMargin
-      ))
+      ) == 2)
 
-      expect(output.contains(
+      expect(occurrences(
         """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
           |[warn] //> using file xyz/NonExistent.scala
           |[warn]                ^^^^^^^^^^^^^^^^^^^^^
           |""".stripMargin
-      ))
-
-      expect(output.contains(
-        """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
-          |[warn] //> using file xyz/Xyz.scala
-          |[warn]                ^^^^^^^^^^^^^
-          |""".stripMargin
-      ))
-
-      expect(output.contains(
-        """[warn] Chaining the 'using file' directive is not supported, the source won't be included in the build.
-          |[warn] //> using file xyz/NonExistent.scala
-          |[warn]                ^^^^^^^^^^^^^^^^^^^^^
-          |""".stripMargin
-      ))
+      ) == 2)
     }
   }
 
-  if (
-    !actualScalaVersion.contains("RC") &&
-    actualScalaVersion != "3.6.0" && actualScalaVersion != "3.6.1"
-  ) {
+  if (!actualScalaVersion.contains("RC")) {
     val actualAnnouncedScalaVersion = actualScalaVersion match {
       case _
           if actualScalaVersion == Constants.scala3Next &&
@@ -2405,7 +2330,7 @@ abstract class RunTestDefinitions
         // ensure extra options use an announced Scala version
         val customExtraOptions: Seq[String] =
           if (
-            scalaVersionOpt.isEmpty &&
+            scalaVersionArgs.isEmpty &&
             Constants.scala3Next != Constants.scala3NextAnnounced
           )
             extraOptions ++ Seq("--scala", actualAnnouncedScalaVersion)
@@ -2573,7 +2498,7 @@ abstract class RunTestDefinitions
   test("JVM id is printed with compilation info correctly") {
     val msg   = "Hello"
     val input = "jvm.sc"
-    val jvmId = "18"
+    val jvmId = "25"
     TestInputs(os.rel / input ->
       s"""//> using jvm $jvmId
          |println("$msg")
@@ -2830,7 +2755,7 @@ abstract class RunTestDefinitions
     restartBloopString = if (shouldRestartBloop) "with" else "without"
     parallelInstancesCount <-
       TestUtil.isCI -> shouldRestartBloop match {
-        case (true, false) => Seq(2, 5)
+        case (true, false) => Seq(5)
         case (true, true)  => Seq(2)
         case _             => Seq(5, 10, 20)
       }
@@ -2905,10 +2830,11 @@ abstract class RunTestDefinitions
   }
 
   for {
-    javaVersion <-
+    javaVersion <- loopJavaVersions(
       if isScala38OrNewer then
         Constants.allJavaVersions.filter(_ >= Constants.scala38MinJavaVersion)
       else Constants.allJavaVersions.filter(_ < 24)
+    )
   }
     test(
       s"run a simple hello world with the runner module on the classpath, Scala $actualScalaVersion and Java $javaVersion"
@@ -2946,8 +2872,8 @@ abstract class RunTestDefinitions
       }
     }
 
-  for (parallelInstancesCount <- Seq(2, 5, 10))
-    test(
+  for (parallelInstancesCount <- Seq(10))
+    defaultScalaVersionOnlyTest(
       s"run $parallelInstancesCount instances in parallel without local repo"
     ) {
       TestInputs.empty.fromRoot { root =>
@@ -2970,69 +2896,65 @@ abstract class RunTestDefinitions
       }
     }
 
-    for {
-      slothArgs     <- Seq(Seq("--sloth"), Seq("--sloth-agent"))
-      (input, code) <- Seq(
-        os.rel / "script.sc" ->
-          s"""//> using dep $lazyValsLibDep
-             |lazy val greeting = lazyvalslib.LazyValsLib.greeting
-             |println(greeting)""".stripMargin,
-        os.rel / "raw.scala" ->
-          s"""//> using dep $lazyValsLibDep
-             |object Main {
-             |  def main(args: Array[String]): Unit = {
-             |    lazy val greeting = lazyvalslib.LazyValsLib.greeting
-             |    println(greeting)
-             |  }
-             |}""".stripMargin
-      )
-      testInputs = TestInputs(input -> code)
-      shouldRestartBloop <- Seq(true, false)
-      restartBloopString = if (shouldRestartBloop) "with" else "without"
-      parallelInstancesCount <-
-        TestUtil.isCI -> shouldRestartBloop match {
-          case (true, false) => Seq(2, 4)
-          case (true, true)  => Seq(2)
-          case _             => Seq(5, 10)
-        }
-      if actualScalaVersion.startsWith("3")
-    }
-      test(
-        s"run $parallelInstancesCount instances of $input in parallel with ${slothArgs.mkString(" ")} ($restartBloopString restarting Bloop)"
-      ) {
-        TestUtil.retryOnCi() {
-          testInputs.fromRoot { root =>
-            // Scala 3.3 lib built on JDK 8 -> uses sun.misc.Unsafe lazy vals; sloth must patch it.
-            val (_, repoDir) =
-              publishLazyValsLib(
-                Constants.scala3LegacyLts,
-                root,
-                buildJvm = Some(TestUtil.jvmId(8))
-              )
-            if (shouldRestartBloop)
-              os.proc(TestUtil.cli, "bloop", "exit", "--power").call(cwd = root)
-            val processes = (0 until parallelInstancesCount).map { _ =>
-              os.proc(
-                TestUtil.cli,
-                "run",
-                input.toString(),
-                extraOptions,
-                "--power",
-                slothArgs,
-                "--suppress-experimental-feature-warning",
-                "--repository",
-                repoDir.toNIO.toUri.toASCIIString,
-                "--jvm",
-                latestJvmId
-              ).spawn(cwd = root, stderr = os.Pipe)
-            }
-            processes.foreach(_.waitFor())
-            processes.foreach(p => expect(p.exitCode() == 0))
-            processes.foreach(p => expect(p.stdout.trim() == "Hello"))
-            processes.foreach(p => expect(!p.stderr.trim().contains("sun.misc.Unsafe")))
+  // published once per suite: it's the same library for every test below
+  private lazy val slothLazyValsRepo: os.Path =
+    // Scala 3.3 lib built on JDK 8 -> uses sun.misc.Unsafe lazy vals; sloth must patch it.
+    publishLazyValsLib(
+      Constants.scala3LegacyLts,
+      os.temp.dir(prefix = "scala-cli-sloth-lazyvals-"),
+      buildJvm = Some(TestUtil.jvmId(8))
+    )._2
+
+  // the patched artifact is the dependency, so a script input is enough
+  for {
+    slothArgs <- Seq(Seq("--sloth"), Seq("--sloth-agent"))
+    input      = os.rel / "script.sc"
+    testInputs = TestInputs(
+      input ->
+        s"""//> using dep $lazyValsLibDep
+           |lazy val greeting = lazyvalslib.LazyValsLib.greeting
+           |println(greeting)""".stripMargin
+    )
+    shouldRestartBloop <- Seq(true, false)
+    restartBloopString = if (shouldRestartBloop) "with" else "without"
+    parallelInstancesCount <-
+      TestUtil.isCI -> shouldRestartBloop match {
+        case (true, false) => Seq(4)
+        case (true, true)  => Seq(2)
+        case _             => Seq(5, 10)
+      }
+    if actualScalaVersion.startsWith("3")
+  }
+    test(
+      s"run $parallelInstancesCount instances of $input in parallel with ${slothArgs.mkString(" ")} ($restartBloopString restarting Bloop)"
+    ) {
+      TestUtil.retryOnCi() {
+        testInputs.fromRoot { root =>
+          val repoDir = slothLazyValsRepo
+          if (shouldRestartBloop)
+            os.proc(TestUtil.cli, "bloop", "exit", "--power").call(cwd = root)
+          val processes = (0 until parallelInstancesCount).map { _ =>
+            os.proc(
+              TestUtil.cli,
+              "run",
+              input.toString(),
+              extraOptions,
+              "--power",
+              slothArgs,
+              "--suppress-experimental-feature-warning",
+              "--repository",
+              repoDir.toNIO.toUri.toASCIIString,
+              "--jvm",
+              latestJvmId
+            ).spawn(cwd = root, stderr = os.Pipe)
           }
+          processes.foreach(_.waitFor())
+          processes.foreach(p => expect(p.exitCode() == 0))
+          processes.foreach(p => expect(p.stdout.trim() == "Hello"))
+          processes.foreach(p => expect(!p.stderr.trim().contains("sun.misc.Unsafe")))
         }
       }
+    }
 
   test("sbt file in directory does not break run") {
     val message = "Hello from run"

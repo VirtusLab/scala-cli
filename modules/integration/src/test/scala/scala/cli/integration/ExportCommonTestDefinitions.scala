@@ -12,7 +12,8 @@ trait ExportCommonTestDefinitions { this: ScalaCliSuite & TestScalaVersionArgs =
 
   protected def commonTestDescriptionSuffix: String = ""
 
-  protected def runExportTests: Boolean           = Properties.isMac
+  // export tests run real sbt / Mill / Maven builds, so on CI they are only enabled in one job
+  protected def runExportTests: Boolean           = Properties.isMac || TestUtil.exportTestsEnabled
   protected def runScalaJsExportTest: Boolean     = runExportTests
   protected def runScalaNativeExportTest: Boolean = runExportTests
   protected def exportCommand(args: String*): os.proc
