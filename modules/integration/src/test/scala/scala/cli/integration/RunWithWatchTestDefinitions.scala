@@ -332,12 +332,12 @@ trait RunWithWatchTestDefinitions { this: RunTestDefinitions =>
     val fileName = "watch.scala"
     TestInputs(
       os.rel / fileName ->
-        """//> using dep org.scalameta::munit::0.7.29
-          |
-          |class MyTests extends munit.FunSuite {
-          |    test("is true true") { assert(true) }
-          |}
-          |""".stripMargin
+        s"""//> using dep org.scalameta::munit::${Constants.munitVersion}
+           |
+           |class MyTests extends munit.FunSuite {
+           |    test("is true true") { assert(true) }
+           |}
+           |""".stripMargin
     ).fromRoot { root =>
       TestUtil.withProcessWatching(
         proc = os.proc(TestUtil.cli, "test", "-w", "watch.scala")

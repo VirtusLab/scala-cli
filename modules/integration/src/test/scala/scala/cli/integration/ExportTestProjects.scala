@@ -249,7 +249,7 @@ object ExportTestProjects {
   def testFrameworkTest(scalaVersion: String): TestInputs = {
     val testFile =
       s"""//> using scala $scalaVersion
-         |//> using dep com.lihaoyi::utest:0.7.10
+         |//> using dep com.lihaoyi::utest:${Constants.utestVersion}
          |//> using test-framework utest.runner.Framework
          |
          |import utest._

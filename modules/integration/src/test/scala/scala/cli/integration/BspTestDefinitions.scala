@@ -699,17 +699,17 @@ abstract class BspTestDefinitions extends ScalaCliSuite
            |}
            |""".stripMargin,
       os.rel / "MyTests.test.scala" ->
-        """//> using dep com.lihaoyi::utest::0.7.10
-          |import utest._
-          |
-          |object MyTests extends TestSuite {
-          |  val tests = Tests {
-          |    test("foo") {
-          |      assert(Messages.msg == "Hello")
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::utest::${Constants.utestVersion}
+           |import utest._
+           |
+           |object MyTests extends TestSuite {
+           |  val tests = Tests {
+           |    test("foo") {
+           |      assert(Messages.msg == "Hello")
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
 
     val actualScalaMajorVersion = actualScalaVersion.split("\\.")
@@ -751,7 +751,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               uri.drop(idx + 1)
             }
 
-          expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"utest_$actualScalaMajorVersion-${Constants.utestVersion}")
+          ))
           expect(foundDepSources.exists(
             _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
           ))
@@ -792,7 +794,9 @@ abstract class BspTestDefinitions extends ScalaCliSuite
               uri.drop(idx + 1)
             }
 
-          expect(foundDepSources.exists(_.startsWith(s"utest_$actualScalaMajorVersion-0.7.10")))
+          expect(foundDepSources.exists(
+            _.startsWith(s"utest_$actualScalaMajorVersion-${Constants.utestVersion}")
+          ))
           expect(!foundDepSources.exists(
             _.startsWith(s"os-lib_$actualScalaMajorVersion-${Constants.osLibVersion}")
           ))
@@ -1642,18 +1646,51 @@ abstract class BspTestDefinitions extends ScalaCliSuite
       }
     }
 
+  /** The library jar and the sources jar used by [[testSourceJars]]: the same in every test, so
+    * they're packaged once per suite and copied.
+    */
+  private lazy val sourceJarsFixture: os.Path = {
+    val dir        = os.temp.dir(prefix = "scala-cli-bsp-source-jars-")
+    val jarSources = os.rel / "jarStuff"
+    os.write(
+      dir / jarSources / "Message.scala",
+      "case class Message(value: String)",
+      createFolders = true
+    )
+    os.proc(
+      TestUtil.cli,
+      "--power",
+      "package",
+      jarSources,
+      "--library",
+      "-o",
+      "Message.jar",
+      extraOptions
+    )
+      .call(cwd = dir)
+    os.proc(
+      TestUtil.cli,
+      "--power",
+      "package",
+      jarSources,
+      "--with-sources",
+      "-o",
+      "Message-sources.jar",
+      extraOptions
+    )
+      .call(cwd = dir)
+    dir
+  }
+
   def testSourceJars(
     directives: String = "//> using jar Message.jar",
     getBspOptions: os.RelPath => List[String] = _ => List.empty,
     checkTestTarget: Boolean = false
   ): Unit = {
-    val jarSources    = os.rel / "jarStuff"
     val mainSources   = os.rel / "src"
-    val jarPath       = mainSources / "Message.jar"
     val sourceJarPath = mainSources / "Message-sources.jar"
     val inputs        = TestInputs(
-      jarSources / "Message.scala" -> "case class Message(value: String)",
-      mainSources / "Main.scala"   ->
+      mainSources / "Main.scala" ->
         s"""$directives
            |object Main extends App {
            |  println(Message("Hello").value)
@@ -1661,30 +1698,8 @@ abstract class BspTestDefinitions extends ScalaCliSuite
            |""".stripMargin
     )
     inputs.fromRoot { root =>
-      // package the library jar
-      os.proc(
-        TestUtil.cli,
-        "--power",
-        "package",
-        jarSources,
-        "--library",
-        "-o",
-        jarPath,
-        extraOptions
-      )
-        .call(cwd = root)
-      // package the sources jar
-      os.proc(
-        TestUtil.cli,
-        "--power",
-        "package",
-        jarSources,
-        "--with-sources",
-        "-o",
-        sourceJarPath,
-        extraOptions
-      )
-        .call(cwd = root)
+      for jar <- Seq("Message.jar", "Message-sources.jar") do
+        os.copy(sourceJarsFixture / jar, root / mainSources / jar)
       withBsp(
         inputs,
         Seq(mainSources.toString),

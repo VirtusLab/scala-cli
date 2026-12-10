@@ -369,37 +369,9 @@ trait RunScalacCompatTestDefinitions {
     }
   }
 
-  test("run main class from a jar even when no explicit inputs are passed") {
-    val expectedOutput = "Hello"
-    TestInputs(
-      os.rel / "Main.scala" -> s"""object Main extends App { println("$expectedOutput") }"""
-    ).fromRoot { (root: os.Path) =>
-      // first, package the code to a jar with a main class
-      val jarPath = os.rel / "Main.jar"
-      os.proc(
-        TestUtil.cli,
-        "--power",
-        "package",
-        ".",
-        "--library",
-        "-o",
-        jarPath,
-        extraOptions
-      ).call(cwd = root)
-
-      // next, run while relying on the jar instead of passing inputs
-      val runRes = stableStdoutOf(
-        TestUtil.cli,
-        "run",
-        "-classpath",
-        jarPath,
-        extraOptions
-      )(cwd = root)
-      expect(runRes == expectedOutput)
-    }
-  }
-
-  test("run main class from a jar in a directory even when no explicit inputs are passed") {
+  test(
+    "run main class from a jar, or a directory with the jar, even when no explicit inputs are passed"
+  ) {
     val expectedOutput = "Hello"
     TestInputs(
       os.rel / "Main.scala" -> s"""object Main extends App { println("$expectedOutput") }"""
@@ -418,15 +390,13 @@ trait RunScalacCompatTestDefinitions {
         extraOptions
       ).call(cwd = root)
 
-      // next, run while relying on the jar instead of passing inputs
-      val runRes = stableStdoutOf(
-        TestUtil.cli,
-        "run",
-        "-cp",
-        jarParentDirectory,
-        extraOptions
-      )(cwd = root)
-      expect(runRes == expectedOutput)
+      // next, run while relying on the jar instead of passing inputs, via the jar itself
+      // or via its directory
+      for classPathArgs <-
+          Seq(Seq("-classpath", jarPath.toString), Seq("-cp", jarParentDirectory.toString))
+      do
+        val runRes = stableStdoutOf(TestUtil.cli, "run", classPathArgs, extraOptions)(cwd = root)
+        expect(runRes == expectedOutput)
     }
   }
 

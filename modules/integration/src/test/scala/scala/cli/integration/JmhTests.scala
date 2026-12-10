@@ -24,6 +24,11 @@ class JmhTests extends ScalaCliSuite with JmhSuite with BspSuite {
       case Some(directive) => directive
     }
   } {
+    // `--jmh` and `//> using jmh` end up in the same build options: sub-commands which don't pass
+    // the flag on in a way of their own (unlike `run` and `setup-ide`) only use the directive
+    def directiveOnlyTest(name: String)(body: => Any)(using munit.Location): Unit =
+      if useDirective.isDefined then test(name)(body)
+
     test(s"run ($testMessage)") {
       // TODO extract running benchmarks to a separate scope, or a separate sub-command
       simpleBenchmarkingInputs(directiveString).fromRoot { root =>
@@ -34,14 +39,14 @@ class JmhTests extends ScalaCliSuite with JmhSuite with BspSuite {
       }
     }
 
-    test(s"compile ($testMessage)") {
+    directiveOnlyTest(s"compile ($testMessage)") {
       simpleBenchmarkingInputs(directiveString).fromRoot { root =>
         os.proc(TestUtil.cli, "compile", "--power", extraOptions, ".", jmhOptions)
           .call(cwd = root)
       }
     }
 
-    test(s"doc ($testMessage)") {
+    directiveOnlyTest(s"doc ($testMessage)") {
       simpleBenchmarkingInputs(directiveString).fromRoot { root =>
         val res = os.proc(TestUtil.cli, "doc", "--power", extraOptions, ".", jmhOptions)
           .call(cwd = root, stderr = os.Pipe)
@@ -57,7 +62,7 @@ class JmhTests extends ScalaCliSuite with JmhSuite with BspSuite {
       }
     }
 
-    test(s"bsp ($testMessage)") {
+    directiveOnlyTest(s"bsp ($testMessage)") {
       withBsp(simpleBenchmarkingInputs(directiveString), Seq(".", "--power") ++ jmhOptions) {
         (_, _, remoteServer) =>
           Future {
@@ -107,7 +112,7 @@ class JmhTests extends ScalaCliSuite with JmhSuite with BspSuite {
       }
     }
 
-    test(s"package ($testMessage)") {
+    directiveOnlyTest(s"package ($testMessage)") {
       // TODO make package with --jmh build an artifact that actually runs benchmarks
       val expectedMessage = "Placeholder main method"
       simpleBenchmarkingInputs(directiveString)
@@ -136,7 +141,7 @@ class JmhTests extends ScalaCliSuite with JmhSuite with BspSuite {
         }
     }
 
-    test(s"export ($testMessage)") {
+    directiveOnlyTest(s"export ($testMessage)") {
       simpleBenchmarkingInputs(directiveString).fromRoot { root =>
         // TODO add proper support for JMH export, we're checking if it doesn't fail the command for now
         os.proc(TestUtil.cli, "export", "--power", extraOptions, ".", jmhOptions)

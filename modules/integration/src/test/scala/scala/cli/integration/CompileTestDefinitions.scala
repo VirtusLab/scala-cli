@@ -34,17 +34,17 @@ abstract class CompileTestDefinitions
 
   val mainAndTestInputs: TestInputs = TestInputs(
     os.rel / "Main.scala" ->
-      """//> using dep com.lihaoyi::utest:0.7.10
-        |
-        |object Main {
-        |  val err = utest.compileError("pprint.log(2)")
-        |  def message = "Hello from " + "tests"
-        |  def main(args: Array[String]): Unit = {
-        |    println(message)
-        |    println(err)
-        |  }
-        |}
-        |""".stripMargin,
+      s"""//> using dep com.lihaoyi::utest:${Constants.utestVersion}
+         |
+         |object Main {
+         |  val err = utest.assertCompileError("pprint.log(2)")
+         |  def message = "Hello from " + "tests"
+         |  def main(args: Array[String]): Unit = {
+         |    println(message)
+         |    println(err)
+         |  }
+         |}
+         |""".stripMargin,
     os.rel / "Tests.test.scala" ->
       s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
          |
@@ -91,64 +91,8 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("with one file per scope, no warning about spread directives should be printed") {
-    TestInputs(
-      os.rel / "Bar.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
-           |
-           |object Bar extends App {
-           |  println(os.pwd)
-           |}
-           |""".stripMargin,
-      os.rel / "Foo.test.scala" ->
-        """//> using dep org.scalameta::munit:0.7.29
-          |
-          |class Foo extends munit.FunSuite {
-          |  test("Hello") {
-          |    assert(true)
-          |  }
-          |}
-          |""".stripMargin
-    ).fromRoot { root =>
-      val warningMessage = "Using directives detected in multiple files"
-      val output         = os.proc(TestUtil.cli, "compile", ".", "--test", extraOptions)
-        .call(cwd = root, stderr = os.Pipe).err.trim()
-      expect(!output.contains(warningMessage))
-    }
-  }
-
-  test("with >1 file per scope, the warning about spread directives should be printed") {
-    TestInputs(
-      os.rel / "Bar.scala" ->
-        s"""//> using dep com.lihaoyi::os-lib:${Constants.osLibVersion}
-           |
-           |object Bar extends App {
-           |  pprint.pprintln(Foo(os.pwd.toString).value)
-           |}
-           |""".stripMargin,
-      os.rel / "Foo.scala" ->
-        s"""//> using dep com.lihaoyi::pprint:${Constants.pprintVersion}
-           |
-           |case class Foo(value: String)
-           |""".stripMargin,
-      os.rel / "Foo.test.scala" ->
-        """//> using dep org.scalameta::munit:0.7.29
-          |
-          |class FooTest extends munit.FunSuite {
-          |  test("Hello") {
-          |    assert(true)
-          |  }
-          |}
-          |""".stripMargin
-    ).fromRoot { root =>
-      val warningMessage = "Using directives detected in multiple files"
-      val output         = os.proc(TestUtil.cli, "compile", ".", "--test", extraOptions)
-        .call(cwd = root, stderr = os.Pipe).err.trim()
-      expect(output.contains(warningMessage))
-    }
-  }
-
-  test(
+  // which files trigger the "directives in multiple files" warning is unit-tested in SourcesTests
+  defaultScalaVersionOnlyTest(
     "having target + using directives in files: no using-directives or .java-not-compiled warnings"
   ) {
     val inputs = TestInputs(
@@ -185,7 +129,7 @@ abstract class CompileTestDefinitions
           |class Foo {}
           |""".stripMargin
     )
-    test("warn about directives in multiple files") {
+    defaultScalaVersionOnlyTest("warn about directives in multiple files") {
       inputs.fromRoot { root =>
         val warningMessage = "Using directives detected in multiple files"
         val output         = os.proc(TestUtil.cli, "--power", "compile", extraOptions, ".")
@@ -271,19 +215,19 @@ abstract class CompileTestDefinitions
           |}
           |""".stripMargin,
       os.rel / "Tests.test.scala" ->
-        """//> using dep com.lihaoyi::utest:0.7.10
-          |
-          |import utest._
-          |
-          |object Tests extends TestSuite {
-          |  val tests = Tests {
-          |    test("message") {
-          |      pprint.log(Main.message)
-          |      assert(Main.message.startsWith("Hello"))
-          |    }
-          |  }
-          |}
-          |""".stripMargin
+        s"""//> using dep com.lihaoyi::utest:${Constants.utestVersion}
+           |
+           |import utest._
+           |
+           |object Tests extends TestSuite {
+           |  val tests = Tests {
+           |    test("message") {
+           |      pprint.log(Main.message)
+           |      assert(Main.message.startsWith("Hello"))
+           |    }
+           |  }
+           |}
+           |""".stripMargin
     )
     inputs.fromRoot { root =>
       val res = os.proc(TestUtil.cli, "compile", "--test", extraOptions, ".")
@@ -565,7 +509,7 @@ abstract class CompileTestDefinitions
            |""".stripMargin,
       os.rel / "TestStuff.test.scala" ->
         s"""//> using jvm $newerJavaJvmId
-           |//> using dep org.scalameta::munit:0.7.29
+           |//> using dep org.scalameta::munit:${Constants.munitVersion}
            |class TestStuff extends munit.FunSuite {
            |  test("the test") {
            |    val javaVer = MainStuff.javaVer
@@ -852,7 +796,8 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("i3389") {
+  // the error for unrecognized directives (with and without values) is unit-tested in SourcesTests
+  defaultScalaVersionOnlyTest("i3389: unrecognized directive error") {
     val filename = "Main.scala"
     val inputs   = TestInputs(
       os.rel / filename ->
@@ -876,32 +821,8 @@ abstract class CompileTestDefinitions
     }
   }
 
-  test("i3389-2") {
-    val filename = "Main.scala"
-    val inputs   = TestInputs(
-      os.rel / filename ->
-        """//> using unrecognised.directive value1 value2
-          |""".stripMargin
-    )
-
-    inputs.fromRoot { root =>
-      val result = os.proc(TestUtil.cli, "compile", ".", extraOptions).call(
-        cwd = root,
-        check = false,
-        mergeErrIntoOut = true
-      )
-      assertEquals(
-        TestUtil.fullStableOutput(result).trim(),
-        s"""|[error] .${File.separatorChar}Main.scala:1:11
-            |[error] Unrecognized directive: unrecognised.directive with values: value1, value2
-            |[error] //> using unrecognised.directive value1 value2
-            |[error]           ^^^^^^^^^^^^^^^^^^^^^^""".stripMargin
-      )
-    }
-  }
-
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-compiles on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-compiles on external file change") {
       val sourceFile   = os.rel / "Main.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(

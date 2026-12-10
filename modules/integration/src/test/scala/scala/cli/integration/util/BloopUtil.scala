@@ -88,15 +88,19 @@ object BloopUtil {
         )
     }
   }
-  def killBloop(): Unit = {
-    val javaProcesses = os.proc("jps", "-l").call().out.text().linesIterator
-    val bloopPidReg   = "(\\d+).*bloop[.]Bloop".r
-    val bloopPids     = javaProcesses.flatMap { l =>
-      l match {
-        case bloopPidReg(pid) => Some(pid.toInt)
-        case _                => None
-      }
-    }.toList
-    bloopPids.foreach(TestUtil.kill)
+
+  /** The PID of the Bloop server listening in `bloopDaemonDir`, if it's running.
+    *
+    * Only that server: other Bloop servers may run on the same machine, e.g. one per integration
+    * test shard on the CI, each in its own Scala CLI home.
+    */
+  def runningBloopPid(bloopDaemonDir: os.Path): Option[Int] = {
+    val pidFile = bloopDaemonDir / "pid"
+    Option.when(os.isFile(pidFile))(os.read(pidFile).trim)
+      .flatMap(_.toIntOption)
+      .filter(pid => ProcessHandle.of(pid.toLong).map(_.isAlive).orElse(false))
   }
+
+  def killBloop(bloopDaemonDir: os.Path): Unit =
+    runningBloopPid(bloopDaemonDir).foreach(TestUtil.kill)
 }

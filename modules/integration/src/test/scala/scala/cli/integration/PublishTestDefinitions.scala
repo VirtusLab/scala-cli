@@ -80,6 +80,12 @@ abstract class PublishTestDefinitions
     .flatMap(n => Seq("", ".md5", ".sha1").map(n + _) :+ (n + ".asc"))
     .map(os.rel / _)
 
+  /** For tests publishing with `--doc=false`: scaladoc is the slowest part of publishing, and the
+    * javadoc jar is checked by "simple".
+    */
+  val expectedArtifactsWithoutDoc: Set[os.RelPath] =
+    expectedArtifacts.filterNot(_.last.contains("-javadoc.jar"))
+
   def expectedSourceEntries(withTestScope: Boolean = false): Set[String] = Set(
     "foo/Hello.scala",
     "foo/Messages.scala"
@@ -525,6 +531,7 @@ abstract class PublishTestDefinitions
         TestUtil.cli,
         "--power",
         "publish",
+        "--doc=false",
         extraOptions,
         signingOptions,
         "project",
@@ -540,32 +547,12 @@ abstract class PublishTestDefinitions
 
       val files0 = files.map(_.relativeTo(TestCase.expectedArtifactsDir)).toSet
 
-      expect((files0 -- expectedArtifacts).isEmpty)
-      expect((expectedArtifacts -- files0).isEmpty)
-      expect(files0 == expectedArtifacts) // just in case…
+      expect((files0 -- expectedArtifactsWithoutDoc).isEmpty)
+      expect((expectedArtifactsWithoutDoc -- files0).isEmpty)
+      expect(files0 == expectedArtifactsWithoutDoc) // just in case…
+      // launching the published artifacts and their sources is checked in "simple"
 
-      val repoArgs =
-        Seq[os.Shellable]("-r", "!central", "-r", (root / "test-repo").toNIO.toUri.toASCIIString)
-      val dep    = s"org.virtuslab.scalacli.test:simple${TestCase.scalaSuffix}:0.2.0-SNAPSHOT"
-      val res    = stableStdoutOf(TestUtil.cs, "launch", repoArgs, dep)(cwd = root)
-      val output = res
-      expect(output == "Hello")
-
-      val sourceJarViaCsStr =
-        stableStdoutOf(
-          TestUtil.cs,
-          "fetch",
-          repoArgs,
-          "--sources",
-          "--intransitive",
-          dep
-        )(cwd = root)
-      val sourceJarViaCs = os.Path(sourceJarViaCsStr, os.pwd)
-      val zf             = new ZipFile(sourceJarViaCs.toIO)
-      val entries        = zf.entries().asScala.toVector.map(_.getName).toSet
-      expect(entries == expectedSourceEntries())
-
-      val signatures = expectedArtifacts.filter(_.last.endsWith(".asc"))
+      val signatures = expectedArtifactsWithoutDoc.filter(_.last.endsWith(".asc"))
       assert(signatures.nonEmpty)
       val verifyProc = os.proc(
         TestUtil.cli,
@@ -621,6 +608,7 @@ abstract class PublishTestDefinitions
           TestUtil.cli,
           "--power",
           "publish",
+          "--doc=false",
           extraOptions,
           "--signer",
           "bc",
@@ -642,35 +630,10 @@ abstract class PublishTestDefinitions
 
         val files0 = files.map(_.relativeTo(TestCase.expectedArtifactsDir)).toSet
 
-        expect((files0 -- expectedArtifacts).isEmpty)
-        expect((expectedArtifacts -- files0).isEmpty)
-        expect(files0 == expectedArtifacts) // just in case…
-
-        val repoArgs =
-          Seq[os.Shellable](
-            "-r",
-            "!central",
-            "-r",
-            (root / "test-repo").toNIO.toUri.toASCIIString
-          )
-        val dep    = s"org.virtuslab.scalacli.test:simple${TestCase.scalaSuffix}:0.2.0-SNAPSHOT"
-        val res    = stableStdoutOf(TestUtil.cs, "launch", repoArgs, dep)(cwd = root)
-        val output = res
-        expect(output == "Hello")
-
-        val sourceJarViaCsStr =
-          stableStdoutOf(
-            TestUtil.cs,
-            "fetch",
-            repoArgs,
-            "--sources",
-            "--intransitive",
-            dep
-          )(cwd = root)
-        val sourceJarViaCs = os.Path(sourceJarViaCsStr, os.pwd)
-        val zf             = new ZipFile(sourceJarViaCs.toIO)
-        val entries        = zf.entries().asScala.toVector.map(_.getName).toSet
-        expect(entries == expectedSourceEntries())
+        expect((files0 -- expectedArtifactsWithoutDoc).isEmpty)
+        expect((expectedArtifactsWithoutDoc -- files0).isEmpty)
+        expect(files0 == expectedArtifactsWithoutDoc) // just in case…
+        // launching the published artifacts and their sources is checked in "simple"
 
         val publicKey = stableStdoutOf(
           TestUtil.cli,
@@ -682,7 +645,7 @@ abstract class PublishTestDefinitions
 
         os.write(os.Path("key.pub", root), publicKey)
 
-        val signatures = expectedArtifacts.filter(_.last.endsWith(".asc"))
+        val signatures = expectedArtifactsWithoutDoc.filter(_.last.endsWith(".asc"))
         assert(signatures.nonEmpty)
         val verifyProc = os.proc(
           TestUtil.cli,
@@ -727,6 +690,7 @@ abstract class PublishTestDefinitions
         TestUtil.cli,
         "--power",
         "publish",
+        "--doc=false",
         extraOptions,
         "--secret-key",
         "value:INCORRECT_KEY",
@@ -750,11 +714,12 @@ abstract class PublishTestDefinitions
 
       val files0 = files.map(_.relativeTo(TestCase.expectedArtifactsDir)).toSet
 
-      val expectedArtifactsNotSigned = expectedArtifacts.filterNot(_.last.contains(".asc"))
+      val expectedArtifactsWithoutDocNotSigned =
+        expectedArtifactsWithoutDoc.filterNot(_.last.contains(".asc"))
 
-      expect((files0 -- expectedArtifactsNotSigned).isEmpty)
-      expect((expectedArtifactsNotSigned -- files0).isEmpty)
-      expect(files0 == expectedArtifactsNotSigned) // just in case…
+      expect((files0 -- expectedArtifactsWithoutDocNotSigned).isEmpty)
+      expect((expectedArtifactsWithoutDocNotSigned -- files0).isEmpty)
+      expect(files0 == expectedArtifactsWithoutDocNotSigned) // just in case…
     }
   }
 
@@ -793,6 +758,7 @@ abstract class PublishTestDefinitions
         TestUtil.cli,
         "--power",
         "publish",
+        "--doc=false",
         extraOptions,
         "--secret-key",
         "file:new_key.skr",
@@ -817,6 +783,7 @@ abstract class PublishTestDefinitions
         TestUtil.cli,
         "--power",
         "publish",
+        "--doc=false",
         extraOptions,
         "--secret-key",
         "file:new_key.skr",

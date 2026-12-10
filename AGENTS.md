@@ -40,6 +40,7 @@ Cross-compilation: default `Scala.defaultInternal`; `[]` = default version, `[_]
 ./mill -i 'build-module[].test' 'scala.build.tests.BuildTests.simple'     # Single test by name
 ./mill -i integration.test.jvm                                            # Integration tests (JVM launcher)
 ./mill -i integration.test.jvm 'scala.cli.integration.RunTestsDefault.*'  # Integration: filter by suite
+./mill -i -j 2 'integration.shard[_].jvm'                                 # Integration, as on CI: 2 parallel shards
 ./mill -i 'generate-reference-doc[]'.run                                  # Regenerate reference docs
 ./mill -i __.fix                                                          # Fix import ordering (scalafix)
 scala-cli fmt .                                                           # Format all code (scalafmt)

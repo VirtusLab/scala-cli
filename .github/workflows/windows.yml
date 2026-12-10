@@ -148,7 +148,7 @@ jobs:
         path: artifacts/
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i nativeIntegrationTests
+      run: ./mill -i -j 2 'integration.shard[_].native'
       env:
         SCALA_CLI_IT_COURSIER_JNI: force
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -222,7 +222,7 @@ jobs:
           path: artifacts/
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -299,7 +299,7 @@ jobs:
           path: artifacts/
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -373,7 +373,7 @@ jobs:
           path: artifacts/
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i nativeIntegrationTests
+        run: ./mill -i -j 2 'integration.shard[_].native'
         env:
           SCALA_CLI_IT_COURSIER_JNI: force
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

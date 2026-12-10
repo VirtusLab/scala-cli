@@ -234,7 +234,9 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("basic built-in rules") {
+  // the extraction itself (scripts with shebangs, test scope, single-file projects…) is
+  // unit-tested in BuiltInRulesTests; these check that the fixed project still builds
+  defaultScalaVersionOnlyTest("basic built-in rules") {
     val mainFileName = "Main.scala"
     val inputs       = TestInputs(
       os.rel / mainFileName ->
@@ -293,180 +295,6 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
           |
           |object Main extends App {
           |  println(os.pwd)
-          |}
-          |""".stripMargin
-      )
-
-      val runProc = os.proc(TestUtil.cli, "--power", "compile", ".", extraOptions)
-        .call(cwd = root, stderr = os.Pipe)
-
-      expect(!runProc.err.trim().contains("Using directives detected in multiple files"))
-    }
-  }
-
-  test("built-in rules for script with shebang") {
-    val mainFileName = "main.sc"
-    val inputs       = TestInputs(
-      os.rel / mainFileName ->
-        s"""#!/usr/bin/env -S scala-cli shebang
-           |
-           |//> using objectWrapper
-           |//> using dep com.lihaoyi::os-lib:0.9.1 com.lihaoyi::upickle:3.1.2
-           |
-           |println(os.pwd)
-           |""".stripMargin,
-      os.rel / projectFileName ->
-        s"""//> using deps com.lihaoyi::pprint:0.6.6
-           |""".stripMargin
-    )
-
-    inputs.fromRoot { root =>
-
-      val fixOutput =
-        stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "fix",
-          ".",
-          "-v",
-          "-v",
-          extraOptions,
-          enableRulesOptions(enableScalafix = false)
-        )(cwd = root, mergeErrIntoOut = true)
-
-      assertNoDiff(
-        filterDebugOutputs(fixOutput),
-        """Running built-in rules...
-          |Extracting directives from project.scala
-          |Extracting directives from main.sc
-          |Unifying `deps`, `dep` into `dep`
-          |Writing project.scala
-          |Removing directives from main.sc
-          |Built-in rules completed.""".stripMargin
-      )
-
-      val projectFileContents = os.read(root / projectFileName)
-      val mainFileContents    = os.read(root / mainFileName)
-
-      assertNoDiff(
-        projectFileContents,
-        """// Main
-          |//> using objectWrapper
-          |//> using dep com.lihaoyi::os-lib:0.9.1 com.lihaoyi::pprint:0.6.6 com.lihaoyi::upickle:3.1.2
-          |""".stripMargin
-      )
-
-      assertNoDiff(
-        mainFileContents,
-        """#!/usr/bin/env -S scala-cli shebang
-          |
-          |println(os.pwd)
-          |""".stripMargin
-      )
-
-      val runProc = os.proc(TestUtil.cli, "--power", "compile", ".", extraOptions)
-        .call(cwd = root, stderr = os.Pipe)
-
-      expect(!runProc.err.trim().contains("Using directives detected in multiple files"))
-    }
-  }
-
-  test("built-in rules with test scope") {
-    val mainSubPath = os.rel / "src" / "Main.scala"
-    val testSubPath = os.rel / "test" / "MyTests.scala"
-    val inputs      = TestInputs(
-      mainSubPath ->
-        s"""//> using objectWrapper
-           |//> using dep com.lihaoyi::os-lib:0.9.1
-           |
-           |//> using test.dep org.typelevel::cats-core:2.9.0
-           |
-           |package com.foo.main
-           |
-           |object Main extends App {
-           |  println(os.pwd)
-           |}
-           |""".stripMargin,
-      testSubPath ->
-        s"""//> using options -Xasync -Xfatal-warnings
-           |//> using dep org.scalameta::munit::0.7.29
-           |
-           |package com.foo.test.bar
-           |
-           |class MyTests extends munit.FunSuite {
-           |  test("bar") {
-           |    assert(2 + 2 == 4)
-           |    println("Hello from " + "tests")
-           |  }
-           |}
-           |""".stripMargin,
-      os.rel / projectFileName ->
-        s"""//> using deps com.lihaoyi::pprint:0.6.6
-           |""".stripMargin
-    )
-
-    inputs.fromRoot { root =>
-
-      val fixOutput =
-        stableStdoutOf(
-          TestUtil.cli,
-          "--power",
-          "fix",
-          ".",
-          "-v",
-          "-v",
-          extraOptions,
-          enableRulesOptions(enableScalafix = false)
-        )(cwd = root, mergeErrIntoOut = true)
-
-      assertNoDiff(
-        filterDebugOutputs(fixOutput),
-        """Running built-in rules...
-          |Extracting directives from project.scala
-          |Extracting directives from src/Main.scala
-          |Extracting directives from test/MyTests.scala
-          |Unifying `deps`, `dep` into `dep`
-          |Writing project.scala
-          |Removing directives from src/Main.scala
-          |Removing directives from test/MyTests.scala
-          |Built-in rules completed.""".stripMargin
-      )
-
-      val projectFileContents = os.read(root / projectFileName)
-      val mainFileContents    = os.read(root / mainSubPath)
-      val testFileContents    = os.read(root / testSubPath)
-
-      assertNoDiff(
-        projectFileContents,
-        """// Main
-          |//> using objectWrapper
-          |//> using dep com.lihaoyi::os-lib:0.9.1 com.lihaoyi::pprint:0.6.6
-          |
-          |// Test
-          |//> using test.options -Xasync -Xfatal-warnings
-          |//> using test.dep org.scalameta::munit::0.7.29 org.typelevel::cats-core:2.9.0
-          |""".stripMargin
-      )
-
-      assertNoDiff(
-        mainFileContents,
-        """package com.foo.main
-          |
-          |object Main extends App {
-          |  println(os.pwd)
-          |}
-          |""".stripMargin
-      )
-
-      assertNoDiff(
-        testFileContents,
-        """package com.foo.test.bar
-          |
-          |class MyTests extends munit.FunSuite {
-          |  test("bar") {
-          |    assert(2 + 2 == 4)
-          |    println("Hello from " + "tests")
-          |  }
           |}
           |""".stripMargin
       )
@@ -650,11 +478,8 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  test("using directives with boolean values are handled correctly") {
-    val expectedMessage    = "Hello, world!"
-    def maybeScalapyPrefix =
-      if (actualScalaVersion.startsWith("2.13.")) ""
-      else "import me.shadaj.scalapy.py" + System.lineSeparator()
+  defaultScalaVersionOnlyTest("using directives with boolean values are handled correctly") {
+    val expectedMessage = "Hello, world!"
     TestInputs(
       os.rel / "Messages.scala" ->
         s"""object Messages {
@@ -662,12 +487,12 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
            |}
            |""".stripMargin,
       os.rel / "Main.scala" ->
-        s"""//> using python true
-           |$maybeScalapyPrefix
-           |object Main extends App {
-           |  py.Dynamic.global.print(Messages.hello, flush = true)
-           |}
-           |""".stripMargin
+        """//> using python true
+          |import me.shadaj.scalapy.py
+          |object Main extends App {
+          |  py.Dynamic.global.print(Messages.hello, flush = true)
+          |}
+          |""".stripMargin
     ).fromRoot { root =>
       os.proc(TestUtil.cli, "--power", "fix", ".", "--enable-scalafix=false", extraOptions)
         .call(cwd = root, stderr = os.Pipe)
@@ -679,43 +504,7 @@ trait FixBuiltInRulesTestDefinitions { this: FixTestDefinitions =>
     }
   }
 
-  {
-    val directive = "//> using dep com.lihaoyi::os-lib:0.11.3"
-    for {
-      (inputFileName, code) <- Seq(
-        "raw.scala" -> s"""$directive
-                          |object Main extends App {
-                          |  println(os.pwd)
-                          |}
-                          |""".stripMargin,
-        "script.sc" -> s"""$directive
-                          |println(os.pwd)
-                          |""".stripMargin
-      )
-      testInputs = TestInputs(os.rel / inputFileName -> code)
-    }
-      test(
-        s"dont extract directives into project.scala for a single-file project: $inputFileName"
-      ) {
-        testInputs.fromRoot { root =>
-          val fixResult =
-            os.proc(TestUtil.cli, "--power", "fix", ".", "--enable-scalafix=false", extraOptions)
-              .call(cwd = root, stderr = os.Pipe)
-          expect(fixResult.err.trim().contains(
-            "No need to migrate directives for a single source file project"
-          ))
-          expect(!os.exists(root / projectFileName))
-          expect(os.read(root / inputFileName) == code)
-          val runResult = stableStdoutOf(TestUtil.cli, "run", ".", extraOptions)(
-            cwd = root,
-            stderr = os.Pipe
-          )
-          expect(os.Path(runResult) == root)
-        }
-      }
-  }
-
-  test("all test directives get extracted into project.scala") {
+  defaultScalaVersionOnlyTest("all test directives get extracted into project.scala") {
     val osLibDep               = "com.lihaoyi::os-lib:0.11.5"
     val munitDep               = "org.scalameta::munit:1.1.1"
     val pprintDep              = "com.lihaoyi::pprint:0.9.3"

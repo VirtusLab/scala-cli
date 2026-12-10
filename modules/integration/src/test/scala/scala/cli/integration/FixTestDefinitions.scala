@@ -99,31 +99,8 @@ abstract class FixTestDefinitions
     }
   }
 
-  test("sbt file in directory does not break fix") {
-    TestInputs(
-      os.rel / "Main.scala" ->
-        """object Main {
-          |  def main(args: Array[String]): Unit = println("Hello")
-          |}
-          |""".stripMargin,
-      os.rel / "build.sbt"          -> """name := "my-project"""",
-      os.rel / scalafixConfFileName ->
-        """rules = [
-          |  RedundantSyntax
-          |]
-          |""".stripMargin
-    ).fromRoot { root =>
-      os.proc(
-        TestUtil.cli,
-        "--power",
-        "fix",
-        ".",
-        extraOptions
-      ).call(cwd = root)
-    }
-  }
-
-  test("mill file in directory is not compiled or fixed by fix") {
+  test("sbt and mill files in directory don't break fix, and are not compiled or fixed by it") {
+    val sbtContent  = """name := "my-project""""
     val millContent =
       """package build
         |import mill.*, scalalib.*
@@ -135,6 +112,7 @@ abstract class FixTestDefinitions
           |  def main(args: Array[String]): Unit = println("Hello")
           |}
           |""".stripMargin,
+      os.rel / "build.sbt"          -> sbtContent,
       os.rel / "build.mill"         -> millContent,
       os.rel / scalafixConfFileName ->
         """rules = [
@@ -149,7 +127,9 @@ abstract class FixTestDefinitions
         ".",
         extraOptions
       ).call(cwd = root)
+      val updatedSbtContent  = os.read(root / "build.sbt")
       val updatedMillContent = os.read(root / "build.mill")
+      expect(updatedSbtContent == sbtContent)
       expect(updatedMillContent == millContent)
     }
   }

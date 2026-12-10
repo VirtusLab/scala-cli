@@ -249,12 +249,14 @@ trait RunSnippetTestDefinitions { this: RunTestDefinitions =>
     emptyInputs.fromRoot { root =>
       val quotation = TestUtil.argQuotationMark
       val msg       = "Hello World from snippet"
-      stableStdoutOf(
+      // no sub-command: defaults to `run` when a snippet is passed with -e
+      val res = stableStdoutOf(
         TestUtil.cli,
         "-e",
         s"println($quotation$msg$quotation)",
         extraOptions
       )(cwd = root)
+      expect(res == msg)
       expect(!os.exists(root / Constants.workspaceDirName))
     }
   }

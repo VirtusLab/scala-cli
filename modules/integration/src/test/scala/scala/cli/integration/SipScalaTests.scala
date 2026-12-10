@@ -41,14 +41,15 @@ class SipScalaTests extends ScalaCliSuite
   ): Any =
     TestInputs.empty.fromRoot { root =>
       val homeEnv = Map("SCALA_CLI_CONFIG" -> (root / "config" / "config.json").toString())
-      for (disableSetting <- Seq("false", "--unset")) {
-        os.proc(TestUtil.cli, "config", configKey, disableSetting)
-          .call(cwd = root, env = homeEnv)
-        testWhenDisabled(root, homeEnv)
-        os.proc(TestUtil.cli, "config", configKey, "true", "-f")
-          .call(cwd = root, env = homeEnv)
-        testWhenEnabled(root, homeEnv)
-      }
+      def setConfig(value: String*) =
+        os.proc(TestUtil.cli, "config", configKey, value).call(cwd = root, env = homeEnv)
+      // disabled explicitly, enabled, then back to disabled by unsetting the key
+      setConfig("false")
+      testWhenDisabled(root, homeEnv)
+      setConfig("true", "-f")
+      testWhenEnabled(root, homeEnv)
+      setConfig("--unset")
+      testWhenDisabled(root, homeEnv)
     }
 
   def testDirectoriesCommand(isPowerMode: Boolean): Unit =

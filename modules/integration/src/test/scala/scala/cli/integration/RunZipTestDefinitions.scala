@@ -8,7 +8,7 @@ import scala.cli.integration.TestInputs.compress
 import scala.cli.integration.TestUtil.stableStdoutOf
 
 trait RunZipTestDefinitions { this: RunTestDefinitions =>
-  test("Zip with multiple Scala files") {
+  defaultScalaVersionOnlyTest("Zip with multiple Scala files") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""object Hello extends App {
@@ -27,7 +27,7 @@ trait RunZipTestDefinitions { this: RunTestDefinitions =>
       expect(output == message)
     }
   }
-  test("load virtual data with UTF_16 encoding") {
+  defaultScalaVersionOnlyTest("load virtual data with UTF_16 encoding") {
     val zipInputs: Seq[(os.RelPath, String, Charset)] = Seq(
       (
         os.rel / "Hello.scala",
@@ -67,7 +67,7 @@ trait RunZipTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("Zip with Scala containing resource directive") {
+  defaultScalaVersionOnlyTest("Zip with Scala containing resource directive") {
     val inputs = TestInputs(
       os.rel / "Hello.scala" ->
         s"""//> using resourceDir ./
@@ -91,7 +91,7 @@ trait RunZipTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("Zip with Scala Script containing resource directive") {
+  defaultScalaVersionOnlyTest("Zip with Scala Script containing resource directive") {
     val inputs = TestInputs(
       os.rel / "hello.sc" ->
         s"""//> using resourceDir ./
@@ -113,7 +113,7 @@ trait RunZipTestDefinitions { this: RunTestDefinitions =>
     }
   }
 
-  test("Zip with Markdown containing resource directive") {
+  defaultScalaVersionOnlyTest("Zip with Markdown containing resource directive") {
     val (inputA, inputB) = "1" -> "2"
     val expectedMessage  = s"$inputA,$inputB"
     val inputs           = TestInputs(

@@ -143,6 +143,9 @@ object TestDeps {
   def osLib: Dep  = Deps.osLib
   def pprint: Dep = Deps.pprint
   def munit: Dep  = Deps.munit
+  // generic test framework fixtures, declared here so that Scala Steward bumps them
+  def utest: Dep     = mvn"com.lihaoyi::utest:0.9.5"
+  def scalatest: Dep = mvn"org.scalatest::scalatest:3.2.19"
 
   // npm package installed by the Scala.js DOM integration tests
   def jsdomVersion: String = "31.0.1"

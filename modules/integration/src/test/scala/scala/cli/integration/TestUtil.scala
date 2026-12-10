@@ -1,7 +1,6 @@
 package scala.cli.integration
 
 import com.eed3si9n.expecty.Expecty.expect
-import coursier.paths.CoursierPaths
 
 import java.io.File
 import java.net.ServerSocket
@@ -341,6 +340,19 @@ object TestUtil {
     */
   def argQuotationMark: String = if (Properties.isWin) "\"\"" else "\""
 
+  /** Waits until something accepts TCP connections on `host:port`. */
+  def waitForPort(host: String, port: Int, timeout: FiniteDuration = 30.seconds): Unit = {
+    val deadline = timeout.fromNow
+    @tailrec
+    def loop(): Unit =
+      val connected = Try(new java.net.Socket(host, port).close()).isSuccess
+      if !connected then
+        if deadline.isOverdue() then sys.error(s"Nothing listening on $host:$port after $timeout")
+        Thread.sleep(100L)
+        loop()
+    loop()
+  }
+
   def serveFilesInHttpServer[T](
     path: os.Path,
     user: String,
@@ -389,10 +401,7 @@ object TestUtil {
         for (l <- lineOpt)
           System.err.println(l)
 
-      // Seems required, especially when using native launchers
-      val waitFor = Duration(2L, "s")
-      System.err.println(s"Waiting $waitFor")
-      Thread.sleep(waitFor.toMillis)
+      waitForPort(host, port)
 
       val t = suite.trackThread(
         new Thread("test-http-server-output") {
@@ -629,36 +638,6 @@ object TestUtil {
       if Properties.isWin then
         args.map(a => if a.contains(" ") then "\"" + a.replace("\"", "\\\"") + "\"" else a)
       else args
-  }
-
-  def cleanCoursierCache(pathToCleanContainsAnyKeyword: Seq[String] = Seq.empty): Unit = {
-    val csCache = os.Path(CoursierPaths.cacheDirectoryPath())
-    if pathToCleanContainsAnyKeyword.isEmpty && os.exists(csCache) && os.isDir(csCache) then
-      System.err.println(s"Cleaning Coursier cache at $csCache")
-      os.remove.all(csCache)
-    else if pathToCleanContainsAnyKeyword.nonEmpty then
-      os.walk(csCache)
-        .filter(d => !os.isDir(d)) // skip containing dirs
-        .filter(p => pathToCleanContainsAnyKeyword.exists(p.toString.contains))
-        .foreach { p =>
-          System.err.println(s"Cleaning from Coursier cache: $p")
-          os.remove(p)
-        }
-    else System.err.println("Nothing to clean")
-  }
-
-  /** Frees disk space on Linux CI runners, which used to run out of it (#3995).
-    *
-    * Deletes the downloaded JDK archives from the coursier cache (`v1`); the extracted JDKs (in
-    * `arc`) are kept, so this doesn't force re-downloads. The `graalvm` keyword also matches the
-    * `org.graalvm` Maven artifacts (native-image, sdk, truffle, …), which are deleted on purpose
-    * too: they're big, and re-fetched if needed.
-    */
-  def cleanCachedJdks(): Unit = {
-    System.err.println("Cleaning cached JDKs in Coursier cache…")
-    val jdkVendors = Seq("zulu", "temurin", "adoptium", "corretto", "liberica")
-    val graalVm    = Seq("graalvm") // GraalVM JDK archives and the org.graalvm Maven artifacts
-    cleanCoursierCache(jdkVendors ++ graalVm)
   }
 
   def substedDrives: Set[Char] =

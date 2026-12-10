@@ -1596,6 +1596,14 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
                 val outputFilePath = root / s"${mainClass}_$version$extension"
                 expect(os.isFile(outputFilePath))
               }
+
+              if packageOpts.isEmpty then // bootstrap launchers can be run as they are
+                crossScalaVersions.foreach { version =>
+                  val outputFile = root / s"${mainClass}_$version$extension"
+                  expect(Files.isExecutable(outputFile.toNIO))
+                  val output = TestUtil.stableStdout(TestUtil.maybeUseBash(outputFile)(cwd = root))
+                  expect(output == message)
+                }
             }
           }
         }
@@ -1626,7 +1634,7 @@ abstract class PackageTestDefinitions extends ScalaCliSuite with TestScalaVersio
     }
 
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-packages on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-packages on external file change") {
       val sourceFile   = os.rel / "Main.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(

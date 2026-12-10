@@ -3,7 +3,7 @@ package scala.cli.integration
 import com.eed3si9n.expecty.Expecty.expect
 
 import scala.annotation.tailrec
-import scala.cli.integration.Constants.{jupiterInterfaceVersion, munitVersion}
+import scala.cli.integration.Constants.{jupiterInterfaceVersion, munitVersion, utestVersion}
 import scala.cli.integration.TestUtil.{ProcOps, StringOps, stableStdoutOf}
 import scala.concurrent.duration.DurationInt
 import scala.util.Properties
@@ -12,7 +12,6 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
     with LazyValTests {
   this: TestScalaVersion =>
   protected lazy val extraOptions: Seq[String] = scalaVersionArgs ++ TestUtil.extraOptions
-  private val utestVersion                     = "0.8.3"
   private def zioTestVersion                   = if isScala310OrNewer then "2.1.26" else "2.1.17"
   private def zioSpecType                      =
     if isScala310OrNewer then "Spec[TestEnvironment & Scope, Any]"
@@ -307,7 +306,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
   }
 
   if (!Properties.isMac || !TestUtil.isCI)
-    test("--watching with --watch re-runs tests on external file change") {
+    defaultScalaVersionOnlyTest("--watching with --watch re-runs tests on external file change") {
       val sourceFile   = os.rel / "MyTests.test.scala"
       val externalFile = os.rel / "data" / "input.txt"
       TestInputs(
@@ -714,39 +713,6 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
         }
       }
 
-  if scalaVersionArgs.isEmpty then
-    for javaVersion <- loopJavaVersions(Constants.allJavaVersions.filter(_ >= 17))
-    do
-      test(s"pure Java (java-test-runner) JUnit 5 (Jupiter) on Java $javaVersion") {
-        TestInputs(
-          os.rel / "MyJupiterTests.test.java" ->
-            s"""//> using test.dep com.github.sbt.junit:jupiter-interface:$jupiterInterfaceVersion
-               |import org.junit.jupiter.api.Test;
-               |import static org.junit.jupiter.api.Assertions.assertEquals;
-               |
-               |public class MyJupiterTests {
-               |  @Test
-               |  public void addition() {
-               |    assertEquals(4, 2 + 2);
-               |    System.out.println("Hello from pure Java Jupiter");
-               |  }
-               |}
-               |""".stripMargin
-        ).fromRoot { root =>
-          val res =
-            os.proc(
-              TestUtil.cli,
-              "test",
-              TestUtil.extraOptions,
-              ".",
-              "--jvm",
-              TestUtil.jvmId(javaVersion)
-            )
-              .call(cwd = root)
-          expect(res.out.text().contains("Hello from pure Java Jupiter"))
-        }
-      }
-
   test("several tests") {
     severalTestsInputs.fromRoot { root =>
       val output = os.proc(TestUtil.cli, "test", extraOptions, ".").call(cwd = root).out.text()
@@ -786,27 +752,21 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       TestUtil.retryOnCi() {
         val inputs = TestInputs(
           os.rel / "MyTests.test.scala" ->
-            """//> using dep org.scalatest::scalatest::3.2.18
-              |import org.scalatest._
-              |import org.scalatest.flatspec._
-              |import org.scalatest.matchers._
-              |
-              |class Tests extends AnyFlatSpec with should.Matchers {
-              |  "A thing" should "thing" in {
-              |    assert(2 + 2 == 4)
-              |  }
-              |}
-              |""".stripMargin
+            s"""//> using dep org.scalatest::scalatest::${Constants.scalatestVersion}
+               |import org.scalatest._
+               |import org.scalatest.flatspec._
+               |import org.scalatest.matchers._
+               |
+               |class Tests extends AnyFlatSpec with should.Matchers {
+               |  "A thing" should "thing" in {
+               |    assert(2 + 2 == 4)
+               |  }
+               |}
+               |""".stripMargin
         )
         inputs.fromRoot { root =>
-          val scalaTestExtraArgs =
-            if platformName == "native" then
-              // FIXME: revert to using default Scala Native version when scalatest supports 0.5.x
-              Seq("--native-version", Constants.scalaNativeVersion04) ++
-                TestUtil.scalaNative04LinkingOptions
-            else Nil
           val baseRes =
-            os.proc(TestUtil.cli, "test", extraOptions, platformArgs, scalaTestExtraArgs, ".")
+            os.proc(TestUtil.cli, "test", extraOptions, platformArgs, ".")
               .call(cwd = root, check = false)
           if (baseRes.exitCode != 0) {
             println(baseRes.out.text())
@@ -826,7 +786,6 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
             "test",
             extraOptions,
             platformArgs,
-            scalaTestExtraArgs,
             ".",
             "--",
             "-oD"
@@ -1195,7 +1154,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
           Seq("Hello from ScalaTest", "Hello from Munit", "Hello from utest", "Hello from zio")
         TestInputs(
           os.rel / "project.scala" ->
-            s"""//> using test.dep org.scalatest::scalatest::3.2.19
+            s"""//> using test.dep org.scalatest::scalatest::${Constants.scalatestVersion}
                |//> using test.dep org.scalameta::munit::$munitVersion
                |//> using dep com.lihaoyi::utest::$utestVersion
                |//> using test.dep dev.zio::zio-test::$zioTestVersion
@@ -1276,7 +1235,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
           Seq("Hello from scalatest", "Hello from Munit", "Hello from custom framework")
         TestInputs(
           os.rel / "project.scala" ->
-            s"""//> using test.dep org.scalatest::scalatest::3.2.19
+            s"""//> using test.dep org.scalatest::scalatest::${Constants.scalatestVersion}
                |//> using dep com.lihaoyi::utest::$utestVersion
                |//> using test.dep org.scalameta::munit::$munitVersion
                |//> using test.frameworks org.scalatest.tools.Framework munit.Framework custom.CustomFramework

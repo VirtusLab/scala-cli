@@ -142,23 +142,17 @@ trait FixScalafixRulesTestDefinitions {
     }
   }
 
-  test("simple") {
+  test("simple, with and without --check") {
     simpleInputs.fromRoot { root =>
+      val checkRes = os.proc(TestUtil.cli, "fix", "--power", "--check", ".", scalaVersionArgs)
+        .call(cwd = root, check = false)
+      expect(checkRes.exitCode != 0)
+      val contentAfterCheck = noCrLf(os.read(root / "Hello.scala"))
+      expect(contentAfterCheck == noCrLf(simpleInputsOriginalContent))
+
       os.proc(TestUtil.cli, "fix", ".", "--power", scalaVersionArgs).call(cwd = root)
       val updatedContent = noCrLf(os.read(root / "Hello.scala"))
       expect(updatedContent == expectedContent)
-    }
-  }
-
-  test("with --check") {
-    simpleInputs.fromRoot { root =>
-      val res = os.proc(TestUtil.cli, "fix", "--power", "--check", ".", scalaVersionArgs).call(
-        cwd = root,
-        check = false
-      )
-      expect(res.exitCode != 0)
-      val updatedContent = noCrLf(os.read(root / "Hello.scala"))
-      expect(updatedContent == noCrLf(simpleInputsOriginalContent))
     }
   }
 

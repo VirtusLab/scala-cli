@@ -115,7 +115,7 @@ jobs:
       run: df -h
     - name: Native integration tests
       if: env.SHOULD_RUN == 'true'
-      run: ./mill -i integration.test.nativeMostlyStatic
+      run: ./mill -i -j 2 'integration.shard[_].nativeMostlyStatic'
       env:
         UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
@@ -186,7 +186,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.nativeMostlyStatic
+        run: ./mill -i -j 2 'integration.shard[_].nativeMostlyStatic'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
@@ -245,7 +245,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.nativeMostlyStatic
+        run: ./mill -i -j 2 'integration.shard[_].nativeMostlyStatic'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/
@@ -304,7 +304,7 @@ jobs:
         run: df -h
       - name: Native integration tests
         if: env.SHOULD_RUN == 'true'
-        run: ./mill -i integration.test.nativeMostlyStatic
+        run: ./mill -i -j 2 'integration.shard[_].nativeMostlyStatic'
         env:
           UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCALA_CLI_IT_FORCED_MOSTLY_STATIC_LAUNCHER_DIRECTORY: artifacts/

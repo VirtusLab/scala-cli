@@ -30,7 +30,8 @@ def findFiles(root: os.Path): Seq[os.Path] =
     .filter(f => f.last == "out.json" && os.isFile(f))
     .filter { f =>
       val dirs = f.relativeTo(root).segments.dropRight(1)
-      dirs.contains("test") && dirs.exists(_.endsWith(".dest"))
+      // `integration.test`, or the `integration.shard[<n>]` modules splitting it
+      (dirs.contains("test") || dirs.contains("shard")) && dirs.exists(_.endsWith(".dest"))
     }
 
 extension (s: String)
