@@ -38,6 +38,8 @@ env:
   # a Scala CLI-specific one yet (versions are left out, so that it doesn't go stale). Drop this, and
   # the -Dcoursier.http.agent=… arguments using it, once the CI uses a Scala CLI release that does.
   SCALA_CLI_CI_USER_AGENT: "Scala-CLI (+https://github.com/VirtusLab/scala-cli; ci) Coursier"
+  # Pull requests only restore caches. On main, the shared Mill cache (`extraKey: mill`) is only
+  # saved by jvm-tests-default, see .github/coursier-cache-version.
   CACHE_MODE: ${{ github.event_name == 'pull_request' && 'read' || '' }}
 
 jobs:
@@ -58,7 +60,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -91,6 +93,8 @@ jobs:
       if: env.SHOULD_RUN == 'true'
       run: ./mill -i unitTests
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc unit-tests 'Scala CLI Unit Tests' test-report.xml out/
     - name: Upload test report
@@ -117,7 +121,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -141,6 +145,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-bootstrapped-tests-default 'Scala CLI JVM Bootstrapped Tests (sanity)' test-report.xml out/
       - name: Upload test report
@@ -194,6 +200,8 @@ jobs:
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: df -h
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-default 'Scala CLI JVM Tests (default)' test-report.xml out/
     - name: Upload test report
@@ -220,7 +228,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -248,6 +256,8 @@ jobs:
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: df -h
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-scala-2-13 'Scala CLI JVM Tests (Scala 2.13${{ inputs.test_all_scala_2_13 != 'true' && ', sanity' || '' }})' test-report.xml out/
     - name: Upload test report
@@ -274,7 +284,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -302,6 +312,8 @@ jobs:
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: df -h
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-scala-2-12 'Scala CLI JVM Tests (Scala 2.12${{ inputs.test_all_scala_2_12 != 'true' && ', sanity' || '' }})' test-report.xml out/
     - name: Upload test report
@@ -328,7 +340,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -358,6 +370,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-lts 'Scala CLI JVM Tests (Scala 3.9 LTS${{ inputs.test_lts_all_platforms != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
@@ -384,7 +398,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -414,6 +428,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-legacy-lts 'Scala CLI JVM Tests (Scala 3.3 LTS${{ inputs.test_legacy_lts != 'true' && ', sanity' || '' }})' test-report.xml out/
       - name: Upload test report
@@ -440,7 +456,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -467,6 +483,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-rc 'Scala CLI JVM Tests (5)' test-report.xml out/
       - name: Upload test report

@@ -52,7 +52,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -92,7 +92,7 @@ jobs:
     - uses: coursier/cache-action@v9
       if: env.SHOULD_RUN == 'true'
       with:
-        cacheMode: ${{ env.CACHE_MODE }}
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
     - uses: VirtusLab/scala-cli-setup@v1
@@ -128,6 +128,8 @@ jobs:
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: df -h
     - name: Convert Mill test reports to JUnit XML format
+      # it fetches its own dependencies: on a rate-limited runner, fail fast
+      timeout-minutes: 5
       if: (success() || failure()) && env.SHOULD_RUN == 'true'
       run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-mostly-static-tests-default 'Scala CLI Native Mostly Static Tests (default, sanity)' test-report.xml out/
     - name: Upload test report
@@ -164,7 +166,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -194,6 +196,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-mostly-static-tests-rc 'Scala CLI Native Mostly Static Tests (5, sanity)' test-report.xml out/
       - name: Upload test report
@@ -221,7 +225,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -251,6 +255,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-mostly-static-tests-lts 'Scala CLI Native Mostly Static Tests (Scala 3.9 LTS, sanity)' test-report.xml out/
       - name: Upload test report
@@ -278,7 +284,7 @@ jobs:
       - uses: coursier/cache-action@v9
         if: env.SHOULD_RUN == 'true'
         with:
-          cacheMode: ${{ env.CACHE_MODE }}
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
       - uses: VirtusLab/scala-cli-setup@v1
@@ -308,6 +314,8 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: df -h
       - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc native-mostly-static-tests-legacy-lts 'Scala CLI Native Mostly Static Tests (Scala 3.3 LTS, sanity)' test-report.xml out/
       - name: Upload test report
