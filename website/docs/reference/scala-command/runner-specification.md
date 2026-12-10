@@ -368,6 +368,10 @@ Suppress warnings about outdated dependencies in project
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
 
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
+
 **--suppress-experimental-feature-warning**
 
 Suppress warnings about using experimental features
@@ -718,6 +722,7 @@ Available keys:
   - repositories.mirrors                              Repository mirrors, syntax: repositories.mirrors maven:*=https://repository.company.com/maven
   - suppress-warning.deprecated-features              Globally suppresses warnings about deprecated features.
   - suppress-warning.directives-in-multiple-files     Globally suppresses warnings about directives declared in multiple source files.
+  - suppress-warning.duplicated-directives            Globally suppresses warnings about duplicated using directives.
   - suppress-warning.experimental-features            Globally suppresses warnings about experimental features.
   - suppress-warning.explicit-c-files-outside-native  Globally suppresses warnings about C/header files passed explicitly outside Scala Native.
   - suppress-warning.outdated-dependencies-files      Globally suppresses warnings about outdated dependencies.
@@ -1187,6 +1192,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 
@@ -1822,6 +1831,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 
@@ -2498,6 +2511,10 @@ Suppress warnings about outdated dependencies in project
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
 
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
+
 **--suppress-experimental-feature-warning**
 
 Suppress warnings about using experimental features
@@ -3172,6 +3189,10 @@ Suppress warnings about outdated dependencies in project
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
 
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
+
 **--suppress-experimental-feature-warning**
 
 Suppress warnings about using experimental features
@@ -3803,6 +3824,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 
@@ -4513,6 +4538,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 
@@ -5233,6 +5262,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 
@@ -6236,6 +6269,10 @@ Suppress warnings about outdated dependencies in project
 **--suppress-explicit-c-files-outside-native-warning**
 
 Suppress warnings about C/header files passed explicitly outside Scala Native
+
+**--suppress-duplicated-directives-warning**
+
+Suppress warnings about duplicated using directives
 
 **--suppress-experimental-feature-warning**
 

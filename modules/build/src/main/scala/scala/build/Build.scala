@@ -1559,7 +1559,8 @@ object Build {
           runJmh = build.options.jmhOptions.runJmh.map(_ => false)
         ),
         suppressWarningOptions = build.options.suppressWarningOptions.copy(
-          suppressExplicitCFilesOutsideNativeWarning = Some(true)
+          suppressExplicitCFilesOutsideNativeWarning = Some(true),
+          suppressDuplicatedDirectivesWarning = Some(true)
         )
       )
       val (crossSources, inputs0) = value(allInputs(jmhInputs, updatedOptions, logger))

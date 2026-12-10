@@ -458,6 +458,10 @@ final case class SharedOptions(
             suppressExplicitCFilesOutsideNativeWarning = getOptionOrFromConfig(
               suppress.suppressExplicitCFilesOutsideNativeWarning,
               Keys.suppressExplicitCFilesOutsideNativeWarning
+            ),
+            suppressDuplicatedDirectivesWarning = getOptionOrFromConfig(
+              suppress.suppressDuplicatedDirectivesWarning,
+              Keys.suppressDuplicatedDirectivesWarning
             )
           ),
         scalaOptions = scala.build.options.ScalaOptions(
