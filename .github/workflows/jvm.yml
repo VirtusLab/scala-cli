@@ -32,6 +32,9 @@ on:
       test_legacy_lts:
         type: string
         required: true
+      test_legacy_lts_rc:
+        type: string
+        required: true
 
 env:
   # coursier User-Agent for the released Scala CLI installed by scala-cli-setup, which doesn't send
@@ -492,4 +495,59 @@ jobs:
         if: (success() || failure()) && env.SHOULD_RUN == 'true'
         with:
           name: test-results-jvm-tests-rc
+          path: test-report.xml
+
+  jvm-tests-legacy-lts-rc:
+    timeout-minutes: 120
+    runs-on: ubuntu-24.04
+    env:
+      SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_integration == 'true') && inputs.test_skip != 'true' && inputs.test_legacy_lts_rc == 'true' }}
+    steps:
+      - name: Log skip reason
+        if: env.SHOULD_RUN != 'true'
+        run: echo "Skipping JVM integration tests (Scala 3.3 LTS RC) -- changes do not affect compiled code or CI, or none of [test_legacy_lts_rc], [test_legacy_lts] or [test_all] was requested."
+      - uses: actions/checkout@v7
+        if: env.SHOULD_RUN == 'true'
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: coursier/cache-action@v9
+        if: env.SHOULD_RUN == 'true'
+        with:
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
+          ignoreJob: true
+          extraKey: mill
+      - uses: VirtusLab/scala-cli-setup@v1
+        if: env.SHOULD_RUN == 'true'
+        with:
+          jvm: "temurin:17"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - uses: oven-sh/setup-bun@v2
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
+      - name: JVM integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: ./mill -i integration.test.jvm
+        env:
+          UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCALA_CLI_IT_GROUP: 7
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
+      - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc jvm-tests-legacy-lts-rc 'Scala CLI JVM Tests (Scala 3.3 LTS RC)' test-report.xml out/
+      - name: Upload test report
+        uses: actions/upload-artifact@v7
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        with:
+          name: test-results-jvm-tests-legacy-lts-rc
           path: test-report.xml

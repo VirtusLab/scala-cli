@@ -1,0 +1,3 @@
+package scala.cli.integration
+
+class ExportMavenTests33LtsRc extends ExportMavenTestDefinitions with Test33LtsRc with MavenScala

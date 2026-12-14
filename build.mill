@@ -172,6 +172,7 @@ object integration extends CliIntegration {
       else if name.endsWith("39Lts") then 4
       else if name.endsWith("3NextRc") then 5
       else if name.endsWith("33Lts") then 6
+      else if name.endsWith("33LtsRc") then 7
       else 1
     }
 
@@ -1173,6 +1174,7 @@ trait CliIntegration extends SbtModule
            |  def scala3Lts                    = "${Scala.scala3Lts}"
            |  def scala3LegacyLtsPrefix        = "${Scala.scala3LegacyLtsPrefix}"
            |  def scala3LegacyLts              = "${Scala.scala3LegacyLts}"
+           |  def scala3LegacyLtsRc            = "${Scala.scala3LegacyLtsRc}"
            |  def scala3LtsPrefixes            = Seq(${Scala.scala3LtsPrefixes
             .map(p => s"\"$p\"")
             .mkString(", ")})
