@@ -25,7 +25,7 @@ object Scala {
   def scala3LegacyLtsPrefix = "3.3"                  // old LTS
   def scala3LtsPrefixes     = Seq(scala3LegacyLtsPrefix, scala3LtsPrefix).distinct
   def scala3LegacyLts       = s"$scala3LegacyLtsPrefix.9"
-  def scala3LegacyLtsRc     = s"$scala3LegacyLtsPrefix.9-RC2"
+  def scala3LegacyLtsRc     = s"$scala3LegacyLtsPrefix.10-RC1"
   def runnerScala3          = scala3LegacyLts
   def scala3NextPrefix      = "3.10"
   def scala3Next            = s"$scala3NextPrefix.1" // newest version of Scala
