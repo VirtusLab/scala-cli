@@ -3,16 +3,18 @@ package scala.cli.integration
 import scala.annotation.unused
 
 trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
-  override def group: ScalaCliSuite.TestGroup =
-    if (actualScalaVersion.startsWith("2.12.")) ScalaCliSuite.TestGroup.Third
-    else if (actualScalaVersion.startsWith("2.13.")) ScalaCliSuite.TestGroup.Second
-    else if (actualScalaVersion.startsWith(Constants.scala3LtsPrefix))
+  override def group: ScalaCliSuite.TestGroup = this match
+    // matched on the suite rather than the version, as the RC may equal the LTS release
+    case _: Test33LtsRc                              => ScalaCliSuite.TestGroup.Seventh
+    case _ if actualScalaVersion.startsWith("2.12.") => ScalaCliSuite.TestGroup.Third
+    case _ if actualScalaVersion.startsWith("2.13.") => ScalaCliSuite.TestGroup.Second
+    case _ if actualScalaVersion.startsWith(Constants.scala3LtsPrefix) =>
       ScalaCliSuite.TestGroup.Fourth
-    else if (actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix))
+    case _ if actualScalaVersion.startsWith(Constants.scala3LegacyLtsPrefix) =>
       ScalaCliSuite.TestGroup.Sixth
-    else if (actualScalaVersion.startsWith(Constants.scala3NextRc))
+    case _ if actualScalaVersion.startsWith(Constants.scala3NextRc) =>
       ScalaCliSuite.TestGroup.Fifth
-    else ScalaCliSuite.TestGroup.First
+    case _ => ScalaCliSuite.TestGroup.First
 
   override def sanityTags: Set[munit.Tag] =
     super.sanityTags ++ (
@@ -102,6 +104,9 @@ trait Test39Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
 }
 trait Test33Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LegacyLts)
+}
+trait Test33LtsRc extends TestScalaVersion { this: TestScalaVersionArgs =>
+  override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LegacyLtsRc)
 }
 trait Test3NextRc extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3NextRc)

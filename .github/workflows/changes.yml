@@ -44,6 +44,9 @@ on:
       test_legacy_lts:
         description: 'test_legacy_lts override flag (PRs only)'
         value: ${{ jobs.changes.outputs.test_legacy_lts }}
+      test_legacy_lts_rc:
+        description: 'test_legacy_lts_rc override flag (Scala 3.3 LTS RC tests; PRs only)'
+        value: ${{ jobs.changes.outputs.test_legacy_lts_rc }}
       test_lts_all_platforms:
         description: 'test_lts_all_platforms override flag (PRs only)'
         value: ${{ jobs.changes.outputs.test_lts_all_platforms }}
@@ -76,6 +79,7 @@ jobs:
       test_format: ${{ steps.overrides.outputs.test_format }}
       test_skip: ${{ steps.overrides.outputs.test_skip }}
       test_legacy_lts: ${{ steps.overrides.outputs.test_legacy_lts }}
+      test_legacy_lts_rc: ${{ steps.overrides.outputs.test_legacy_lts_rc }}
       test_lts_all_platforms: ${{ steps.overrides.outputs.test_lts_all_platforms }}
       test_rc_arm64: ${{ steps.overrides.outputs.test_rc_arm64 }}
       test_all_scala_2_12: ${{ steps.overrides.outputs.test_all_scala_2_12 }}
