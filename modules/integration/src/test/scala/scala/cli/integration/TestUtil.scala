@@ -244,6 +244,19 @@ object TestUtil {
       .mkString
       .trim()
 
+  private val coursierLogLineRegex = """^(?:Checking|Checked|Downloading|Downloaded) \S+$""".r
+
+  /** Drops the lines coursier logs when checking or downloading files (`Checking https://…`,
+    * `Downloaded https://…`, …). Whether, and in which order, they're printed depends on the cache
+    * state, and on how the queries to the various repositories (Maven Central, its fallback on the
+    * CI, …) interleave, so comparing outputs including them would be flaky.
+    */
+  def dropCoursierLogLines(output: String): String =
+    output.linesIterator
+      .filterNot(line => coursierLogLineRegex.matches(line.trim))
+      .mkString(System.lineSeparator())
+      .trim()
+
   /** Calls the command and returns its [[stableStdout]]. The second parameter list mirrors
     * `os.proc.call`, minus `stdout`, which is always captured.
     */

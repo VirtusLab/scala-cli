@@ -1145,6 +1145,11 @@ trait CliIntegration extends SbtModule
       * fallback kicks in before the tests time out. That only affects the Scala CLI runs of the
       * tests, nothing user-facing.
       *
+      * Both are passed as `java.properties`, which only Scala CLI applies (to itself). Not as
+      * `repositories.default`: coursier reads that from the config `SCALA_CLI_CONFIG` points to in
+      * any tool, so the builds the export tests run (Mill, sbt, …) would get it too, replacing
+      * their own default repositories (which breaks Mill 0.12, for one).
+      *
       * Tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to opt out of it (see
       * `TestUtil.envWithoutMavenCentralFallback`), as Google's mirror lags Central by hours to
       * days.
@@ -1155,14 +1160,15 @@ trait CliIntegration extends SbtModule
       if Properties.isWin then os.makeDir.all(dir) else os.makeDir.all(dir, perms = "rwx------")
       val file = dir / "config.json"
       if mavenCentralFallback() then
+        val repositories = Seq("ivy2Local", "central", deps.googleMavenCentralMirror).mkString("|")
         os.write(
           file,
           s"""{
              |  "java": {
-             |    "properties": ["-Dcoursier.max-throttle-wait=30s"]
-             |  },
-             |  "repositories": {
-             |    "default": ["ivy2Local", "central", "${deps.googleMavenCentralMirror}"]
+             |    "properties": [
+             |      "-Dcoursier.max-throttle-wait=30s",
+             |      "-Dcoursier.repositories=$repositories"
+             |    ]
              |  }
              |}
              |""".stripMargin,

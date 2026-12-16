@@ -184,11 +184,7 @@ trait CompileScalacCompatTestDefinitions { this: CompileTestDefinitions =>
           .call(cwd = root, check = false, stderr = os.Pipe)
         expect(scalacRes.exitCode == cliRes.exitCode)
         val scalacResErr = scalacRes.err.trim()
-        val cliResErr    =
-          cliRes.err.trim().linesIterator.toList
-            // skip potentially irrelevant logs
-            .dropWhile(_.contains("Check"))
-            .mkString(System.lineSeparator())
+        val cliResErr    = TestUtil.dropCoursierLogLines(cliRes.err.trim())
         expect(cliResErr == scalacResErr)
       }
     }
