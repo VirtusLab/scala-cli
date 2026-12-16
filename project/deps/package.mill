@@ -380,7 +380,11 @@ def customRepositories =
   Seq(
     coursier.Repositories.sonatype("snapshots"),
     coursier.MavenRepository("https://s01.oss.sonatype.org/content/repositories/snapshots"),
-    coursier.MavenRepository("https://central.sonatype.com/repository/maven-snapshots")
+    coursier.MavenRepository("https://central.sonatype.com/repository/maven-snapshots"),
+    // Fallback for when Maven Central rate-limits (HTTP 429) or otherwise fails us on the CI.
+    // Keep it last: Google's mirror lags Central by hours to days, so it must only be asked
+    // when Central didn't deliver.
+    coursier.MavenRepository("https://maven-central.storage-download.googleapis.com/maven2")
     // Uncomment for local development
     // coursier.LocalRepositories.Dangerous.maven2Local
   )
