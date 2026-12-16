@@ -36,6 +36,9 @@ abstract class RunTestDefinitions
   protected val ciOpt: Seq[String] =
     Option(System.getenv("CI")).map(v => Seq("-e", s"CI=$v")).getOrElse(Nil)
 
+  /** What `scalaVersionIndex` (`lts.rc`, `rc`, `3.nightly`, …) resolves to, without the CI's Maven
+    * Central fallback (see [[TestUtil.envWithoutMavenCentralFallback]])
+    */
   protected def getScalaVersion(
     scalaVersionIndex: String,
     root: os.Path,
@@ -51,7 +54,12 @@ abstract class RunTestDefinitions
       scalaVersionIndex,
       "--with-compiler",
       TestUtil.extraOptions
-    )(cwd = root, check = check, mergeErrIntoOut = mergeErrIntoOut)
+    )(
+      cwd = root,
+      env = TestUtil.envWithoutMavenCentralFallback(root),
+      check = check,
+      mergeErrIntoOut = mergeErrIntoOut
+    )
 
   test("print command".sanity) {
     val fileName = "simple.sc"

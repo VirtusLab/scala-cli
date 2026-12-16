@@ -99,6 +99,16 @@ object TestUtil {
     "1min"
   )
 
+  /** Env making Scala CLI ignore the integration tests' config (`scalaCliConfig` in `build.mill`),
+    * and with it, the fallback to Google's Maven Central mirror it sets up on the CI.
+    *
+    * For tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to: Google's mirror
+    * lags Central by hours to days, so falling back to its listings could quietly yield an older
+    * version, where such a test should rather fail.
+    */
+  def envWithoutMavenCentralFallback(root: os.Path): Map[String, String] =
+    Map("SCALA_CLI_CONFIG" -> (root / "no-maven-central-fallback" / "config.json").toString)
+
   def fromPath(app: String): Option[String] = {
 
     val pathExt =

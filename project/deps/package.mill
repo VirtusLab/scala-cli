@@ -376,15 +376,19 @@ object Docker {
     "bahamat/authenticated-proxy@sha256:568c759ac687f93d606866fbb397f39fe1350187b95e648376b971e9d7596e75"
 }
 
+/** Google's mirror of Maven Central, used as a fallback for when Central rate-limits (HTTP 429) or
+  * otherwise fails us on the CI. It lags Central by hours to days, so it must only ever be asked
+  * after Central, never instead of it.
+  */
+def googleMavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2"
+
 def customRepositories =
   Seq(
     coursier.Repositories.sonatype("snapshots"),
     coursier.MavenRepository("https://s01.oss.sonatype.org/content/repositories/snapshots"),
     coursier.MavenRepository("https://central.sonatype.com/repository/maven-snapshots"),
-    // Fallback for when Maven Central rate-limits (HTTP 429) or otherwise fails us on the CI.
-    // Keep it last: Google's mirror lags Central by hours to days, so it must only be asked
-    // when Central didn't deliver.
-    coursier.MavenRepository("https://maven-central.storage-download.googleapis.com/maven2")
+    // keep it last (see googleMavenCentralMirror)
+    coursier.MavenRepository(googleMavenCentralMirror)
     // Uncomment for local development
     // coursier.LocalRepositories.Dangerous.maven2Local
   )

@@ -1130,9 +1130,46 @@ trait CliIntegration extends SbtModule
     override def forkEnv: T[Map[String, String]] = super.forkEnv() ++ Seq(
       "SCALA_CLI_TMP"                -> tmpDirBase().path.toString,
       "SCALA_CLI_PRINT_STACK_TRACES" -> "1",
-      "SCALA_CLI_CONFIG"             -> (tmpDirBase().path / "config" / "config.json").toString,
+      "SCALA_CLI_CONFIG"             -> scalaCliConfig().path.toString,
       "SCALA_CLI_SHELL_LAUNCHER"     -> scalaCliSh().path.toString
     ) ++ coursierJniEnv()
+
+    /** Whether the integration tests fall back to Google's Maven Central mirror: on the CI only */
+    def mavenCentralFallback: T[Boolean] = Task.Input(Task.env.contains("CI"))
+
+    /** The Scala CLI config of the integration tests (unless a test passes its own)
+      *
+      * On the CI, it makes Google's Maven Central mirror a fallback repository, only asked when
+      * Maven Central itself fails us (rate limiting, spurious 404s, …), and caps how long coursier
+      * waits out Central's rate limiting at 30s (rather than 5 minutes on the CI), so that the
+      * fallback kicks in before the tests time out. That only affects the Scala CLI runs of the
+      * tests, nothing user-facing.
+      *
+      * Tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to opt out of it (see
+      * `TestUtil.envWithoutMavenCentralFallback`), as Google's mirror lags Central by hours to
+      * days.
+      */
+    def scalaCliConfig: T[PathRef] = Task {
+      val dir = Task.dest / "config"
+      // Scala CLI refuses to write to a config whose directory other users can access
+      if Properties.isWin then os.makeDir.all(dir) else os.makeDir.all(dir, perms = "rwx------")
+      val file = dir / "config.json"
+      if mavenCentralFallback() then
+        os.write(
+          file,
+          s"""{
+             |  "java": {
+             |    "properties": ["-Dcoursier.max-throttle-wait=30s"]
+             |  },
+             |  "repositories": {
+             |    "default": ["ivy2Local", "central", "${deps.googleMavenCentralMirror}"]
+             |  }
+             |}
+             |""".stripMargin,
+          perms = if Properties.isWin then null else "rw-------"
+        )
+      PathRef(file)
+    }
 
     /** Forwards `SCALA_CLI_IT_COURSIER_JNI` as `COURSIER_JNI` to the integration tests only.
       *
