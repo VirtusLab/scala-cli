@@ -144,9 +144,9 @@ jobs:
       - launchers
       - publish
     runs-on: ubuntu-24.04
-    concurrency:
-      group: scala-cli-packages-${{ github.ref }}
-      cancel-in-progress: false
+    # update-installation-script, update-debian and update-centos all push to VirtusLab/scala-cli-packages,
+    # so they can't run in parallel; they're chained via `needs` rather than sharing a concurrency group,
+    # as a concurrency group holds at most 1 pending job, and the 3rd one queued would cancel the 2nd
     if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'VirtusLab/scala-cli'
     steps:
       - uses: actions/checkout@v7
@@ -204,11 +204,15 @@ jobs:
     needs:
       - launchers
       - publish
+      - update-installation-script # only for ordering, see update-installation-script
     runs-on: ubuntu-24.04
-    concurrency:
-      group: scala-cli-packages-${{ github.ref }}
-      cancel-in-progress: false
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'VirtusLab/scala-cli'
+    # run even if update-installation-script failed, it's only needed for ordering
+    if: >-
+      !cancelled() &&
+      needs.launchers.result == 'success' &&
+      needs.publish.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      github.repository == 'VirtusLab/scala-cli'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -248,11 +252,15 @@ jobs:
     needs:
       - launchers
       - publish
+      - update-debian # only for ordering, see update-installation-script
     runs-on: ubuntu-24.04
-    concurrency:
-      group: scala-cli-packages-${{ github.ref }}
-      cancel-in-progress: false
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'VirtusLab/scala-cli'
+    # run even if update-debian failed, it's only needed for ordering
+    if: >-
+      !cancelled() &&
+      needs.launchers.result == 'success' &&
+      needs.publish.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/v') &&
+      github.repository == 'VirtusLab/scala-cli'
     steps:
       - uses: actions/checkout@v7
         with:
