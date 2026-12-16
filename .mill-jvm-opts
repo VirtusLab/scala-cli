@@ -2,3 +2,7 @@
 -Xms128m
 -Xss8m
 -Dxsbt.skip.cp.lookup=true
+# Give up on Maven Central right away when it rate-limits us (it asks for a ~60s pause), so that
+# coursier falls back to the Google mirror from `customRepositories` (project/deps/package.mill)
+# instead of waiting up to 1 minute (5 minutes on the CI) for each throttled lookup.
+-Dcoursier.max-throttle-wait=30s
