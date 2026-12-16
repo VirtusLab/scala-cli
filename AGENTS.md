@@ -135,6 +135,11 @@ values.** To add a new directive, see [agentskills/adding-directives/](agentskil
 **Integration tests**: `modules/integration/`; they run the CLI as a subprocess.
 See [agentskills/integration-tests/](agentskills/integration-tests/SKILL.md) for structure and how to add tests.
 
+## Release notes
+
+To write release notes for a new version (from a GitHub auto-generated "What's Changed" list), see
+[agentskills/release-notes/](agentskills/release-notes/SKILL.md).
+
 ## Pre-PR checklist
 
 1. Code compiles: `./mill -i __.compile`

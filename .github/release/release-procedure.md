@@ -25,13 +25,13 @@
     - [ ] Wait for the `Update dist` PR to be automatically created after the previous one has been merged, and then
       proceed to merge it.
     - [ ] Make a release with the updated Scala CLI version.
-    - [ ] Update the `v1` & `v1.18` tags to the latest release commit.
+    - [ ] Update the `v1` & `v1.20` tags to the latest release commit.
       ```bash
       git fetch --all
-      git checkout origin v1.18.x
-      git tag -d v1.18
-      git tag v1.18
-      git push origin v1.18 -f 
+      git checkout origin v1.20.x
+      git tag -d v1.20
+      git tag v1.20
+      git push origin v1.20 -f 
       git tag -d v1
       git tag v1
       git push origin v1 -f
