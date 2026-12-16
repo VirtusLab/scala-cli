@@ -564,6 +564,9 @@ jobs:
       - name: Install build dependencies
         if: env.SHOULD_RUN == 'true'
         run: |
+          # packages.microsoft.com is preconfigured on GitHub runners, unused here,
+          # and intermittently returns 403, which makes `apt-get update` fail
+          sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d/ | xargs -r sudo rm -f
           sudo apt-get update -q -y
           sudo apt-get install -q -y build-essential libz-dev zlib1g-dev python3-pip rpm
       - name: Generate native launcher
