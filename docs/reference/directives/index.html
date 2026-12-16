@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Directives | Scala CLI</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:image" content="https://scala-cli.virtuslab.org/img/logo.png"><meta data-rh="true" name="twitter:image" content="https://scala-cli.virtuslab.org/img/logo.png"><meta data-rh="true" property="og:url" content="https://scala-cli.virtuslab.org/docs/reference/directives"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Directives | Scala CLI"><meta data-rh="true" name="description" content="using directives"><meta data-rh="true" property="og:description" content="using directives"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://scala-cli.virtuslab.org/docs/reference/directives"><link data-rh="true" rel="alternate" href="https://scala-cli.virtuslab.org/docs/reference/directives" hreflang="en"><link data-rh="true" rel="alternate" href="https://scala-cli.virtuslab.org/docs/reference/directives" hreflang="x-default"><script data-rh="true">!function(e,t,a,n){e[n]=e[n]||[],e[n].push({"gtm.start":(new Date).getTime(),event:"gtm.js"});var g=t.getElementsByTagName(a)[0],m=t.createElement(a);m.async=!0,m.src="https://www.googletagmanager.com/gtm.js?id=GTM-5TZTCGF",g.parentNode.insertBefore(m,g)}(window,document,"script","dataLayer")</script><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Directives","item":"https://scala-cli.virtuslab.org/docs/reference/directives"}]}</script><link rel="stylesheet" href="/assets/css/styles.01adc5c3.css">
-<script src="/assets/js/runtime~main.f90b8450.js" defer="defer"></script>
-<script src="/assets/js/main.7fd5a55c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a9ea8f40.js" defer="defer"></script>
+<script src="/assets/js/main.dcb583b7.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -237,17 +237,20 @@
 <p><code>//&gt; using publish.ci.computeVersion git:tag</code></p>
 <p><code>//&gt; using publish.ci.repository central-s01</code></p>
 <p><code>//&gt; using publish.ci.secretKey env:PUBLISH_SECRET_KEY</code></p>
+<p><code>//&gt; using publish.ci.stagingRepoStatusPollAttempts 40</code></p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="publish-contextual">Publish (contextual)<a href="#publish-contextual" class="hash-link" aria-label="Direct link to Publish (contextual)" title="Direct link to Publish (contextual)" translate="no">​</a></h3>
 <p>Set contextual parameters for publishing</p>
 <p><code>//&gt; using publish.computeVersion</code> value</p>
 <p><code>//&gt; using publish.repository</code> value</p>
 <p><code>//&gt; using publish.secretKey</code> value</p>
 <p><code>//&gt; using publish.doc</code> boolean</p>
+<p><code>//&gt; using publish.uploadRetries</code> value</p>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="examples-20">Examples<a href="#examples-20" class="hash-link" aria-label="Direct link to Examples" title="Direct link to Examples" translate="no">​</a></h4>
 <p><code>//&gt; using publish.computeVersion git:tag</code></p>
 <p><code>//&gt; using publish.repository central-s01</code></p>
 <p><code>//&gt; using publish.secretKey env:PUBLISH_SECRET_KEY</code></p>
 <p><code>//&gt; using publish.doc false</code></p>
+<p><code>//&gt; using publish.uploadRetries 5</code></p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="python">Python<a href="#python" class="hash-link" aria-label="Direct link to Python" title="Direct link to Python" translate="no">​</a></h3>
 <p>Enable Python support</p>
 <p><code>//&gt; using python</code></p>
@@ -298,7 +301,7 @@
 <p><code>//&gt; using nativeGc immix</code></p>
 <p><code>//&gt; using nativeMode debug</code></p>
 <p><code>//&gt; using nativeLto full</code></p>
-<p><code>//&gt; using nativeVersion 0.5.12</code></p>
+<p><code>//&gt; using nativeVersion 0.5.13</code></p>
 <p><code>//&gt; using nativeCompile -flto=thin</code></p>
 <p><code>//&gt; using nativeCCompile -std=c17</code></p>
 <p><code>//&gt; using nativeCppCompile -std=c++17 -fcxx-exceptions</code></p>
@@ -350,7 +353,7 @@
 <p><code>//&gt; using jsEmitWasm</code> <em>true|false</em></p>
 <p><code>//&gt; using jsEmitWasm</code></p>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="examples-27">Examples<a href="#examples-27" class="hash-link" aria-label="Direct link to Examples" title="Direct link to Examples" translate="no">​</a></h4>
-<p><code>//&gt; using jsVersion 1.22.0</code></p>
+<p><code>//&gt; using jsVersion 1.23.0</code></p>
 <p><code>//&gt; using jsMode mode</code></p>
 <p><code>//&gt; using jsNoOpt</code></p>
 <p><code>//&gt; using jsModuleKind common</code></p>
