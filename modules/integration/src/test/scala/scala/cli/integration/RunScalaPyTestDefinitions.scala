@@ -99,8 +99,8 @@ trait RunScalaPyTestDefinitions { this: RunTestDefinitions =>
 
   // disabled on Windows for now, for context, see
   // https://github.com/VirtusLab/scala-cli/pull/1270#issuecomment-1237904394
-  // TODO enable for 3.10+ when ScalaPy adds support for Scala Native 0.5+
-  if !Properties.isWin && !isScala310OrNewer then {
+  // TODO enable for 3.10+ (and Scala 3.9 LTS RCs) when ScalaPy adds support for Scala Native 0.5+
+  if !Properties.isWin && canUseScalaNative04 then {
     test("scalapy native with directives") {
       scalapyNativeTest(useDirectives = true)
     }

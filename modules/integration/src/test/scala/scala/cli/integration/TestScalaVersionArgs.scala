@@ -6,6 +6,7 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
   override def group: ScalaCliSuite.TestGroup = this match
     // matched on the suite rather than the version, as the RC may equal the LTS release
     case _: Test33LtsRc                              => ScalaCliSuite.TestGroup.Seventh
+    case _: Test39LtsRc                              => ScalaCliSuite.TestGroup.Eighth
     case _ if actualScalaVersion.startsWith("2.12.") => ScalaCliSuite.TestGroup.Third
     case _ if actualScalaVersion.startsWith("2.13.") => ScalaCliSuite.TestGroup.Second
     case _ if actualScalaVersion.startsWith(Constants.scala3LtsPrefix) =>
@@ -74,6 +75,24 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
   def isScala310OrNewer: Boolean =
     actualScalaVersion.coursierVersion >= "3.10.0-RC1".coursierVersion
 
+  /** Scala 3.10 and newer no longer support Scala Native 0.4, and its compiler plugin isn't
+    * published for the Scala 3.9 LTS RCs.
+    */
+  def canUseScalaNative04: Boolean =
+    !isScala310OrNewer &&
+    !(actualScalaVersion.startsWith("3.9.") && actualScalaVersion.contains("-RC"))
+
+  /** The version of the `scala` runner wrapper to install with coursier in tests. Its prebuilt
+    * binaries are only public once the GitHub release is published (with the version's
+    * announcement), so the newest stable and RC versions are swapped for announced ones.
+    */
+  def scalaRunnerWrapperVersion: String = this match
+    // matched on the suite rather than the version, as the RC may equal the LTS release
+    case _: Test39LtsRc                                    => Constants.scala3LtsRcAnnounced
+    case _ if actualScalaVersion == Constants.scala3NextRc => Constants.scala3NextRcAnnounced
+    case _ if actualScalaVersion == Constants.scala3Next   => Constants.scala3NextAnnounced
+    case _                                                 => actualScalaVersion
+
   /** Scaladoc only passes its own compiler context (and thus `-scalajs`) to the TASTy inspector
     * since Scala 3.6.3, which is what makes reading Scala.js TASTy work.
     */
@@ -101,6 +120,9 @@ trait Test212 extends TestScalaVersion { this: TestScalaVersionArgs =>
 }
 trait Test39Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3Lts)
+}
+trait Test39LtsRc extends TestScalaVersion { this: TestScalaVersionArgs =>
+  override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LtsRc)
 }
 trait Test33Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LegacyLts)

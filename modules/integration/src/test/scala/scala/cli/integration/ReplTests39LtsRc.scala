@@ -1,0 +1,3 @@
+package scala.cli.integration
+
+class ReplTests39LtsRc extends ReplTestDefinitions with Test39LtsRc with ReplJShellTestDefinitions

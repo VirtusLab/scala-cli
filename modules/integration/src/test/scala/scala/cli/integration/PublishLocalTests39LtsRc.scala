@@ -1,0 +1,3 @@
+package scala.cli.integration
+
+class PublishLocalTests39LtsRc extends PublishLocalTestDefinitions with Test39LtsRc

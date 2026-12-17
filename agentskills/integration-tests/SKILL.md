@@ -24,6 +24,6 @@ This disables test parallelism, so the run mirrors how the tests behave on CI. I
 2. Add `test("description") { … }` using `TestInputs(os.rel / "Main.scala" -> "…").fromRoot { root => … }` and `os.proc(TestUtil.cli, "run", …).call(cwd = root)`.
 3. Assert on stdout/stderr.
 
-**Helpers**: `TestInputs(...).fromRoot`, `TestUtil.cli`. Test groups (CI): `SCALA_CLI_IT_GROUP=1..7`; see `modules/integration/` for group mapping.
+**Helpers**: `TestInputs(...).fromRoot`, `TestUtil.cli`. Test groups (CI): `SCALA_CLI_IT_GROUP=1..8`; see `modules/integration/` for group mapping.
 
 **Sanity batches**: with `SCALA_CLI_IT_SANITY=true` (macOS, static, bootstrapped and Scala 2.12/2.13 CI jobs; on PRs, the Scala 2 jobs run everything with `[test_all]`, `[test_all_scala_2]` or `[test_all_scala_2_12]`/`[test_all_scala_2_13]`), only tagged tests run. Tag via `test("foo".sanity)` (all such jobs), `.scala2Sanity` (Scala 2.12 & 2.13 jobs), `.scala212Sanity` or `.scala213Sanity`. Keep these lists very short; on Scala 2 jobs, tag only tests likely to catch Scala 2 bump issues (e.g. artifacts published per full Scala version, Scala 2-only code paths).

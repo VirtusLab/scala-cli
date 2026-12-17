@@ -569,7 +569,7 @@ abstract class TestTestDefinitions extends ScalaCliSuite with TestScalaVersionAr
       expect(output.contains("Hello from tests"))
     }
 
-  if !isScala310OrNewer then
+  if canUseScalaNative04 then
     test("scalacheck from cats") {
       successfulScalaCheckFromCatsNativeInputs.fromRoot { root =>
         // these inputs use Scala Native 0.4.x
