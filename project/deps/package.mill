@@ -21,7 +21,7 @@ object Scala {
   def scala213              = "2.13.18"
   def scala3LtsPrefix       = "3.9"                  // current LTS
   def scala3Lts             = s"$scala3LtsPrefix.0"
-  def scala3LtsRc           = s"$scala3LtsPrefix.0-RC6"
+  def scala3LtsRc           = s"$scala3LtsPrefix.1-RC1"
   def scala3LegacyLtsPrefix = "3.3"                  // old LTS
   def scala3LtsPrefixes     = Seq(scala3LegacyLtsPrefix, scala3LtsPrefix).distinct
   def scala3LegacyLts       = s"$scala3LegacyLtsPrefix.9"
