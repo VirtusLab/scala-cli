@@ -26,6 +26,9 @@ on:
       test_legacy_lts_rc:
         type: string
         required: true
+      test_lts_rc:
+        type: string
+        required: true
       test_lts_all_platforms:
         type: string
         required: true
@@ -535,6 +538,65 @@ jobs:
         with:
           name: test-results-linux-tests-legacy-lts-rc
           path: test-report.xml
+
+  native-linux-tests-lts-rc:
+    needs: [generate-linux-launcher]
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    env:
+      SHOULD_RUN: ${{ (inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' || inputs.test_native == 'true') && inputs.test_skip != 'true' && inputs.test_lts_rc == 'true' }}
+    steps:
+      - name: Log skip reason
+        if: env.SHOULD_RUN != 'true'
+        run: echo "Skipping native Linux integration tests (Scala 3.9 LTS RC) -- changes do not affect compiled code or CI, or neither [test_lts_rc] nor [test_all] was requested."
+      - uses: actions/checkout@v7
+        if: env.SHOULD_RUN == 'true'
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: coursier/cache-action@v9
+        if: env.SHOULD_RUN == 'true'
+        with:
+          cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
+          ignoreJob: true
+          extraKey: mill
+      - uses: VirtusLab/scala-cli-setup@v1
+        if: env.SHOULD_RUN == 'true'
+        with:
+          jvm: "zulu:25"
+      - uses: actions/download-artifact@v8
+        if: env.SHOULD_RUN == 'true'
+        with:
+          name: linux-launchers
+          path: artifacts/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Disk usage before integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: df -h
+      - name: Native integration tests
+        if: env.SHOULD_RUN == 'true'
+        run: ./mill -i nativeIntegrationTests
+        env:
+          UPDATE_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCALA_CLI_IT_FORCED_LAUNCHER_DIRECTORY: artifacts/
+          SCALA_CLI_IT_GROUP: 8
+      - name: Disk usage after integration tests
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: df -h
+      - name: Convert Mill test reports to JUnit XML format
+        # it fetches its own dependencies: on a rate-limited runner, fail fast
+        timeout-minutes: 5
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" shebang .github/scripts/generate_junit_reports.sc linux-tests-lts-rc 'Scala CLI Linux Tests (Scala 3.9 LTS RC)' test-report.xml out/
+      - name: Upload test report
+        uses: actions/upload-artifact@v7
+        if: (success() || failure()) && env.SHOULD_RUN == 'true'
+        with:
+          name: test-results-linux-tests-lts-rc
+          path: test-report.xml
+
   generate-linux-arm64-native-launcher:
     timeout-minutes: 120
     runs-on: ubuntu-24.04-arm

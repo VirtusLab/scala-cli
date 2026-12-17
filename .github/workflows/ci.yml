@@ -34,6 +34,7 @@ jobs:
       test_lts_all_platforms: ${{ needs.changes.outputs.test_lts_all_platforms }}
       test_legacy_lts: ${{ needs.changes.outputs.test_legacy_lts }}
       test_legacy_lts_rc: ${{ needs.changes.outputs.test_legacy_lts_rc }}
+      test_lts_rc: ${{ needs.changes.outputs.test_lts_rc }}
 
   linux:
     needs: [changes]
@@ -48,6 +49,7 @@ jobs:
       test_skip: ${{ needs.changes.outputs.test_skip }}
       test_legacy_lts: ${{ needs.changes.outputs.test_legacy_lts }}
       test_legacy_lts_rc: ${{ needs.changes.outputs.test_legacy_lts_rc }}
+      test_lts_rc: ${{ needs.changes.outputs.test_lts_rc }}
       test_lts_all_platforms: ${{ needs.changes.outputs.test_lts_all_platforms }}
       test_rc_arm64: ${{ needs.changes.outputs.test_rc_arm64 }}
       test_all_scala_2_12: ${{ needs.changes.outputs.test_all_scala_2_12 }}

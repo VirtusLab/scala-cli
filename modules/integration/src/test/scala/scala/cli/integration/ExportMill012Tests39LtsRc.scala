@@ -1,0 +1,3 @@
+package scala.cli.integration
+
+class ExportMill012Tests39LtsRc extends ExportMillTestDefinitions with Test39LtsRc with TestMill012

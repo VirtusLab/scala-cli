@@ -309,7 +309,7 @@ Just add it to your PATH to get the already-released-scala-cli experience.
 
 On pull requests, the CI workflow detects which files changed and skips jobs that are not relevant.
 Pushes to `main`, `v*` tags, and manual dispatches run everything, except for the opt-in jobs
-listed below (`[test_legacy_lts]`, `[test_legacy_lts_rc]`, `[test_lts_all_platforms]`, `[test_rc_arm64]`), which only ever
+listed below (`[test_legacy_lts]`, `[test_legacy_lts_rc]`, `[test_lts_rc]`, `[test_lts_all_platforms]`, `[test_rc_arm64]`), which only ever
 run in full on pull requests. Pushes to `main` and `v*` tags always run the same set of tests.
 Sanity jobs (macOS, static, mostly-static, JVM bootstrapped, Scala 2.12 and 2.13, the Scala 3 LTS
 groups on the JVM launcher and on Windows, and the Scala 3 RC group on Linux ARM64) only run tests
@@ -317,6 +317,7 @@ tagged as sanity there as well; all but the first four can be made to run everyt
 requests only, with the keywords below.
 The full Scala 3.9 LTS and 3.3 LTS groups always run on the native Linux launcher.
 The Scala 3.3 LTS RC group is skipped entirely, unless requested with one of the keywords below.
+The Scala 3.9 LTS RC group is skipped entirely, unless requested with `[test_lts_rc]` or `[test_all]`.
 
 ### Override keywords
 
@@ -332,6 +333,7 @@ these keywords anywhere in the PR body (description):
 | `[test_format]` | Force format and scalafix checks |
 | `[test_legacy_lts]` | Run Scala 3.3 (legacy) LTS native integration tests on all platforms (the Linux ones always run), and run all of them on the JVM launcher rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
 | `[test_legacy_lts_rc]` | Run the Scala 3.3 (legacy) LTS RC integration tests (on the JVM and native Linux launchers), without the other opt-in jobs. PRs only; also enabled by `[test_legacy_lts]` and `[test_all]` |
+| `[test_lts_rc]` | Run the Scala 3.9 (current) LTS RC integration tests (on the JVM and native Linux launchers). PRs only; also enabled by `[test_all]` |
 | `[test_lts_all_platforms]` | Run Scala 3.9 LTS native integration tests on platforms other than Linux and Windows, and run all of them on the JVM launcher and on Windows rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
 | `[test_rc_arm64]` | Run all the Scala 3 RC integration tests on Linux ARM64, rather than just the sanity ones. PRs only; also enabled by `[test_all]` |
 | `[test_all_scala_2]` | Run all the integration tests in the Scala 2.12 and 2.13 jobs, rather than just the sanity ones. PRs only; also enabled by `[test_all]` |

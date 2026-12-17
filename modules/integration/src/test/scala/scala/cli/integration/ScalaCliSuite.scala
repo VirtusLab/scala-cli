@@ -174,5 +174,6 @@ object ScalaCliSuite {
     case object Fifth   extends TestGroup(5) // Scala 3 Next RC
     case object Sixth   extends TestGroup(6) // Scala 3.3 LTS (legacy)
     case object Seventh extends TestGroup(7) // Scala 3.3 LTS (legacy) RC
+    case object Eighth  extends TestGroup(8) // Scala 3.9 LTS (current) RC
   }
 }

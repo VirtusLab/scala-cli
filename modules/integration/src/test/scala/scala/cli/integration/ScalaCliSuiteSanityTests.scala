@@ -36,12 +36,18 @@ class ScalaCliSuiteSanityTests extends ScalaCliSuite {
     expect(selectedNames(new DocTests39Lts) == namesOf(sanityTag, ltsTag))
     expect(selectedNames(new DocTests33Lts) == namesOf(sanityTag, ltsTag))
     expect(selectedNames(new DocTests33LtsRc) == namesOf(sanityTag, ltsTag))
+    expect(selectedNames(new DocTests39LtsRc) == namesOf(sanityTag, ltsTag))
   }
 
   test("Scala 3.3 LTS RC suites are in their own group, apart from the Scala 3.3 LTS ones") {
     expect(new DocTests33Lts().group == ScalaCliSuite.TestGroup.Sixth)
     expect(new DocTests33LtsRc().group == ScalaCliSuite.TestGroup.Seventh)
     expect(new DocTests3NextRc().group == ScalaCliSuite.TestGroup.Fifth)
+  }
+
+  test("Scala 3.9 LTS RC suites are in their own group, apart from the Scala 3.9 LTS ones") {
+    expect(new DocTests39Lts().group == ScalaCliSuite.TestGroup.Fourth)
+    expect(new DocTests39LtsRc().group == ScalaCliSuite.TestGroup.Eighth)
   }
 
   test("Scala 2.12 suites select .sanity, .scala2Sanity and .scala212Sanity tests") {

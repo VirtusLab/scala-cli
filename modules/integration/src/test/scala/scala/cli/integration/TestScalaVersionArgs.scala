@@ -6,6 +6,7 @@ trait TestScalaVersionArgs extends ScalaCliSuite { this: TestScalaVersion =>
   override def group: ScalaCliSuite.TestGroup = this match
     // matched on the suite rather than the version, as the RC may equal the LTS release
     case _: Test33LtsRc                              => ScalaCliSuite.TestGroup.Seventh
+    case _: Test39LtsRc                              => ScalaCliSuite.TestGroup.Eighth
     case _ if actualScalaVersion.startsWith("2.12.") => ScalaCliSuite.TestGroup.Third
     case _ if actualScalaVersion.startsWith("2.13.") => ScalaCliSuite.TestGroup.Second
     case _ if actualScalaVersion.startsWith(Constants.scala3LtsPrefix) =>
@@ -101,6 +102,9 @@ trait Test212 extends TestScalaVersion { this: TestScalaVersionArgs =>
 }
 trait Test39Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3Lts)
+}
+trait Test39LtsRc extends TestScalaVersion { this: TestScalaVersionArgs =>
+  override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LtsRc)
 }
 trait Test33Lts extends TestScalaVersion { this: TestScalaVersionArgs =>
   override lazy val scalaVersionOpt: Option[String] = Some(Constants.scala3LegacyLts)
