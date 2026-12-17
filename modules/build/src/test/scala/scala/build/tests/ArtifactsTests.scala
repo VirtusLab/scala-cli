@@ -153,7 +153,7 @@ class ArtifactsTests extends TestUtil.ScalaCliBuildSuite {
   private val nightlyRepository = RepositoryUtils.scala3NightlyRepository
   private val userRepository    = coursier.MavenRepository("https://example.com/maven")
 
-  for scalaVersion <- Seq("3.10.1", "3.10.2-RC2", "3.3.7") do
+  for scalaVersion <- Seq("3.10.1", "3.10.2-RC3", "3.3.7") do
     test(s"the Scala $scalaVersion bridge isn't fetched from the nightly repository") {
       val repositories = Artifacts.bridgeRepositories(scalaVersion, Seq(userRepository))
       expect(repositories == Seq(userRepository))
