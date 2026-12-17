@@ -379,6 +379,9 @@ object Docker {
 /** Google's mirror of Maven Central, used as a fallback for when Central rate-limits (HTTP 429) or
   * otherwise fails us on the CI. It lags Central by hours to days, so it must only ever be asked
   * after Central, never instead of it.
+  *
+  * Mill itself gets it via `-Dcoursier.repositories` in `.mill-jvm-opts` (keep both in sync), which
+  * makes it one of the default repositories of every module, and of the meta-build.
   */
 def googleMavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2"
 
@@ -386,9 +389,7 @@ def customRepositories =
   Seq(
     coursier.Repositories.sonatype("snapshots"),
     coursier.MavenRepository("https://s01.oss.sonatype.org/content/repositories/snapshots"),
-    coursier.MavenRepository("https://central.sonatype.com/repository/maven-snapshots"),
-    // keep it last (see googleMavenCentralMirror)
-    coursier.MavenRepository(googleMavenCentralMirror)
+    coursier.MavenRepository("https://central.sonatype.com/repository/maven-snapshots")
     // Uncomment for local development
     // coursier.LocalRepositories.Dangerous.maven2Local
   )
