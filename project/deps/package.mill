@@ -383,11 +383,15 @@ object Docker {
   * Mill itself gets it via `-Dcoursier.repositories` in `.mill-jvm-opts` (keep both in sync), which
   * makes it one of the default repositories of every module, and of the meta-build.
   *
-  * The released Scala CLI that CI steps run from the repository root (installed by scala-cli-setup,
-  * for scripts under .github/scripts, `fmt`, …) gets the same Java properties from `.scala-jvmopts`
-  * (keep it in sync too; it can't hold comments, Scala CLI warns about any line not starting with
-  * `-D`). The integration tests get it from their own Scala CLI config, see `scalaCliConfig` in
-  * build.mill.
+  * The rest of the CI gets it from elsewhere (keep them all in sync):
+  *   - the released Scala CLI that CI steps run from the repository root (for the scripts under
+  *     .github/scripts, `fmt`, …): from the Java properties in `.scala-jvmopts` (which can't hold
+  *     comments: Scala CLI warns about any line not starting with `-D`),
+  *   - the integration tests: from their own Scala CLI config (see `scalaCliConfig` in build.mill),
+  *   - Scala CLI in containers (integration tests, OS packages tests, Docker image build): from
+  *     .github/scripts/docker/maven-central-fallback.env,
+  *   - scala-cli-setup: from a retry of it with the mirror instead of Central, as its `cs install`
+  *     only asks the repositories of the app descriptor (see .github/actions/scala-cli-setup).
   */
 def googleMavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2"
 

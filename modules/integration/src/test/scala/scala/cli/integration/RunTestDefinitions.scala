@@ -33,8 +33,7 @@ abstract class RunTestDefinitions
 
   override def warmUpExtraTestOptions: Seq[String] = extraOptions
 
-  protected val ciOpt: Seq[String] =
-    Option(System.getenv("CI")).map(v => Seq("-e", s"CI=$v")).getOrElse(Nil)
+  protected val ciOpt: Seq[String] = DockerTestOptions.ci
 
   /** What `scalaVersionIndex` (`lts.rc`, `rc`, `3.nightly`, …) resolves to, without the CI's Maven
     * Central fallback (see [[TestUtil.envWithoutMavenCentralFallback]])
