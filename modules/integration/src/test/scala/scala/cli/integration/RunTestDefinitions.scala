@@ -268,7 +268,11 @@ abstract class RunTestDefinitions
              |${tab}at Throws$$.main(Throws.scala:5)
              |$tab... 1 more
              |""".stripMargin.linesIterator.toVector
-        else if actualScalaVersion.coursierVersion >= "3.10.2-RC1".coursierVersion then
+        else if actualScalaVersion.coursierVersion >= "3.10.2-RC1".coursierVersion ||
+          // the capture checking import added to scala/sys/package.scala in 3.10.2 is in 3.9.1 too
+          actualScalaVersion.startsWith("3.9.") &&
+          actualScalaVersion.coursierVersion >= "3.9.1-RC1".coursierVersion
+        then
           s"""Exception in thread "main" java.lang.Exception: Caught exception during processing
              |${tab}at Throws$$.main(Throws.scala:8)
              |${tab}at Throws.main(Throws.scala)

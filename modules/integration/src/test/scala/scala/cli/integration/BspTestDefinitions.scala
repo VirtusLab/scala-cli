@@ -2183,10 +2183,7 @@ abstract class BspTestDefinitions extends ScalaCliSuite
   for {
     useScalaWrapper <- Seq(false, true)
     if actualScalaVersion.coursierVersion >= "3.5.0".coursierVersion
-    scalaVersion =
-      if actualScalaVersion == Constants.scala3NextRc then Constants.scala3NextRcAnnounced
-      else if actualScalaVersion == Constants.scala3Next then Constants.scala3NextAnnounced
-      else actualScalaVersion
+    scalaVersion = scalaRunnerWrapperVersion
     withLauncher = (root: os.Path) =>
       (f: Seq[os.Shellable] => Unit) =>
         if (useScalaWrapper)

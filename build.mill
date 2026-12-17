@@ -1236,6 +1236,7 @@ trait CliIntegration extends SbtModule
            |  def scala3LtsPrefix              = "${Scala.scala3LtsPrefix}"
            |  def scala3Lts                    = "${Scala.scala3Lts}"
            |  def scala3LtsRc                  = "${Scala.scala3LtsRc}"
+           |  def scala3LtsRcAnnounced         = "${Scala.scala3LtsRcAnnounced}"
            |  def scala3LegacyLtsPrefix        = "${Scala.scala3LegacyLtsPrefix}"
            |  def scala3LegacyLts              = "${Scala.scala3LegacyLts}"
            |  def scala3LegacyLtsRc            = "${Scala.scala3LegacyLtsRc}"

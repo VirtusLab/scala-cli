@@ -50,6 +50,21 @@ class ScalaCliSuiteSanityTests extends ScalaCliSuite {
     expect(new DocTests39LtsRc().group == ScalaCliSuite.TestGroup.Eighth)
   }
 
+  test("Scala Native 0.4 is tested with Scala 3.3 and 3.9 LTS only, except for the 3.9 LTS RCs") {
+    expect(new DocTests33Lts().canUseScalaNative04)
+    expect(new DocTests33LtsRc().canUseScalaNative04)
+    expect(new DocTests39Lts().canUseScalaNative04)
+    expect(!new DocTests39LtsRc().canUseScalaNative04)
+    expect(!new DocTestsDefault().canUseScalaNative04)
+    expect(!new DocTests3NextRc().canUseScalaNative04)
+  }
+
+  test("the coursier-installed scala runner wrapper is the announced version for RC suites") {
+    expect(new DocTests39Lts().scalaRunnerWrapperVersion == Constants.scala3Lts)
+    expect(new DocTests39LtsRc().scalaRunnerWrapperVersion == Constants.scala3LtsRcAnnounced)
+    expect(new DocTests3NextRc().scalaRunnerWrapperVersion == Constants.scala3NextRcAnnounced)
+  }
+
   test("Scala 2.12 suites select .sanity, .scala2Sanity and .scala212Sanity tests") {
     expect(selectedNames(new DocTests212) == namesOf(sanityTag, scala2Tag, scala212Tag))
   }

@@ -20,12 +20,7 @@ trait RunJdkTestDefinitions { this: RunTestDefinitions =>
     useScalaInstallationWrapper <-
       if (canUseScalaInstallationWrapper) Seq(false, true) else Seq(false)
     launcherString = if (useScalaInstallationWrapper) "coursier scala installation" else "Scala CLI"
-    scalaRunnerWrapperVersion = actualScalaVersion match {
-      case v if v == Constants.scala3NextRc => Constants.scala3NextRcAnnounced
-      case v if v == Constants.scala3Next   => Constants.scala3NextAnnounced
-      case v                                => v
-    }
-    withLauncher = (root: os.Path) =>
+    withLauncher   = (root: os.Path) =>
       (f: Seq[os.Shellable] => Unit) =>
         if (useScalaInstallationWrapper)
           withScalaRunnerWrapper(

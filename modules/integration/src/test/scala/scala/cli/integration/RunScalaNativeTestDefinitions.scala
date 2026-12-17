@@ -303,8 +303,9 @@ trait RunScalaNativeTestDefinitions { this: RunTestDefinitions =>
       explicitNativeVersion <- {
         // an explicit version equal to the default one would just repeat the default case
         val explicitVersions =
-          (if isScala310OrNewer then Seq(Constants.scalaNativeVersion05)
-           else Seq(Constants.scalaNativeVersion04, Constants.scalaNativeVersion05))
+          (if canUseScalaNative04 then
+             Seq(Constants.scalaNativeVersion04, Constants.scalaNativeVersion05)
+           else Seq(Constants.scalaNativeVersion05))
             .filter(_ != Constants.scalaNativeVersion)
         explicitVersions.map(Some(_)) :+ None
       }
