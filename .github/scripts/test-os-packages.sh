@@ -45,6 +45,12 @@ if [[ "$output" != *"Hello world"* ]]; then
 fi
 '
 
+# on the CI, fall back to Google's mirror of Maven Central when Central rate-limits us
+ENV_FILE_ARGS=()
+if [[ -n "${CI:-}" ]]; then
+  ENV_FILE_ARGS=(--env-file "$(pwd)/.github/scripts/docker/maven-central-fallback.env")
+fi
+
 test_package() {
   local image=$1
   local installCommand=$2
@@ -53,7 +59,7 @@ test_package() {
   echo "Testing $package on $image"
   CONTAINER_IMAGES+=("$image")
   # pass CI through, so that the coursier User-Agent of Scala CLI marks these downloads as CI ones
-  docker run --rm -e CI \
+  docker run --rm -e CI ${ENV_FILE_ARGS[@]+"${ENV_FILE_ARGS[@]}"} \
     -v "$ARTIFACTS_DIR:/artifacts:ro" \
     -v "$HOST_COURSIER_CACHE:/coursier/v1" \
     -v "$HOST_COURSIER_ARCHIVE_CACHE:/coursier/arc" \

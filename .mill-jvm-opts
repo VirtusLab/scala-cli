@@ -2,3 +2,13 @@
 -Xms128m
 -Xss8m
 -Dxsbt.skip.cp.lookup=true
+# Default repositories of all the dependency resolution of the build: Google's mirror of Maven
+# Central (`googleMavenCentralMirror` in project/deps/package.mill) is a fallback for when Central
+# rate-limits us (HTTP 429) or otherwise fails. Keep it after Central: it lags it by hours to days.
+# COURSIER_REPOSITORIES, if set, takes precedence. Keep in sync with .scala-jvmopts, which does the
+# same for the Scala CLI runs from the repository root (e.g. the released one, in CI steps).
+-Dcoursier.repositories=ivy2Local|central|https://maven-central.storage-download.googleapis.com/maven2
+# Give up on Maven Central right away when it rate-limits us (it asks for a ~60s pause), so that
+# coursier falls back to the Google mirror above instead of waiting up to 1 minute (5 minutes on
+# the CI) for each throttled lookup.
+-Dcoursier.max-throttle-wait=30s

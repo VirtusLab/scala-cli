@@ -58,10 +58,20 @@ class CompromisedCaTests extends ScalaCliSuite:
         )
         val output = res.out.text()
         expect(res.exitCode != 0)
-        // the TLS handshake with the control repository succeeded, it just doesn't have the dependency
-        expect(output.linesIterator.exists(l =>
-          l.contains("not found:") && l.contains(controlRepo)
-        ))
+        // the TLS handshake with the control repository succeeded: it answered over HTTP, that it
+        // doesn't have the dependency, or that it's rate-limiting us (HTTP 429, which Maven Central
+        // does on the CI at times)
+        val controlRepoAnswered = output.linesIterator.exists: line =>
+          line.contains(controlRepo) &&
+          (line.contains("not found:") ||
+          (line.contains("retryable HTTP error:") && line.contains("(HTTP 429")))
+        assert(
+          controlRepoAnswered,
+          s"""The control repository $controlRepo didn't answer that it doesn't have $dep, nor that
+             |it's rate-limiting us
+             |Output:
+             |$output""".stripMargin
+        )
         val failures = compromisedRepos.filterNot: repo =>
           output.linesIterator.exists: line =>
             line.contains(repo) && line.contains("download error:") &&

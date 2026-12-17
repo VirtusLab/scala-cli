@@ -376,6 +376,25 @@ object Docker {
     "bahamat/authenticated-proxy@sha256:568c759ac687f93d606866fbb397f39fe1350187b95e648376b971e9d7596e75"
 }
 
+/** Google's mirror of Maven Central, used as a fallback for when Central rate-limits (HTTP 429) or
+  * otherwise fails us on the CI. It lags Central by hours to days, so it must only ever be asked
+  * after Central, never instead of it.
+  *
+  * Mill itself gets it via `-Dcoursier.repositories` in `.mill-jvm-opts` (keep both in sync), which
+  * makes it one of the default repositories of every module, and of the meta-build.
+  *
+  * The rest of the CI gets it from elsewhere (keep them all in sync):
+  *   - the released Scala CLI that CI steps run from the repository root (for the scripts under
+  *     .github/scripts, `fmt`, …): from the Java properties in `.scala-jvmopts` (which can't hold
+  *     comments: Scala CLI warns about any line not starting with `-D`),
+  *   - the integration tests: from their own Scala CLI config (see `scalaCliConfig` in build.mill),
+  *   - Scala CLI in containers (integration tests, OS packages tests, Docker image build): from
+  *     .github/scripts/docker/maven-central-fallback.env,
+  *   - scala-cli-setup: from a retry of it with the mirror instead of Central, as its `cs install`
+  *     only asks the repositories of the app descriptor (see .github/actions/scala-cli-setup).
+  */
+def googleMavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2"
+
 def customRepositories =
   Seq(
     coursier.Repositories.sonatype("snapshots"),

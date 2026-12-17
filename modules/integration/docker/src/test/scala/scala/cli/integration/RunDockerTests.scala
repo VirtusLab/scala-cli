@@ -13,8 +13,8 @@ class RunDockerTests extends munit.FunSuite {
   lazy val imageName = Option(System.getenv("SCALA_CLI_IMAGE")).getOrElse {
     sys.error("SCALA_CLI_IMAGE not set")
   }
-  lazy val termOpt = if (System.console() == null) Nil else Seq("-t")
-  lazy val ciOpt   = Option(System.getenv("CI")).map(v => Seq("-e", s"CI=$v")).getOrElse(Nil)
+  lazy val termOpt           = if (System.console() == null) Nil else Seq("-t")
+  lazy val ciOpt             = DockerTestOptions.ci
   lazy val slimScalaCliImage = "scala-cli-slim"
 
   test("run simple app in in docker") {

@@ -16,7 +16,7 @@ jobs:
       with:
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       with:
         jvm: "zulu:25"
     - name: GPG setup
@@ -63,7 +63,7 @@ jobs:
       with:
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       with:
         jvm: "zulu:25"
     - run: ./mill -i ci.setShouldPublish
@@ -157,7 +157,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
@@ -181,7 +181,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - name: Download MacOS x86 launchers
@@ -222,7 +222,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - name: Download Linux x86 launchers
@@ -270,7 +270,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - name: Download Linux x86 launchers
@@ -312,7 +312,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - name: Download Linux x86 launchers
@@ -377,7 +377,7 @@ jobs:
           # this job doesn't run Mill: keep its cache apart from the one of the jobs that do,
           # so that it doesn't save a cache lacking Mill, Bloop, etc. under their key first
           extraKey: no-mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - run: .github/scripts/publish-sdkman.sh
@@ -402,7 +402,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555
@@ -426,7 +426,7 @@ jobs:
         with:
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         with:
           jvm: "zulu:25"
       - name: Download MacOS x86 launchers
@@ -466,7 +466,7 @@ jobs:
         extraKey: mill
     - name: Make sure unzip is available (needed by scala-cli-setup)
       uses: ./.github/actions/windows-unzip
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       with:
         jvm: "zulu:25"
     - name: Download Windows launchers

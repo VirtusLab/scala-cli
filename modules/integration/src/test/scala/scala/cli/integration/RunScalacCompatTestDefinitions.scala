@@ -147,7 +147,10 @@ trait RunScalacCompatTestDefinitions {
         "--scalac-option",
         "-help"
       )(cwd = root, mergeErrIntoOut = true)
-      expect(TestUtil.stableStdout(res1) == res2)
+      expect(
+        TestUtil.dropCoursierLogLines(TestUtil.stableStdout(res1)) ==
+          TestUtil.dropCoursierLogLines(res2)
+      )
     }
   }
 

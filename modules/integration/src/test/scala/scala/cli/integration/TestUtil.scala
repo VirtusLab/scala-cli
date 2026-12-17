@@ -99,6 +99,16 @@ object TestUtil {
     "1min"
   )
 
+  /** Env making Scala CLI ignore the integration tests' config (`scalaCliConfig` in `build.mill`),
+    * and with it, the fallback to Google's Maven Central mirror it sets up on the CI.
+    *
+    * For tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to: Google's mirror
+    * lags Central by hours to days, so falling back to its listings could quietly yield an older
+    * version, where such a test should rather fail.
+    */
+  def envWithoutMavenCentralFallback(root: os.Path): Map[String, String] =
+    Map("SCALA_CLI_CONFIG" -> (root / "no-maven-central-fallback" / "config.json").toString)
+
   def fromPath(app: String): Option[String] = {
 
     val pathExt =
@@ -232,6 +242,19 @@ object TestUtil {
     output.linesWithSeparators
       .filterNot(line => jvmUnifiedLogLineRegex.matches(line.stripLineEnd))
       .mkString
+      .trim()
+
+  private val coursierLogLineRegex = """^(?:Checking|Checked|Downloading|Downloaded) \S+$""".r
+
+  /** Drops the lines coursier logs when checking or downloading files (`Checking https://…`,
+    * `Downloaded https://…`, …). Whether, and in which order, they're printed depends on the cache
+    * state, and on how the queries to the various repositories (Maven Central, its fallback on the
+    * CI, …) interleave, so comparing outputs including them would be flaky.
+    */
+  def dropCoursierLogLines(output: String): String =
+    output.linesIterator
+      .filterNot(line => coursierLogLineRegex.matches(line.trim))
+      .mkString(System.lineSeparator())
       .trim()
 
   /** Calls the command and returns its [[stableStdout]]. The second parameter list mirrors

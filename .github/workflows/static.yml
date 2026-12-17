@@ -55,7 +55,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -95,7 +95,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -169,7 +169,7 @@ jobs:
           cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -231,7 +231,7 @@ jobs:
           cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "temurin:17"
@@ -293,7 +293,7 @@ jobs:
           cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "temurin:17"

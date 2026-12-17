@@ -202,7 +202,7 @@ object integration extends CliIntegration {
         "SCALA_CLI_TMP"                -> tmpDirBase().path.toString,
         "SCALA_CLI_IMAGE"              -> "scala-cli",
         "SCALA_CLI_PRINT_STACK_TRACES" -> "1"
-      )
+      ) ++ integration.test.mavenCentralFallbackDockerEnv()
     }
   }
 
@@ -216,7 +216,7 @@ object integration extends CliIntegration {
         "SCALA_CLI_TMP"                -> tmpDirBase().path.toString,
         "SCALA_CLI_IMAGE"              -> "scala-cli-slim",
         "SCALA_CLI_PRINT_STACK_TRACES" -> "1"
-      )
+      ) ++ integration.test.mavenCentralFallbackDockerEnv()
     }
   }
 }
@@ -1130,9 +1130,71 @@ trait CliIntegration extends SbtModule
     override def forkEnv: T[Map[String, String]] = super.forkEnv() ++ Seq(
       "SCALA_CLI_TMP"                -> tmpDirBase().path.toString,
       "SCALA_CLI_PRINT_STACK_TRACES" -> "1",
-      "SCALA_CLI_CONFIG"             -> (tmpDirBase().path / "config" / "config.json").toString,
+      "SCALA_CLI_CONFIG"             -> scalaCliConfig().path.toString,
       "SCALA_CLI_SHELL_LAUNCHER"     -> scalaCliSh().path.toString
-    ) ++ coursierJniEnv()
+    ) ++ coursierJniEnv() ++ mavenCentralFallbackDockerEnv()
+
+    /** Whether the integration tests fall back to Google's Maven Central mirror: on the CI only */
+    def mavenCentralFallback: T[Boolean] = Task.Input(Task.env.contains("CI"))
+
+    /** The Scala CLI config of the integration tests (unless a test passes its own)
+      *
+      * On the CI, it makes Google's Maven Central mirror a fallback repository, only asked when
+      * Maven Central itself fails us (rate limiting, spurious 404s, …), and caps how long coursier
+      * waits out Central's rate limiting at 30s (rather than 5 minutes on the CI), so that the
+      * fallback kicks in before the tests time out. That only affects the Scala CLI runs of the
+      * tests, nothing user-facing.
+      *
+      * Both are passed as `java.properties`, which only Scala CLI applies (to itself). Not as
+      * `repositories.default`: coursier reads that from the config `SCALA_CLI_CONFIG` points to in
+      * any tool, so the builds the export tests run (Mill, sbt, …) would get it too, replacing
+      * their own default repositories (which breaks Mill 0.12, for one).
+      *
+      * Tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to opt out of it (see
+      * `TestUtil.envWithoutMavenCentralFallback`), as Google's mirror lags Central by hours to
+      * days.
+      */
+    def scalaCliConfig: T[PathRef] = Task {
+      val dir = Task.dest / "config"
+      // Scala CLI refuses to write to a config whose directory other users can access
+      if Properties.isWin then os.makeDir.all(dir) else os.makeDir.all(dir, perms = "rwx------")
+      val file = dir / "config.json"
+      if mavenCentralFallback() then
+        val repositories = Seq("ivy2Local", "central", deps.googleMavenCentralMirror).mkString("|")
+        os.write(
+          file,
+          s"""{
+             |  "java": {
+             |    "properties": [
+             |      "-Dcoursier.max-throttle-wait=30s",
+             |      "-Dcoursier.repositories=$repositories"
+             |    ]
+             |  }
+             |}
+             |""".stripMargin,
+          perms = if Properties.isWin then null else "rw-------"
+        )
+      PathRef(file)
+    }
+
+    /** The same fallback (Google's mirror of Maven Central, after Central, which is given up on
+      * after 30s of rate limiting) as coursier env vars, in a `docker run --env-file`, for the
+      * Scala CLI runs of the tests in containers, which [[scalaCliConfig]] doesn't reach. Shared
+      * with the other Scala CLI runs in containers on the CI (OS packages tests, Docker image
+      * build).
+      */
+    def mavenCentralFallbackDockerEnvFile: T[PathRef] = Task.Source(
+      BuildCtx.workspaceRoot / ".github" / "scripts" / "docker" / "maven-central-fallback.env"
+    )
+
+    /** Points the tests to [[mavenCentralFallbackDockerEnvFile]], on the CI only (see
+      * `DockerTestOptions.ci`)
+      */
+    def mavenCentralFallbackDockerEnv: T[Map[String, String]] = Task {
+      if mavenCentralFallback() then
+        Map("SCALA_CLI_IT_DOCKER_ENV_FILE" -> mavenCentralFallbackDockerEnvFile().path.toString)
+      else Map.empty
+    }
 
     /** Forwards `SCALA_CLI_IT_COURSIER_JNI` as `COURSIER_JNI` to the integration tests only.
       *

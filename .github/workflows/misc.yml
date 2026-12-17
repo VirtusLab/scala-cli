@@ -64,7 +64,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -99,7 +99,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -154,7 +154,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -198,7 +198,7 @@ jobs:
         # this job doesn't run Mill: keep its cache apart from the one of the jobs that do,
         # so that it doesn't save a cache lacking Mill, Bloop, etc. under their key first
         extraKey: no-mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
     - run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" fmt . --check
       if: env.SHOULD_RUN == 'true'
@@ -217,7 +217,7 @@ jobs:
       with:
         fetch-depth: 0
         submodules: true
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -251,7 +251,7 @@ jobs:
         cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -293,7 +293,7 @@ jobs:
         # this job doesn't run Mill: keep its cache apart from the one of the jobs that do,
         # so that it doesn't save a cache lacking Mill, Bloop, etc. under their key first
         extraKey: no-mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
