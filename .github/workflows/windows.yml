@@ -63,7 +63,7 @@ jobs:
     - name: Make sure unzip is available (needed by scala-cli-setup)
       if: env.SHOULD_RUN == 'true'
       uses: ./.github/actions/windows-unzip
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -129,7 +129,7 @@ jobs:
     - name: Make sure unzip is available (needed by scala-cli-setup)
       if: env.SHOULD_RUN == 'true'
       uses: ./.github/actions/windows-unzip
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -203,7 +203,7 @@ jobs:
       - name: Make sure unzip is available (needed by scala-cli-setup)
         if: env.SHOULD_RUN == 'true'
         uses: ./.github/actions/windows-unzip
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -280,7 +280,7 @@ jobs:
       - name: Make sure unzip is available (needed by scala-cli-setup)
         if: env.SHOULD_RUN == 'true'
         uses: ./.github/actions/windows-unzip
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "temurin:17"
@@ -354,7 +354,7 @@ jobs:
       - name: Make sure unzip is available (needed by scala-cli-setup)
         if: env.SHOULD_RUN == 'true'
         uses: ./.github/actions/windows-unzip
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -419,7 +419,7 @@ jobs:
     - name: Make sure unzip is available (needed by scala-cli-setup)
       if: env.SHOULD_RUN == 'true'
       uses: ./.github/actions/windows-unzip
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"

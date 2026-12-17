@@ -55,7 +55,7 @@ jobs:
         cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -102,7 +102,7 @@ jobs:
         cacheMode: ${{ env.CACHE_MODE }}
         ignoreJob: true
         extraKey: mill
-    - uses: VirtusLab/scala-cli-setup@v1
+    - uses: ./.github/actions/scala-cli-setup
       if: env.SHOULD_RUN == 'true'
       with:
         jvm: "zulu:25"
@@ -155,7 +155,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -208,7 +208,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "temurin:17"
@@ -261,7 +261,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "temurin:17"
@@ -313,7 +313,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -360,7 +360,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -413,7 +413,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "zulu:25"
@@ -466,7 +466,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-22.2.0/graalvm-ce-java17-darwin-aarch64-22.2.0.tar.gz"
@@ -519,7 +519,7 @@ jobs:
           cacheMode: ${{ env.CACHE_MODE }}
           ignoreJob: true
           extraKey: mill
-      - uses: VirtusLab/scala-cli-setup@v1
+      - uses: ./.github/actions/scala-cli-setup
         if: env.SHOULD_RUN == 'true'
         with:
           jvm: "https://github.com/graalvm/graalvm-ce-builds/releases/download/vm-22.2.0/graalvm-ce-java17-darwin-aarch64-22.2.0.tar.gz"
