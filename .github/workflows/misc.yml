@@ -269,6 +269,14 @@ jobs:
       run: java -jar ./build/scala-cli --power package --standalone gcbenchmark/gcbenchmark.scala -o gc
     - name: Run Benchmark
       if: env.SHOULD_RUN == 'true'
+      # The benchmark runs Scala CLI from temporary directories, where it doesn't find the
+      # .scala-jvmopts of the repository, so it gets Google's mirror of Maven Central from the
+      # environment (which the Bloop servers it starts inherit). The mirror goes first, as coursier
+      # only downloads an artifact from the repository it found its POM in, and Central rate-limits
+      # us (see `googleMavenCentralMirror` in project/deps/package.mill).
+      env:
+        COURSIER_REPOSITORIES: "ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central"
+        COURSIER_MAX_THROTTLE_WAIT: 30s
       run: ./gc $(realpath ./build/scala-cli)
 
   test-hypothetical-sbt-export:
