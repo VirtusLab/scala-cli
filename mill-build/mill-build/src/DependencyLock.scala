@@ -2,14 +2,11 @@ package millbuild.dependencylock
 
 import coursier.params.ResolutionParams
 import coursier.{BomDependency, Dependency}
-import mainargs.Flag
 import mill.*
 import mill.api.{BuildCtx, BuildInfo, Discover, ExternalModule, ModuleRef, PathRef, TaskCtx}
 import mill.javalib.classgraph.ClassgraphWorkerModule
 import mill.javalib.api.JvmWorkerUtil
-import mill.javalib.{
-  CoursierModule, Dep, DepSyntax, JavaModule, JvmWorkerModule, OfflineSupportModule
-}
+import mill.javalib.{CoursierModule, Dep, DepSyntax, JavaModule, JvmWorkerModule}
 import mill.scalalib.ScalaModule
 
 import java.util.concurrent.{ConcurrentHashMap, Executors}
@@ -201,12 +198,12 @@ object DependencyLock {
   object JvmWorker extends ExternalModule with JvmWorkerModule with DependencyLockModule {
     lazy val millDiscover = Discover[this.type]
 
-    /** The workers which modules of Mill itself (`SemanticDbJavaModule`,
+    /** The workers which modules of Mill itself (`SemanticDbJavaModule`, `AssemblyModule`,
       * `SonatypeCentralPublishModule`) resolve on their own, without checking them: they are pinned
       * as well, for `dependencyLock.check` to check them.
       */
     def millWorkersClasspath: T[Seq[PathRef]] = Task {
-      val workers = Seq("scalameta-worker", "pgp-worker", "maven-worker")
+      val workers = Seq("scalameta-worker", "jarjarabrams-worker", "pgp-worker", "maven-worker")
       defaultResolver().classpath(
         workers.map(worker =>
           mvn"com.lihaoyi:mill-libs-javalib-${worker}_3:${BuildInfo.millVersion}"
@@ -266,24 +263,23 @@ trait DependencyLockModule extends CoursierModule {
     *
     * A task of the module failing on artifacts which `dependencyLock.write` doesn't pin means that
     * what it resolves is missing here.
+    *
+    * It can't depend on commands (like `prepareOffline`): the meta-build needs it to load the
+    * build, which Mill never gets done with when that takes running a command.
     */
-  def dependencyLockClasspaths: Task[Seq[PathRef]] = {
-    val offline = this match {
-      case module: OfflineSupportModule => module.prepareOffline(Flag(false))
-      case _                            => Task.Anon(Seq.empty[PathRef])
-    }
-    val java = this match {
-      case module: JavaModule =>
-        Task.Anon {
-          module.annotationProcessorsResolvedMvnDeps() ++
-            module.jvmWorker().classpath() ++
-            module.jvmWorker().scalalibClasspath() ++
-            module.jvmWorker().testrunnerEntrypointClasspath() ++
-            module.jvmWorker().backgroundWrapperClasspath()
-        }
-      case _ => Task.Anon(Seq.empty[PathRef])
-    }
-    val scala = this match {
+  def dependencyLockClasspaths: Task[Seq[PathRef]] =
+    Task.Anon(dependencyLockExtraClasspaths().distinct)
+}
+
+/** A Java or Scala module whose dependencies are pinned, the ones of its workers included */
+trait DependencyLockJavaModule extends JavaModule with DependencyLockModule {
+  override def jvmWorker: ModuleRef[JvmWorkerModule] = ModuleRef(DependencyLock.JvmWorker)
+  override def classgraphWorkerModule: ModuleRef[ClassgraphWorkerModule] =
+    ModuleRef(DependencyLock.ClassgraphWorker)
+
+  override def dependencyLockClasspaths: Task[Seq[PathRef]] = {
+    val module = this
+    val scala  = module match {
       case module: ScalaModule =>
         Task.Anon {
           val scalaVersion = module.scalaVersion()
@@ -308,6 +304,7 @@ trait DependencyLockModule extends CoursierModule {
                 resolver
               )
           bridge ++ compilerInterface ++
+            module.scalaCompilerClasspath() ++
             module.scalacPluginClasspath() ++
             module.scalaConsoleClasspath() ++
             module.scalaDocClasspath() ++
@@ -315,20 +312,19 @@ trait DependencyLockModule extends CoursierModule {
         }
       case _ => Task.Anon(Seq.empty[PathRef])
     }
-    Task.Anon((offline() ++ java() ++ scala() ++ dependencyLockExtraClasspaths()).distinct)
-  }
-}
-
-/** A Java or Scala module whose dependencies are pinned, the ones of its workers included */
-trait DependencyLockJavaModule extends JavaModule with DependencyLockModule {
-  override def jvmWorker: ModuleRef[JvmWorkerModule] = ModuleRef(DependencyLock.JvmWorker)
-  override def classgraphWorkerModule: ModuleRef[ClassgraphWorkerModule] =
-    ModuleRef(DependencyLock.ClassgraphWorker)
-
-  override def dependencyLockExtraClasspaths: Task[Seq[PathRef]] = Task.Anon {
-    super.dependencyLockExtraClasspaths() ++
-      resolvedSemanticDbJavaPluginMvnDeps() ++
-      semanticDbPluginClasspath()
+    Task.Anon {
+      val java = resolvedMvnDeps() ++
+        resolvedRunMvnDeps() ++
+        annotationProcessorsResolvedMvnDeps() ++
+        resolvedSemanticDbJavaPluginMvnDeps() ++
+        semanticDbPluginClasspath() ++
+        jvmWorker().classpath() ++
+        jvmWorker().scalalibClasspath() ++
+        jvmWorker().testrunnerEntrypointClasspath() ++
+        jvmWorker().backgroundWrapperClasspath() ++
+        classgraphWorkerModule().classgraphWorkerClasspath()
+      (java ++ scala() ++ dependencyLockExtraClasspaths()).distinct
+    }
   }
 }
 
