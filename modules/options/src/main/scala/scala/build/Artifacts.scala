@@ -30,7 +30,11 @@ import scala.build.errors.{
 import scala.build.internal.Constants
 import scala.build.internal.Constants.*
 import scala.build.internal.CsLoggerUtil.*
-import scala.build.internal.Util.{PositionedScalaDependencyOps, safeFullDetailedArtifacts}
+import scala.build.internal.Util.{
+  PositionedScalaDependencyOps,
+  ScalaDependencyOps,
+  safeFullDetailedArtifacts
+}
 import scala.build.internals.ConsoleUtils.ScalaCliConsole.warnPrefix
 import scala.build.options.{ScalaOptions, ScalaVersionUtil}
 import scala.collection.mutable
@@ -59,16 +63,15 @@ final case class Artifacts(
   def toolchain: Artifacts.ScalaToolchain =
     scalaOpt.map(_.toolchain).getOrElse(Artifacts.ScalaToolchain())
   lazy val jarsForUserExtraDependencies = {
-    val extraDependenciesMap =
-      extraDependencies.map(dep => dep.module.name -> dep.version).toMap
+    val params       = scalaOpt.fold(Artifacts.defaultScalaParams)(_.params)
+    val extraModules = Artifacts.rewriteRootDeps(toolchain)(extraDependencies.map(_.toCs(params)))
+      .map(_.moduleVersionConstraint).toSet
     detailedArtifacts
       .iterator
       .collect {
         case (dep, pub, _, path)
             if pub.classifier != Classifier.sources &&
-            extraDependenciesMap.get(dep.module.name.value).contains(
-              dep.versionConstraint.asString
-            ) => path
+            extraModules.contains(dep.moduleVersionConstraint) => path
       }
       .toVector
       .distinct
@@ -110,6 +113,9 @@ final case class Artifacts(
 }
 
 object Artifacts {
+
+  // Pure Java projects still need Scala parameters to resolve cross-versioned dependencies.
+  private def defaultScalaParams: ScalaParameters = ScalaParameters(defaultScalaVersion)
 
   final case class ScalaToolchain(
     organization: String = ScalaOptions.defaultOrganization,
@@ -220,22 +226,9 @@ object Artifacts {
   ): Either[BuildException, Artifacts] = either {
     val dependencies = defaultDependencies ++ extraDependencies
 
-    val scalaParamsForDepResolution =
-      scalaArtifactsParamsOpt.map(_.params).orElse(Some {
-        // default Scala params for dependency resolution
-        // used in projects with no Scala configuration (i.e. pure Java projects)
-        ScalaParameters(
-          Constants.defaultScalaVersion,
-          ScalaVersion.binary(Constants.defaultScalaVersion),
-          None
-        )
-      })
-
-    val scalaVersion = (for {
-      scalaArtifactsParams <- scalaArtifactsParamsOpt
-      scalaParams  = scalaArtifactsParams.params
-      scalaVersion = scalaParams.scalaVersion
-    } yield scalaVersion).getOrElse(defaultScalaVersion)
+    val scalaParams                 = scalaArtifactsParamsOpt.fold(defaultScalaParams)(_.params)
+    val scalaParamsForDepResolution = Some(scalaParams)
+    val scalaVersion                = scalaParams.scalaVersion
 
     val jvmTestRunnerDependencies =
       if addJvmTestRunner then {

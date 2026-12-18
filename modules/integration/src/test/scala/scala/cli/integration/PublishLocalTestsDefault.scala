@@ -31,7 +31,7 @@ class PublishLocalTestsDefault extends PublishLocalTestDefinitions with TestDefa
           TestUtil.cli,
           "run",
           "--dep",
-          publishedDep("2.13"),
+          s"${PublishTestInputs.testOrg}::${PublishTestInputs.testName}:$testPublishVersion",
           "-S",
           Constants.scala213,
           extraOptions
