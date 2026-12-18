@@ -377,9 +377,14 @@ object Docker {
     "bahamat/authenticated-proxy@sha256:568c759ac687f93d606866fbb397f39fe1350187b95e648376b971e9d7596e75"
 }
 
-/** Google's mirror of Maven Central, used as a fallback for when Central rate-limits (HTTP 429) or
-  * otherwise fails us on the CI. It lags Central by hours to days, so it must only ever be asked
-  * after Central, never instead of it.
+/** Google's mirror of Maven Central, used on the CI for when Central rate-limits (HTTP 429) or
+  * otherwise fails us. It lags Central by hours to days, so it must never be asked instead of
+  * Central, only along with it.
+  *
+  * What builds Scala CLI and what we ship asks Central first, and the mirror as a fallback. That
+  * only helps with metadata: coursier downloads an artifact from the repository it found its POM
+  * in, and from that one only. So the Scala CLI runs which only download dependencies of tests ask
+  * the mirror first, and Central for what the mirror doesn't have (yet).
   *
   * Mill itself gets it via `-Dcoursier.repositories` in `.mill-jvm-opts` (keep both in sync), which
   * makes it one of the default repositories of every module, and of the meta-build.
@@ -389,8 +394,13 @@ object Docker {
   *     .github/scripts, `fmt`, …): from the Java properties in `.scala-jvmopts` (which can't hold
   *     comments: Scala CLI warns about any line not starting with `-D`),
   *   - the integration tests: from their own Scala CLI config (see `scalaCliConfig` in build.mill),
-  *   - Scala CLI in containers (integration tests, OS packages tests, Docker image build): from
+  *     mirror first,
+  *   - Scala CLI in the containers of tests (integration tests, OS packages tests): from
+  *     .github/scripts/docker/maven-central-mirror-first.env, mirror first,
+  *   - the build of the Docker image, whose coursier cache is shipped: from
   *     .github/scripts/docker/maven-central-fallback.env,
+  *   - the Bloop memory footprint benchmark, which runs Scala CLI from temporary directories: from
+  *     the environment of its job (see .github/workflows/misc.yml), mirror first,
   *   - scala-cli-setup: from a retry of it with the mirror instead of Central, as its `cs install`
   *     only asks the repositories of the app descriptor (see .github/actions/scala-cli-setup).
   */
