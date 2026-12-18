@@ -9,6 +9,7 @@ Each subdirectory contains a `SKILL.md` with frontmatter and instructions. See [
 | Skill | Scope |
 |-------|--------|
 | [adding-directives](./adding-directives/SKILL.md) | New `//> using` directives |
+| [bumping-dependencies](./bumping-dependencies/SKILL.md) | Dependency changes, the dependency lock file |
 | [deprecating-features](./deprecating-features/SKILL.md) | Deprecations / removals |
 | [integration-tests](./integration-tests/SKILL.md) | CLI integration tests |
 | [release-notes](./release-notes/SKILL.md) | Release notes for a new version |

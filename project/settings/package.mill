@@ -17,6 +17,7 @@ import build.project.utils
 import utils.isArmArchitecture
 import com.goyeau.mill.scalafix.ScalafixModule
 import coursier.Repository
+import millbuild.dependencylock.{DependencyLock, DependencyLockJavaModule}
 import io.github.alexarchambault.millnativeimage.NativeImage
 import mill.*
 import mill.scalalib.*
@@ -204,7 +205,35 @@ trait LocatedInModules extends Module {
   }
 }
 
-trait CliLaunchers extends SbtModule { self =>
+trait CliLaunchers extends SbtModule with DependencyLockJavaModule { self =>
+
+  private def jniUtilsClassifier      = "x86_64-pc-win32"
+  private def libsodiumjniClassifiers =
+    for {
+      arch <- Seq("x86_64", "aarch64")
+      os0  <- Seq("pc-win32", "pc-linux", "apple-darwin")
+    } yield s"$arch-$os0"
+  private def libsodiumjniExtension(classifier: String) =
+    if (classifier.endsWith("-pc-win32")) "lib" else "a"
+
+  /** The static libraries the native launchers get linked against, for the dependency lock to pin
+    * them: the coursier CLI fetches the ones of the current platform (see `staticLibDir`), these
+    * are the ones of all platforms.
+    */
+  def staticLibsClasspath: T[Seq[PathRef]] = Task {
+    val libs = Seq((Deps.jniUtils, jniUtilsClassifier, "lib")) ++
+      libsodiumjniClassifiers.map(c => (Deps.libsodiumjni, c, libsodiumjniExtension(c)))
+    libs.flatMap { case (dep, classifier, ext) =>
+      val module  = dep.dep.module
+      val version = dep.dep.versionConstraint.asString
+      defaultResolver().classpath(
+        Seq(Dep.parse(s"${module.orgName}:$version;classifier=$classifier;type=$ext")),
+        artifactTypes = Some(Set(coursier.core.Type(ext)))
+      )
+    }
+  }
+  override def dependencyLockExtraClasspaths: Task[Seq[PathRef]] =
+    Task.Anon(super.dependencyLockExtraClasspaths() ++ staticLibsClasspath())
 
   def launcherTypeResourcePath: os.RelPath =
     os.rel / "scala" / "cli" / "internal" / "launcher-type.txt"
@@ -274,38 +303,40 @@ trait CliLaunchers extends SbtModule { self =>
         )
         PathRef(dir)
 
-    private def copyCsjniutilTo(cs: String, destDir: os.Path, workspace: os.Path): Unit = {
+    private def copyCsjniutilTo(cs: String, destDir: os.Path, workspace: os.Path)(using
+      mill.api.TaskCtx
+    ): Unit = {
       val jniUtilsVersion = Deps.jniUtils.dep.versionConstraint.asString
       val libRes          = os.proc(
         csCommand(cs),
         "fetch",
         "--intransitive",
-        s"io.get-coursier.jniutils:windows-jni-utils:$jniUtilsVersion,classifier=x86_64-pc-win32,ext=lib,type=lib",
+        s"io.get-coursier.jniutils:windows-jni-utils:$jniUtilsVersion,classifier=$jniUtilsClassifier,ext=lib,type=lib",
         "-A",
         "lib"
       ).call()
       val libPath = os.Path(libRes.out.trim(), workspace)
+      DependencyLock.checkFetched(Seq(libPath))
       os.copy.over(libPath, destDir / "csjniutils.lib")
     }
-    private def copyLibsodiumjniTo(cs: String, destDir: os.Path, workspace: os.Path): Unit = {
+    private def copyLibsodiumjniTo(cs: String, destDir: os.Path, workspace: os.Path)(using
+      mill.api.TaskCtx
+    ): Unit = {
       val libsodiumjniVersion = Deps.libsodiumjni.dep.versionConstraint.asString
-      val (classifier, ext)   = sys.props.get("os.arch") match {
-        case Some("x86_64" | "amd64") =>
-          if (Properties.isWin) ("x86_64-pc-win32", "lib")
-          else if (Properties.isLinux) ("x86_64-pc-linux", "a")
-          else if (Properties.isMac) ("x86_64-apple-darwin", "a")
-          else sys.error(s"Unsupported OS for x86_64 platform: ${sys.props("os.name")}")
-        case Some("aarch64") =>
-          if (Properties.isWin) ("aarch64-pc-win32", "lib")
-          else if (Properties.isLinux) ("aarch64-pc-linux", "a")
-          else if (Properties.isMac) ("aarch64-apple-darwin", "a")
-          else sys.error(s"Unsupported OS for aarch64 platform: ${sys.props("os.name")}")
-        case Some(arch) =>
-          sys.error(s"Unsupported architecture: $arch")
-        case None =>
-          sys.error("Cannot determine CPU architecture")
+      val arch                = sys.props.get("os.arch") match {
+        case Some("x86_64" | "amd64") => "x86_64"
+        case Some("aarch64")          => "aarch64"
+        case Some(arch)               => sys.error(s"Unsupported architecture: $arch")
+        case None                     => sys.error("Cannot determine CPU architecture")
       }
-      val libRes = os.proc(
+      val os0 =
+        if (Properties.isWin) "pc-win32"
+        else if (Properties.isLinux) "pc-linux"
+        else if (Properties.isMac) "apple-darwin"
+        else sys.error(s"Unsupported OS for $arch platform: ${sys.props("os.name")}")
+      val classifier = s"$arch-$os0"
+      val ext        = libsodiumjniExtension(classifier)
+      val libRes     = os.proc(
         csCommand(cs),
         "fetch",
         "--intransitive",
@@ -314,7 +345,8 @@ trait CliLaunchers extends SbtModule { self =>
         ext
       ).call()
       val libPath = os.Path(libRes.out.trim(), workspace)
-      val prefix  =
+      DependencyLock.checkFetched(Seq(libPath))
+      val prefix =
         if (Properties.isWin) ""
         else "lib"
       os.copy.over(libPath, destDir / s"${prefix}sodiumjni.$ext")
@@ -608,7 +640,7 @@ trait CliLaunchers extends SbtModule { self =>
 
 }
 
-trait HasTests extends SbtModule {
+trait HasTests extends SbtModule with DependencyLockJavaModule {
   override def scalacOptions: T[Seq[String]] = Task {
     val sv           = scalaVersion()
     val isScala213   = sv.startsWith("2.13.")
@@ -669,7 +701,7 @@ trait HasTests extends SbtModule {
   }
 }
 
-trait PublishLocalNoFluff extends SonatypeCentralPublishModule {
+trait PublishLocalNoFluff extends SonatypeCentralPublishModule with DependencyLockJavaModule {
   def emptyZip: T[PathRef] = Task {
     import java.io._
     import java.util.zip._
@@ -870,7 +902,7 @@ private def doFormatNativeImageConf(dir: os.Path, format: Boolean): List[os.Path
   needsFormatting
 }
 
-trait FormatNativeImageConf extends JavaModule {
+trait FormatNativeImageConf extends JavaModule with DependencyLockJavaModule {
   def nativeImageConfDirs: T[Seq[os.Path]] = Task {
     resources()
       .map(_.path / "META-INF" / "native-image")
@@ -915,7 +947,7 @@ trait FormatNativeImageConf extends JavaModule {
   }
 }
 
-trait ScalaCliScalafixModule extends ScalafixModule {
+trait ScalaCliScalafixModule extends ScalafixModule with DependencyLockJavaModule {
 
   override def semanticDbVersion: T[String] = Deps.Versions.scalaMeta
 
@@ -960,7 +992,7 @@ trait ScalaCliScalafixModule extends ScalafixModule {
 
 trait ScalaCliCrossSbtModule extends CrossSbtModule with ScalaCliModule
 
-trait ScalaCliModule extends ScalaModule {
+trait ScalaCliModule extends ScalaModule with DependencyLockJavaModule {
   override def javacOptions: T[Seq[String]] =
     super.javacOptions() ++ Seq("--release", Java.defaultJava.toString)
   override def scalacOptions: T[Seq[String]] = Task {

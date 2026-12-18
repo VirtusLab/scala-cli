@@ -1,6 +1,6 @@
 # AGENTS.md — Guidance for AI agents contributing to Scala CLI
 
-Short reference for AI agents. For task-specific guidance (directives, integration tests), load skills from *
+Short reference for AI agents. For task-specific guidance (directives, integration tests, dependencies), load skills from *
 *[agentskills/](agentskills/)** when relevant (including `website-*` skills for the Docusaurus site).
 
 > **LLM Policy**: All AI-assisted contributions must comply with the
@@ -42,6 +42,8 @@ Cross-compilation: default `Scala.defaultInternal`; `[]` = default version, `[_]
 ./mill -i integration.test.jvm 'scala.cli.integration.RunTestsDefault.*'  # Integration: filter by suite
 ./mill -i 'generate-reference-doc[]'.run                                  # Regenerate reference docs
 ./mill -i __.fix                                                          # Fix import ordering (scalafix)
+DEPENDENCY_LOCK_WRITE=true ./mill -i dependencyLock.write                 # Regenerate the dependency lock file
+./mill -i dependencyLock.check                                            # Check dependencies against the lock file
 scala-cli fmt .                                                           # Format all code (scalafmt)
 ```
 
@@ -135,6 +137,17 @@ values.** To add a new directive, see [agentskills/adding-directives/](agentskil
 **Integration tests**: `modules/integration/`; they run the CLI as a subprocess.
 See [agentskills/integration-tests/](agentskills/integration-tests/SKILL.md) for structure and how to add tests.
 
+## Dependencies
+
+Every artifact the build resolves (its Mill plugins included) is pinned, with its hashes, in
+`project/dependencies.lock`. Mill fails to resolve an artifact which is not pinned there, or does not have the pinned
+hashes, and the CI fails if the resolved artifacts are not exactly the ones of the lock file.
+
+After adding, removing or bumping a dependency, regenerate the lock file and commit it with the change. Never edit it
+by hand, and do not regenerate it to silence a hash mismatch of an artifact you did not change.
+See [agentskills/bumping-dependencies/](agentskills/bumping-dependencies/SKILL.md) and the
+[Dependency lock](DEV.md#dependency-lock) section of `DEV.md`.
+
 ## Release notes
 
 To write release notes for a new version (from a GitHub auto-generated "What's Changed" list), see
@@ -147,7 +160,9 @@ To write release notes for a new version (from a GitHub auto-generated "What's C
 3. Code formatted: `scala-cli fmt .`
 4. Imports ordered: `./mill -i __.fix`
 5. Reference docs regenerated (if options/directives changed): `./mill -i 'generate-reference-doc[]'.run`
-6. PR template filled, LLM usage stated
+6. Dependency lock file regenerated (if dependencies changed):
+   `DEPENDENCY_LOCK_WRITE=true ./mill -i dependencyLock.write`
+7. PR template filled, LLM usage stated
 
 ## Code style
 

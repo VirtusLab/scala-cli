@@ -9,6 +9,7 @@
 - [ ] ran the code formatter (`scala-cli fmt .`)
 - [ ] ran `scalafix` (`./mill -i __.fix`)
 - [ ] ran reference docs auto-generation (`./mill -i 'generate-reference-doc[]'.run`)
+- [ ] updated the dependency lock file, if dependencies changed (`DEPENDENCY_LOCK_WRITE=true ./mill -i dependencyLock.write`)
 
 ## How much have your relied on LLM-based tools in this contribution?
 
