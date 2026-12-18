@@ -5,7 +5,7 @@ object DockerTestOptions:
 
   /** Passes the CI context on to the container: `CI` itself, so that Scala CLI behaves there as on
     * the CI (coursier waits out the rate limits of Maven Central, its User-Agent is marked "ci",
-    * …), and, on the CI, the coursier settings falling back to Google's mirror of Maven Central
+    * …), and, on the CI, the coursier settings downloading from Google's mirror of Maven Central
     * (from the env file `SCALA_CLI_IT_DOCKER_ENV_FILE` points to, see build.mill), which the Scala
     * CLI config of the tests doesn't reach in there.
     */

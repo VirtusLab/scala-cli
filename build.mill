@@ -1135,40 +1135,62 @@ trait CliIntegration extends SbtModule
       "SCALA_CLI_SHELL_LAUNCHER"     -> scalaCliSh().path.toString
     ) ++ coursierJniEnv() ++ mavenCentralFallbackDockerEnv()
 
-    /** Whether the integration tests fall back to Google's Maven Central mirror: on the CI only */
+    /** Whether the integration tests download from Google's Maven Central mirror: on the CI only */
     def mavenCentralFallback: T[Boolean] = Task.Input(Task.env.contains("CI"))
 
     /** The Scala CLI config of the integration tests (unless a test passes its own)
       *
-      * On the CI, it makes Google's Maven Central mirror a fallback repository, only asked when
-      * Maven Central itself fails us (rate limiting, spurious 404s, …), and caps how long coursier
-      * waits out Central's rate limiting at 30s (rather than 5 minutes on the CI), so that the
-      * fallback kicks in before the tests time out. That only affects the Scala CLI runs of the
-      * tests, nothing user-facing.
+      * On the CI, it puts Google's Maven Central mirror ahead of Maven Central, which rate-limits
+      * the CI (HTTP 429): Central is then only asked for what the mirror doesn't have (yet). The
+      * mirror has to come first, rather than be a fallback: coursier downloads an artifact from the
+      * repository it found its POM in, and from that one only, so with Central first, a
+      * rate-limited JAR download fails without the mirror ever being asked. It also caps how long
+      * coursier waits out Central's rate limiting at 30s (rather than 5 minutes on the CI), so that
+      * tests don't time out on what is left for Central. That only affects the Scala CLI runs of
+      * the tests, nothing user-facing.
       *
-      * Both are passed as `java.properties`, which only Scala CLI applies (to itself). Not as
+      * Those are passed as `java.properties`, which only Scala CLI applies (to itself). Not as
       * `repositories.default`: coursier reads that from the config `SCALA_CLI_CONFIG` points to in
       * any tool, so the builds the export tests run (Mill, sbt, …) would get it too, replacing
       * their own default repositories (which breaks Mill 0.12, for one).
+      *
+      * The Bloop server downloads on its own too (i.e. the sources of compiler bridges), and
+      * doesn't get the properties of Scala CLI: it gets the repositories via `bloop.java-opts`,
+      * which replaces the default Java options of Bloop, hence `bloopDefaultJavaOpts` below.
       *
       * Tests checking what a latest-version tag (`rc`, `lts.rc`, …) resolves to opt out of it (see
       * `TestUtil.envWithoutMavenCentralFallback`), as Google's mirror lags Central by hours to
       * days.
       */
     def scalaCliConfig: T[PathRef] = Task {
+      // The default Java options of the Bloop server, which `bloop.java-opts` replaces: keep in
+      // sync with `bloop.rifle.BloopRifleConfig.hardCodedDefaultJavaOpts`
+      val bloopDefaultJavaOpts = Seq(
+        "-Xss4m",
+        "-XX:MaxInlineLevel=20",
+        "-XX:+UseZGC",
+        "-XX:ZUncommitDelay=30",
+        "-XX:ZCollectionInterval=5",
+        "-XX:+IgnoreUnrecognizedVMOptions",
+        "-XX:+ExitOnOutOfMemoryError",
+        "-Dbloop.ignore-sig-int=true"
+      )
       val dir = Task.dest / "config"
       // Scala CLI refuses to write to a config whose directory other users can access
       if Properties.isWin then os.makeDir.all(dir) else os.makeDir.all(dir, perms = "rwx------")
       val file = dir / "config.json"
       if mavenCentralFallback() then
-        val repositories = Seq("ivy2Local", "central", deps.googleMavenCentralMirror).mkString("|")
+        val repositories = Seq("ivy2Local", deps.googleMavenCentralMirror, "central").mkString("|")
+        val repositoriesProperty = s"-Dcoursier.repositories=$repositories"
+        val bloopJavaOpts        = (bloopDefaultJavaOpts :+ repositoriesProperty).mkString(" ")
         os.write(
           file,
           s"""{
              |  "java": {
              |    "properties": [
              |      "-Dcoursier.max-throttle-wait=30s",
-             |      "-Dcoursier.repositories=$repositories"
+             |      "$repositoriesProperty",
+             |      "-Dbloop.java-opts=$bloopJavaOpts"
              |    ]
              |  }
              |}
@@ -1178,14 +1200,13 @@ trait CliIntegration extends SbtModule
       PathRef(file)
     }
 
-    /** The same fallback (Google's mirror of Maven Central, after Central, which is given up on
-      * after 30s of rate limiting) as coursier env vars, in a `docker run --env-file`, for the
+    /** The same repositories (Google's mirror of Maven Central, ahead of Central, which is given up
+      * on after 30s of rate limiting) as coursier env vars, in a `docker run --env-file`, for the
       * Scala CLI runs of the tests in containers, which [[scalaCliConfig]] doesn't reach. Shared
-      * with the other Scala CLI runs in containers on the CI (OS packages tests, Docker image
-      * build).
+      * with the other test runs of Scala CLI in containers on the CI (OS packages tests).
       */
     def mavenCentralFallbackDockerEnvFile: T[PathRef] = Task.Source(
-      BuildCtx.workspaceRoot / ".github" / "scripts" / "docker" / "maven-central-fallback.env"
+      BuildCtx.workspaceRoot / ".github" / "scripts" / "docker" / "maven-central-mirror-first.env"
     )
 
     /** Points the tests to [[mavenCentralFallbackDockerEnvFile]], on the CI only (see

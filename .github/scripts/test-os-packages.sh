@@ -45,10 +45,10 @@ if [[ "$output" != *"Hello world"* ]]; then
 fi
 '
 
-# on the CI, fall back to Google's mirror of Maven Central when Central rate-limits us
+# on the CI, download from Google's mirror of Maven Central first, as Central rate-limits us
 ENV_FILE_ARGS=()
 if [[ -n "${CI:-}" ]]; then
-  ENV_FILE_ARGS=(--env-file "$(pwd)/.github/scripts/docker/maven-central-fallback.env")
+  ENV_FILE_ARGS=(--env-file "$(pwd)/.github/scripts/docker/maven-central-mirror-first.env")
 fi
 
 test_package() {
