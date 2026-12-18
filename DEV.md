@@ -395,6 +395,98 @@ it accordingly before committing:
 For more info about reflection configuration in GraalVM,
 check [the relevant GraalVM Reflection docs](https://www.graalvm.org/latest/reference-manual/native-image/dynamic-features/Reflection/).
 
+## Dependency lock
+
+The artifacts the build depends on are pinned in `project/dependencies.lock`: every artifact resolved by the modules of
+the build and by its meta-build (the Mill plugins, and the libraries of Mill itself) is listed there, with its SHA-1 and
+SHA-256 hashes.
+
+### Why dependencies are pinned
+
+We resolve dependencies from Maven Central, and, as it rate-limits the CI at times, from
+[Google's mirror of it](https://storage-download.googleapis.com/maven-central/index.html) when it fails us.
+Maven Central is where the artifacts are published, and the repository we trust. The mirror is a copy of it, and
+coursier only checks an artifact against the checksum of the repository it comes from. So nothing would tell us if the
+mirror, by mistake or because it was compromised, served an artifact which is not the one of Maven Central. That
+artifact would then run in our builds and end up in our launchers.
+
+The lock file closes that gap: its hashes are checked against the checksums published on Maven Central when they
+change, and an artifact is only used if it has the hashes of the lock file, whichever repository it was downloaded
+from. It also means that an artifact replaced after it was pinned would be noticed, be it on the mirror, in a cache of
+the CI or on Maven Central itself.
+
+It does not protect against an artifact which was already malicious when it was published and pinned: bumping
+a dependency is still a matter of trusting its publisher.
+
+### When the hashes are checked
+
+- Whenever a module resolves dependencies, in the build and in its meta-build: the task fails if an artifact is not in
+  the lock file, or does not have its hashes. This happens locally and in every CI job, including the release ones.
+- On the CI, for every pull request: `dependencyLock.check` fails unless the resolved artifacts are exactly the ones of
+  the lock file, and `dependencyLock.verify` checks the hashes which changed against the checksums published on Maven
+  Central.
+
+### Updating the lock file
+
+After adding, removing or bumping a dependency (a Mill plugin, Mill itself and the Scala versions included), Mill fails
+to resolve it until the lock file is regenerated:
+
+```bash
+DEPENDENCY_LOCK_WRITE=true ./mill -i dependencyLock.write
+```
+
+`DEPENDENCY_LOCK_WRITE=true` is what lets artifacts which are not pinned yet be resolved, don't set it for anything
+else. Then check the new hashes against the checksums published on Maven Central:
+
+```bash
+./mill -i dependencyLock.verify --since HEAD # without --since, all the hashes are checked
+```
+
+Commit `project/dependencies.lock` along with the change. Have a look at its diff: it should only show the artifacts
+you meant to change, and their transitive dependencies. The lock file is not meant to be edited by hand.
+
+Scala Steward does this for its pull requests (see `postUpdateHooks` in `.scala-steward.conf`).
+
+### When a check fails
+
+```bash
+./mill -i dependencyLock.check
+```
+
+checks that the artifacts Mill resolves are exactly the ones of the lock file, without asking Maven Central.
+
+- An artifact is missing from the lock file (which also fails the tasks resolving it), or is listed there but no longer
+  resolved: update the lock file as described above.
+- An artifact does not have the hashes of the lock file (which also fails the tasks resolving it): it is not the one
+  that was pinned. Do not update the lock file to make this pass without understanding where the difference comes from.
+  The message gives the file: compare its checksum with the one published on Maven Central, and delete it from the
+  coursier cache if it is a corrupted download.
+- A task fails on artifacts which are not pinned even though the lock file is up-to-date: it resolves something the lock
+  file doesn't know of. Add it to the `dependencyLockExtraClasspaths` of its module.
+- A module is reported as not having its dependencies pinned: make it extend `DependencyLockJavaModule`.
+
+### What is not pinned
+
+The lock file covers what the modules of the build and of its meta-build resolve, and the static libraries the native
+launchers are linked against. It does not cover:
+- the Mill launcher and what it downloads to start Mill (the `mill` script only downloads from Maven Central),
+- the tools the build downloads by other means (the coursier CLI, JVMs, what `scalafix` resolves for `__.fix`),
+- source JARs, which only IDEs use,
+- artifacts which are not downloaded (i.e. published locally),
+- what Scala CLI itself downloads, in tests, in the CI steps running a released Scala CLI or when users run it.
+
+Artifacts of other repositories than Maven Central (i.e. snapshots) are pinned as well, by their URL, but can't be
+verified against Maven Central.
+
+### Changing the tasks
+
+The tasks are defined in `mill-build/mill-build/src/DependencyLock.scala`, and their logic in `DependencyLockFile.scala`
+next to it, which has tests:
+
+```bash
+scala-cli test .github/scripts/dependency-lock.test.scala
+```
+
 ## Overriding Scala versions in Scala CLI builds
 
 It's possible to override the internal Scala version used to build Scala CLI,
@@ -403,6 +495,9 @@ as well as the default version used by the CLI itself with Java props.
 - `scala.version.user` - overrides the default Scala version used by the CLI itself
 
 NOTE: remember to run `./mill clean` to make sure the Scala versions aren't being cached anywhere.
+
+NOTE: the artifacts of another Scala version are not in the [dependency lock file](#dependency-lock), so Mill fails to
+resolve them unless `DEPENDENCY_LOCK_WRITE=true` is set in the environment.
 
 ```bash
 ./mill -i clean
