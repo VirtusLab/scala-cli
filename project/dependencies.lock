@@ -168,7 +168,7 @@ com/lumidion/sonatype-central-client-upickle_3/0.6.0/sonatype-central-client-upi
 com/outr/moduload_3/1.1.7/moduload_3-1.1.7.jar sha1:a3679f97fe3d606d0741e789b8060b8676b1876c sha256:4fdb59d88cebd6c21bb5354c80bf9a6a4eb8f0d6cd3dbfde9b30acdf7e86d8ee
 com/outr/perfolation_3/1.2.11/perfolation_3-1.2.11.jar sha1:343b3d4181c392d23d470d57b9999ca3cf59e9dd sha256:4f9aa8d7de9c1c91947829aeb45a5dd75e2f93c6f4994c4ca2004c13948c8d64
 com/outr/scribe_3/3.15.0/scribe_3-3.15.0.jar sha1:3967335f510fefc997fc5f2f6cd97fabd23e9472 sha256:2ee42e16fc7bdbfb225c2d7da8013700e326c982f14149dec6a6fa7dc79cded2
-com/softwaremill/sttp/client3/core_3/3.11.0/core_3-3.11.0.jar sha1:86b9ac6f2b87191a15cfc63d63c4ead31618ccdf sha256:d452180bf7e8ca88f7f462fabd21f10cde1a00ed9aac773e87965b4722a4d82f
+com/softwaremill/sttp/client3/core_3/3.11.1/core_3-3.11.1.jar sha1:b13f2a8b5a458bf6750fabfb28c2c18f56610edd sha256:4342ff55d9e341926d417a94a21b03510937d8c34b74022b9e1eb548f78a2029
 com/softwaremill/sttp/client4/core_3/4.0.27/core_3-4.0.27.jar sha1:0c259ecd929f8b9732c15cdb3ae046ec379ee28b sha256:1c2f5f683054b850713a8e4f43e697a9b777bde7ba7b719e38135973ede403eb
 com/softwaremill/sttp/model/core_3/1.7.11/core_3-1.7.11.jar sha1:2df6fab5e2e7abc1011d90f25c872955081a3f9a sha256:4e3ed0cc624f0a0a5f53feb9cec7aef1d59351a97659f297d20575bfdf81ad47
 com/softwaremill/sttp/model/core_3/1.8.1/core_3-1.8.1.jar sha1:c1f4e560aec13abc2b4c735e56fbfebe69517cb6 sha256:8edd0ae764888c4afa296c638a3a97706cbce0d5f78839546e7b4d5b703a7194
