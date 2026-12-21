@@ -1,12 +1,16 @@
 package scala.build.tests
 
 import com.eed3si9n.expecty.Expecty.expect
+import coursier.cache.FileCache
 import coursier.core.{Module, ModuleName, Organization}
 import coursier.version.VersionConstraint
+import dependency.*
 
 import scala.build.Artifacts.ScalaToolchain
+import scala.build.Ops.*
+import scala.build.internal.CoursierUserAgent
 import scala.build.options.ScalaOptions
-import scala.build.{Artifacts, RepositoryUtils}
+import scala.build.{Artifacts, Positioned, RepositoryUtils}
 
 class ArtifactsTests extends TestUtil.ScalaCliBuildSuite {
 
@@ -148,6 +152,71 @@ class ArtifactsTests extends TestUtil.ScalaCliBuildSuite {
       Seq(module("org.scala-lang", "scala3-library_3"))
     )
     expect(duplicated.isEmpty)
+  }
+
+  private def crossScalaNativeLibraries(scalaVersion: String, platform: Option[String]) =
+    Artifacts.crossScalaNativeStandardLibraries(
+      ScalaParameters(scalaVersion, ScalaVersion.binary(scalaVersion), platform)
+    ).toSet
+
+  private val nativeStandardLibraries =
+    Set("nativelib", "clib", "posixlib", "windowslib", "javalib", "auxlib")
+
+  private def scalaNativeModules(names: Set[String], suffix: String) =
+    names.map(name => Organization("org.scala-native") -> ModuleName(s"$name$suffix"))
+
+  test("Scala 3 Native builds exclude the Scala 2.13 Native standard libraries") {
+    expect(crossScalaNativeLibraries("3.3.7", Some("native0.5")) ==
+      scalaNativeModules(nativeStandardLibraries, "_native0.5_2.13"))
+  }
+
+  test("Scala 3.8+ Native builds also exclude the Scala 2.13 Native scalalib") {
+    expect(crossScalaNativeLibraries("3.10.1", Some("native0.5")) ==
+      scalaNativeModules(nativeStandardLibraries + "scalalib", "_native0.5_2.13"))
+  }
+
+  test("Scala 2.13 Native builds exclude the Scala 3 Native standard libraries") {
+    expect(crossScalaNativeLibraries("2.13.18", Some("native0.4")) ==
+      scalaNativeModules(nativeStandardLibraries, "_native0.4_3"))
+  }
+
+  for
+    (scalaVersion, platform) <- Seq(
+      "3.10.1"  -> None,
+      "3.10.1"  -> Some("sjs1"),
+      "2.13.18" -> None,
+      "2.12.21" -> Some("native0.5")
+    )
+  do
+    test(s"no Native standard libraries are excluded for Scala $scalaVersion on $platform") {
+      expect(crossScalaNativeLibraries(scalaVersion, platform).isEmpty)
+    }
+
+  test("the cross Scala Native standard libraries are excluded from dependencies") {
+    val excluded = Artifacts.crossScalaNativeStandardLibraries(
+      ScalaParameters("3.10.1", "3", Some("native0.5"))
+    )
+    val munit = Artifacts.excludeCrossScalaNativeStandardLibraries(excluded)(
+      dependency("org.scalameta", "munit_native0.5_3")
+    )
+    expect(excluded.forall(munit.minimizedExclusions.toSet().contains))
+  }
+
+  test("Scala 3 Native resolution leaves out the Scala 2.13 Native standard libraries") {
+    // a Scala 2.13 library, which pulls the Scala 2.13 Native standard libraries in
+    val portableScalaReflect = dep"org.portable-scala:portable-scala-reflect_native0.5_2.13:1.1.3"
+    val resolution           = Artifacts.fetchAnyDependencies(
+      Seq(Positioned.none(portableScalaReflect)),
+      Nil,
+      Some(ScalaParameters("3.10.1", "3", Some("native0.5"))),
+      TestLogger(),
+      FileCache().withUserAgent(CoursierUserAgent.value),
+      classifiersOpt = None
+    ).orThrow.resolution
+    val resolvedScala213NativeModules = resolution.minDependencies
+      .map(_.module.name.value)
+      .filter(_.endsWith("_native0.5_2.13"))
+    expect(resolvedScala213NativeModules == Set("portable-scala-reflect_native0.5_2.13"))
   }
 
   private val nightlyRepository = RepositoryUtils.scala3NightlyRepository
