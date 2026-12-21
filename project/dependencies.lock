@@ -532,10 +532,10 @@ org/scala-lang/tasty-core_3/3.3.10-RC1/tasty-core_3-3.3.10-RC1.jar sha1:40f9a7bb
 org/scala-lang/tasty-core_3/3.3.9/tasty-core_3-3.3.9.jar sha1:7eaa48f83c50a5c80791f9ef61e9d51f8e7e2b21 sha256:9422e779f6ee58226423aaf2eabf2587f0043c51802ae42714f507028bf0c547
 org/scala-lang/tasty-core_3/3.9.0/tasty-core_3-3.9.0.jar sha1:b6145a91551de12bc2d742680f572847008d9222 sha256:66e12dda98bb23e864f3a31f8527c8338bf47bce9b85cc380b368c69c1ba8d0f
 org/scala-lang/tasty-core_3/3.9.1-RC1/tasty-core_3-3.9.1-RC1.jar sha1:c035c0329bba3c78ce69975cd0e61dec2b4ae044 sha256:aac3707101f418176024db0a7bf1a347bf270d8e8f0ecb471206e09399772bcf
-org/scala-native/nir_3/0.5.13/nir_3-0.5.13.jar sha1:4ecebc5d82d8e6463e4bc7aa0a44c692b7ddb2ae sha256:e4a0667d04e018cf8b4b6a24cfc7d8e50896f6cd274889084b7d79f0d5101229
-org/scala-native/test-runner_3/0.5.13/test-runner_3-0.5.13.jar sha1:6040e3d04428f853b030832900688eb90abfcd0b sha256:ef02a4a7089086b3258c10d668fd8c4a5b9645a2ca06c0e295c5c36820496f4f
-org/scala-native/tools_3/0.5.13/tools_3-0.5.13.jar sha1:6b35f8e87ccc4740132c8c14ffc9ff06c1faf915 sha256:326f5c15902b349e3cd687ef3ce8d46f0743d396d692816d923fa50cc842336c
-org/scala-native/util_3/0.5.13/util_3-0.5.13.jar sha1:40116e2f429ae4027c5da7ab0e4240db94678749 sha256:161e94ffbef3fd7ee86f5b0b57a650c852be256d3fe8f82a47b332799de9de69
+org/scala-native/nir_3/0.5.14/nir_3-0.5.14.jar sha1:7baa69553f0ab80fd52956c94de4546b38c68388 sha256:0e53ed4c0266dd329eb355914ca0372b0d8e8026557b2f986230bbc6ee7213eb
+org/scala-native/test-runner_3/0.5.14/test-runner_3-0.5.14.jar sha1:2b6b72ed66bd12b1f6fb73deb5080970b95974c9 sha256:b1ef925fe8ebe1c20ec41cc447605f7af7c987e57408b00441a0350e10eca6df
+org/scala-native/tools_3/0.5.14/tools_3-0.5.14.jar sha1:32a9a9e21b91282b9e682cdffcc712053472a6f6 sha256:0ddd6a7638db51795f992610efe0933cdf56c804ef08b0a4011ab7a8a757c519
+org/scala-native/util_3/0.5.14/util_3-0.5.14.jar sha1:a280c1e1f3530870802abae0116668557257dc73 sha256:fd593701e32ca116018f2ea4b9411a46ecec4c9ceab1c8869b062d66f5368649
 org/scala-sbt/compiler-interface/1.12.0/compiler-interface-1.12.0.jar sha1:8c684a52535bd2d7cd436a9f5769364a839a5bc3 sha256:92f487a505eafdd0a033e4ff4f38a81509a655c76257c64e6808dd873cc145c3
 org/scala-sbt/compiler-interface/1.12.1/compiler-interface-1.12.1.jar sha1:6e3e5e63bd388d9af4752529e3da3d4c8d57a5c2 sha256:8571d6dae6c3f7f4e782d0bda16ca832e06f749f60cd0e1c66d28dba621c27a9
 org/scala-sbt/compiler-interface/2.1.1/compiler-interface-2.1.1.jar sha1:8c1db52f7f479d2c503a3905d64a6c9b4301517f sha256:a46a20cc74021bcb54d2170f539f9e6f01409830c7af19aeb35594ebb570c695
