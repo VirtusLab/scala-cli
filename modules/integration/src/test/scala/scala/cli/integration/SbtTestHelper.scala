@@ -25,6 +25,9 @@ trait SbtTestHelper {
     else if sbtVersion == Constants.sbt2Version then sbt2LaunchJar
     else fetchSbtLaunchJar(sbtVersion)
 
+  /** Maven Central rate-limits (HTTP 429) the traffic it can't tell apart, so sbt (and its
+    * launcher) identify the Scala CLI tests running them too (see [[TestUtil.sbtUserAgent]]).
+    */
   private def sbtJavaCommand(sbtVersion: String): Seq[String] =
     Seq(
       "java",
@@ -32,6 +35,7 @@ trait SbtTestHelper {
       "-Xms128m",
       "-Djline.terminal=jline.UnsupportedTerminal",
       "-Dsbt.log.noformat=true",
+      s"-Dsbt.http.agent=${TestUtil.sbtUserAgent(sbtVersion)}",
       "-jar",
       sbtLaunchJar(sbtVersion).toPlatformString
     )
