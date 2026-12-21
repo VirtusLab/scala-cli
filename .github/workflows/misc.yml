@@ -234,6 +234,57 @@ jobs:
           exit 1
         )
 
+  # Checks the artifacts the build resolves (from Maven Central or its mirror) against the hashes
+  # pinned in project/dependencies.lock, and the hashes which changed there against the checksums
+  # Maven Central publishes.
+  dependency-lock:
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    env:
+      SHOULD_RUN: ${{ inputs.code == 'true' || inputs.ci == 'true' || inputs.mill_wrapper == 'true' || inputs.test_all == 'true' }}
+    steps:
+    - name: Log skip reason
+      if: env.SHOULD_RUN != 'true'
+      run: echo "Skipping dependency lock check -- changes do not affect code, CI, or mill wrapper."
+    - uses: actions/checkout@v7
+      if: env.SHOULD_RUN == 'true'
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9
+      if: env.SHOULD_RUN == 'true'
+      with:
+        cacheMode: read # the shared cache is saved by `jvm / jvm-tests-default` only
+        ignoreJob: true
+        extraKey: mill
+    - uses: ./.github/actions/scala-cli-setup
+      if: env.SHOULD_RUN == 'true'
+      with:
+        jvm: "zulu:25"
+    - name: Test the logic of the dependency lock
+      if: env.SHOULD_RUN == 'true'
+      run: scala-cli "-Dcoursier.http.agent=$SCALA_CLI_CI_USER_AGENT" test .github/scripts/dependency-lock.test.scala
+    - name: Check the resolved artifacts against the lock file
+      if: env.SHOULD_RUN == 'true'
+      run: |
+        ./mill -i dependencyLock.check || (
+          echo "The dependencies of the build are not the ones of project/dependencies.lock."
+          echo "If you changed dependencies, run"
+          echo "  DEPENDENCY_LOCK_WRITE=true ./mill -i dependencyLock.write"
+          echo "to update it, then commit the result."
+          exit 1
+        )
+    - name: Check the changed hashes of the lock file against Maven Central
+      if: env.SHOULD_RUN == 'true'
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      run: |
+        if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+          ./mill -i dependencyLock.verify --since "$BASE"
+        else
+          echo "No base commit to compare the lock file with (i.e. for a tag), its hashes were verified when they changed."
+        fi
+
   bloop-memory-footprint:
     timeout-minutes: 120
     runs-on: ubuntu-24.04

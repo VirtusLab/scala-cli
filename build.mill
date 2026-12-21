@@ -28,6 +28,7 @@ import deps.customRepositories
 import deps.alpineVersion
 import build.project.website
 import coursier.Repository
+import millbuild.dependencylock.{DependencyLockJavaModule, DependencyLockTasks}
 
 import java.io.File
 import java.net.URI
@@ -43,6 +44,11 @@ import mill.util.{Tasks, VcsVersion}
 
 import _root_.scala.util.{Properties, Using}
 import _root_.scala.util.{Properties, Using}
+
+/** Pins the hashes of the dependencies of the build, see `DependencyLock` */
+object dependencyLock extends DependencyLockTasks {
+  def buildModules: Seq[Module] = build.moduleInternal.modules
+}
 
 object cli extends Cross[Cli](Scala.scala3MainVersions) with CrossScalaDefaultToInternal
 
@@ -67,7 +73,7 @@ trait CrossScalaDefaultToRunner extends CrossScalaDefault { self: Cross[?] =>
   override def crossScalaDefaultVersion: String = Scala.runnerScala3
 }
 
-trait FutureLazyVals extends CrossScalaModule {
+trait FutureLazyVals extends CrossScalaModule with DependencyLockJavaModule {
 
   /** Bytecode version emitted by the legacy LTS cross-builds. `-Yfuture-lazy-vals` requires it to
     * be set explicitly, to at least `Java.minimumRunnerJava`.
@@ -142,7 +148,7 @@ object `java-test-runner` extends JavaTestRunner
 object `tasty-lib` extends Cross[TastyLib](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
 
-object `scala-cli-bsp` extends JavaModule
+object `scala-cli-bsp` extends JavaModule with DependencyLockJavaModule
     with ScalaCliPublishModule
     with LocatedInModules {
   override def javacOptions: T[Seq[String]] =
@@ -292,7 +298,7 @@ trait DocsTests extends CrossSbtModule with ScalaCliScalafixModule with LocatedI
   }
 }
 
-object packager extends ScalaModule {
+object packager extends ScalaModule with DependencyLockJavaModule {
   override def scalaVersion: T[String] = Scala.defaultInternal
   override def mvnDeps: T[Seq[Dep]]    = Seq(
     Deps.scalaPackagerCli
@@ -303,7 +309,7 @@ object packager extends ScalaModule {
 object `generate-reference-doc` extends Cross[GenerateReferenceDoc](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
 
-trait GenerateReferenceDoc extends CrossSbtModule
+trait GenerateReferenceDoc extends CrossSbtModule with DependencyLockJavaModule
     with LocatedInModules
     with ScalaCliScalafixModule {
   override def moduleDeps: Seq[JavaModule] = Seq(
@@ -325,24 +331,24 @@ trait GenerateReferenceDoc extends CrossSbtModule
 
 object dummy extends LocatedInModules {
   // dummy project to get scala-steward updates for scalafmt, whose version is used in the fmt command
-  object scalafmt extends ScalaModule {
+  object scalafmt extends ScalaModule with DependencyLockJavaModule {
     override def scalaVersion: T[String] = Scala.defaultInternal
     override def mvnDeps: T[Seq[Dep]]    = Seq(
       Deps.scalafmtCli
     )
   }
-  object pythonInterface extends JavaModule {
+  object pythonInterface extends JavaModule with DependencyLockJavaModule {
     override def mvnDeps: T[Seq[Dep]] = Seq(
       Deps.pythonInterface
     )
   }
-  object scalaPy extends ScalaModule {
+  object scalaPy extends ScalaModule with DependencyLockJavaModule {
     override def scalaVersion: T[String] = Scala.defaultInternal
     override def mvnDeps: T[Seq[Dep]]    = Seq(
       Deps.scalaPy
     )
   }
-  object scalafix extends ScalaModule {
+  object scalafix extends ScalaModule with DependencyLockJavaModule {
     override def scalaVersion: T[String] = Scala.defaultInternal
     override def mvnDeps: T[Seq[Dep]]    = Seq(
       Deps.scalafixInterfaces
@@ -1057,6 +1063,9 @@ trait Cli extends CrossSbtModule with ProtoBuildModule with CliLaunchers
     }
   }
 
+  override def dependencyLockExtraClasspaths: Task[Seq[PathRef]] =
+    Task.Anon(super.dependencyLockExtraClasspaths() ++ scala3GraalProcessorClassPath())
+
   override def nativeImageClassPath: T[Seq[PathRef]] = Task {
     val classpath = super.nativeImageClassPath().map(_.path).mkString(File.pathSeparator)
     val cache     = Task.dest / "native-cp"
@@ -1092,7 +1101,7 @@ trait Cli extends CrossSbtModule with ProtoBuildModule with CliLaunchers
   }
 }
 
-trait CliIntegration extends SbtModule
+trait CliIntegration extends SbtModule with DependencyLockJavaModule
     with ScalaCliPublishModule
     with HasTests
     with ScalaCliScalafixModule
@@ -1508,7 +1517,7 @@ trait CliIntegrationDocker extends SbtModule with ScalaCliPublishModule with Has
   )
 }
 
-trait Runner extends CrossSbtModule
+trait Runner extends CrossSbtModule with DependencyLockJavaModule
     with ScalaCliPublishModule
     with ScalaCliScalafixModule
     with HasTests
@@ -1528,7 +1537,7 @@ trait Runner extends CrossSbtModule
   object test extends ScalaCliTests with ScalaCliScalafixModule
 }
 
-trait TestRunner extends CrossSbtModule
+trait TestRunner extends CrossSbtModule with DependencyLockJavaModule
     with ScalaCliPublishModule
     with ScalaCliScalafixModule
     with LocatedInModules
@@ -1548,7 +1557,7 @@ trait TestRunner extends CrossSbtModule
   override def mainClass: T[Option[String]] = Some("scala.build.testrunner.DynamicTestRunner")
 }
 
-trait JavaTestRunner extends JavaModule
+trait JavaTestRunner extends JavaModule with DependencyLockJavaModule
     with ScalaCliPublishModule
     with LocatedInModules {
   override def javacOptions: T[Seq[String]] =

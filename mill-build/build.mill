@@ -4,8 +4,9 @@ import _root_.build.project.deps.Deps
 import mill.*
 import mill.meta.MillBuildRootModule
 import mill.scalalib.*
+import millbuild.dependencylock.{DependencyLock, DependencyLockJavaModule}
 
-object `package` extends MillBuildRootModule {
+object `package` extends MillBuildRootModule with DependencyLockJavaModule {
   override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++ Seq(
     Deps.millScalafix,
     Deps.scalafixInterfaces,
@@ -13,11 +14,42 @@ object `package` extends MillBuildRootModule {
     Deps.coursierLauncherForMill,
     Deps.jgit
   )
+
+  /** The dependency lock (see `DependencyLock`), which the meta-build of this build checks its own
+    * dependencies with, is also compiled here for the build itself.
+    */
+  def dependencyLockSources: T[Seq[PathRef]] = Task.Sources(moduleDir / "mill-build" / "src")
+  override def sources: T[Seq[PathRef]]      = Task(super.sources() ++ dependencyLockSources())
+
+  /** Tools add Mill plugins of their own to the meta-build with `--import` (i.e. Scala Steward, to
+    * read the dependencies of the build), which can't be pinned: their versions are not ours to
+    * set. So the artifacts such dependencies resolve to, on their own, only get a warning when they
+    * are not in the lock file. Anything else still has to be pinned.
+    */
+  override def dependencyLockAllowedNotPinned: Task[Set[String]] = Task.Anon {
+    if cliImports().isEmpty then Set.empty[String]
+    else
+      uncheckedDefaultResolver().classpath(runMvnDeps())
+        .flatMap(file => DependencyLock.artifactId(file.path)).toSet
+  }
+
+  /** Lists the files resolved by the meta-build, for `dependencyLock.write` and
+    * `dependencyLock.check` (tasks of the build) to know of them.
+    */
+  def dependencyLockResource: T[PathRef] = Task {
+    val classpaths = dependencyLockClasspaths() ++
+      `mill-native-image`.dependencyLockClasspaths() ++
+      `mill-native-image-upload`.dependencyLockClasspaths()
+    val files = classpaths.map(_.path).distinct.sorted
+    os.write(Task.dest / DependencyLock.metaBuildResource, files.map(_.toString + "\n").mkString)
+    PathRef(Task.dest)
+  }
+  override def resources: T[Seq[PathRef]] = Task(super.resources() ++ Seq(dependencyLockResource()))
   override def moduleDeps: Seq[JavaModule] =
     super.moduleDeps ++ Seq(`mill-native-image`, `mill-native-image-upload`)
 
   /** Sources of the mill-native-image git submodule, compiled against the running Mill version */
-  trait MillNativeImageSourceModule extends ScalaModule {
+  trait MillNativeImageSourceModule extends ScalaModule with DependencyLockJavaModule {
     def submoduleDir: os.Path            = moduleDir / os.up / os.up / "mill-native-image"
     override def scalaVersion: T[String] = mill.util.BuildInfo.scalaVersion
   }
