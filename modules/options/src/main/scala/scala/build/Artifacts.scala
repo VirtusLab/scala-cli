@@ -700,10 +700,16 @@ object Artifacts {
     CsDependency,
     Option[((Module, VersionConstraint), (URL, Boolean))]
   )]]] =
+    val excludeCrossScalaNativeLibs =
+      excludeCrossScalaNativeStandardLibraries(paramsOpt.toSeq.flatMap(
+        crossScalaNativeStandardLibraries
+      ))
     dependencies
       .map(dep =>
         dep.toCs(paramsOpt)
-          .map { case Positioned(pos, csDep) => Positioned(pos, (dep.value, csDep)) }
+          .map { case Positioned(pos, csDep) =>
+            Positioned(pos, (dep.value, excludeCrossScalaNativeLibs(csDep)))
+          }
       )
       .map(_.left.map(maybeRecoverOnError))
       .flatMap {
@@ -917,6 +923,42 @@ object Artifacts {
       dependencies.map: dep =>
         if dep.module.organization.value == toolchain.organization then dep
         else dep.copy(minimizedExclusions = dep.minimizedExclusions.join(upstreamToolchain))
+
+  private val scalaNativeStandardLibraries =
+    Seq("nativelib", "clib", "posixlib", "windowslib", "javalib", "auxlib")
+
+  /** The Scala Native standard libraries published for the Scala binary version a Scala Native
+    * build doesn't use, which sbt-scala-native excludes from all the dependencies of a project.
+    *
+    * Libraries published without these exclusions in their POMs (like munit 1.3.7) would otherwise
+    * pull in a second, older copy of those libraries, whose native sources then fail to compile.
+    */
+  private[build] def crossScalaNativeStandardLibraries(
+    params: ScalaParameters
+  ): Seq[(Organization, ModuleName)] =
+    val scalaVersion                                           = params.scalaVersion
+    val excludedForScalaVersion: Option[(String, Seq[String])] =
+      if scalaVersion.startsWith("3.") then
+        // since Scala 3.8, the whole standard library is published for Scala 3
+        val scalalib = Option.when(scalaVersion.coursierVersion.isScala38OrNewer)("scalalib")
+        Some("2.13" -> (scalaNativeStandardLibraries ++ scalalib))
+      else if scalaVersion.startsWith("2.13.") then Some("3" -> scalaNativeStandardLibraries)
+      else None
+    for
+      platform                      <- params.platform.filter(_.startsWith("native")).toSeq
+      (otherScalaBinary, libraries) <- excludedForScalaVersion.toSeq
+      library                       <- libraries
+    yield Organization("org.scala-native") ->
+      ModuleName(s"${library}_${platform}_$otherScalaBinary")
+
+  def excludeCrossScalaNativeStandardLibraries(
+    libraries: Seq[(Organization, ModuleName)]
+  )(dependency: CsDependency): CsDependency =
+    if libraries.isEmpty then dependency
+    else
+      dependency.copy(minimizedExclusions =
+        dependency.minimizedExclusions.join(csCore.MinimizedExclusions(libraries.toSet))
+      )
 
   def forkToolchainDependencies(
     toolchain: ScalaToolchain,
