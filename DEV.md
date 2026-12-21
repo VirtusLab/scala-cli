@@ -472,6 +472,8 @@ launchers are linked against. It does not cover:
 - the Mill launcher and what it downloads to start Mill (the `mill` script only downloads from Maven Central),
 - the tools the build downloads by other means (the coursier CLI, JVMs, what `scalafix` resolves for `__.fix`),
 - source JARs, which only IDEs use,
+- the Mill plugins tools add to the meta-build with `--import` (i.e. Scala Steward, to read the dependencies of the
+  build): Mill only warns about the artifacts such dependencies resolve to, as their versions are not ours to set,
 - artifacts which are not downloaded (i.e. published locally),
 - what Scala CLI itself downloads, in tests, in the CI steps running a released Scala CLI or when users run it.
 

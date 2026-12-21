@@ -70,7 +70,8 @@ string (docs, tests, `.github/`).
   doesn't extend `DependencyLockJavaModule`. Modules extending the shared traits of
   `project/settings/package.mill` (`ScalaCliModule`, `HasTests`, …) already do.
 - **Scala Steward PRs** get the lock file updated by a `postUpdateHook` (see `.scala-steward.conf`);
-  the CI verifies the new hashes against Maven Central.
+  the CI verifies the new hashes against Maven Central. The Mill plugin Scala Steward adds with
+  `--import` is not pinned: artifacts of `--import`ed dependencies only get a warning.
 - The logic of the lock lives in `mill-build/mill-build/src/` (`DependencyLockFile.scala` is free of
   Mill, `DependencyLock.scala` is the Mill side). Its tests:
   `scala-cli test .github/scripts/dependency-lock.test.scala`.

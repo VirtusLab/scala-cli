@@ -125,6 +125,9 @@ object DependencyLockFile {
   val notPinnedDescription =
     s"Artifacts whose hashes are not pinned, pin them with `$writeCommand`"
 
+  val allowedNotPinnedDescription =
+    "Artifacts of dependencies added with `--import`, whose hashes are not pinned"
+
   /** What differs between the `resolved` artifacts and the `locked` ones, if anything */
   def check(locked: Artifacts, resolved: Artifacts): Seq[Problem] = {
     def problem(description: String, artifacts: Seq[String]) =

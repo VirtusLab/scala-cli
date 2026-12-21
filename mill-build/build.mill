@@ -21,6 +21,18 @@ object `package` extends MillBuildRootModule with DependencyLockJavaModule {
   def dependencyLockSources: T[Seq[PathRef]] = Task.Sources(moduleDir / "mill-build" / "src")
   override def sources: T[Seq[PathRef]]      = Task(super.sources() ++ dependencyLockSources())
 
+  /** Tools add Mill plugins of their own to the meta-build with `--import` (i.e. Scala Steward, to
+    * read the dependencies of the build), which can't be pinned: their versions are not ours to
+    * set. So the artifacts such dependencies resolve to, on their own, only get a warning when they
+    * are not in the lock file. Anything else still has to be pinned.
+    */
+  override def dependencyLockAllowedNotPinned: Task[Set[String]] = Task.Anon {
+    if cliImports().isEmpty then Set.empty[String]
+    else
+      uncheckedDefaultResolver().classpath(runMvnDeps())
+        .flatMap(file => DependencyLock.artifactId(file.path)).toSet
+  }
+
   /** Lists the files resolved by the meta-build, for `dependencyLock.write` and
     * `dependencyLock.check` (tasks of the build) to know of them.
     */

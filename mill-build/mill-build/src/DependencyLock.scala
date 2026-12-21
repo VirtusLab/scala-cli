@@ -101,10 +101,15 @@ object DependencyLock {
 
   /** Fails if artifacts among `files` don't have the hashes of the lock file, or are not in it
     * (unless `allowNotPinned`, or we are writing the lock file).
+    *
+    * @param allowedNotPinned
+    *   the ids of artifacts which only get a warning when they are not in the lock file
     */
-  def checkResolved(files: Seq[os.Path], allowNotPinned: Boolean = false)(using
-    ctx: TaskCtx
-  ): Unit =
+  def checkResolved(
+    files: Seq[os.Path],
+    allowNotPinned: Boolean = false,
+    allowedNotPinned: Set[String] = Set.empty
+  )(using ctx: TaskCtx): Unit =
     BuildCtx.withFilesystemCheckerDisabled {
       val pinned     = locked()
       val resolved   = artifactFiles(files)
@@ -115,9 +120,12 @@ object DependencyLock {
           DependencyLockFile.mismatchDescription,
           mismatches.map(id => s"$id (${resolved(id)})")
         ))
-      val notPinned = DependencyLockFile.notPinned(pinned, resolved.keys)
+      val (allowed, notPinned) =
+        DependencyLockFile.notPinned(pinned, resolved.keys).partition(allowedNotPinned)
       if notPinned.nonEmpty && !allowNotPinned && !isWriting(ctx.env) then
         ctx.fail(message(DependencyLockFile.notPinnedDescription, notPinned))
+      if allowed.nonEmpty && !allowNotPinned then
+        ctx.log.warn(message(DependencyLockFile.allowedNotPinnedDescription, allowed))
     }
 
   /** Checks artifacts which were fetched by other means than the resolver of a module (e.g. by the
@@ -141,7 +149,10 @@ object DependencyLock {
     * pinned (see [[DependencyLockModule.dependencyLockClasspaths]]), and the ones which are pinned
     * have to have the hashes of the lock file.
     */
-  final class Resolver(underlying: CoursierModule.Resolver) extends CoursierModule.Resolver(
+  final class Resolver(
+    underlying: CoursierModule.Resolver,
+    allowedNotPinned: Set[String] = Set.empty
+  ) extends CoursierModule.Resolver(
         repositories = Nil,
         bind = _ => sys.error("Not used, resolution is delegated"),
         offline = false,
@@ -163,7 +174,7 @@ object DependencyLock {
         mapDependencies,
         boms
       )
-      checkResolved(result.map(_.path), allowNotPinned = sources)
+      checkResolved(result.map(_.path), allowNotPinned = sources, allowedNotPinned)
       result
     }
 
@@ -177,7 +188,7 @@ object DependencyLock {
       sources: Boolean
     )(implicit ctx: TaskCtx): coursier.Fetch.Result = {
       val result = underlying.fetchArtifacts(deps, sources)
-      checkResolved(result.files.map(os.Path(_)), allowNotPinned = sources)
+      checkResolved(result.files.map(os.Path(_)), allowNotPinned = sources, allowedNotPinned)
       result
     }
 
@@ -187,7 +198,7 @@ object DependencyLock {
       artifactTypes: Option[Set[coursier.Type]]
     )(using ctx: TaskCtx): coursier.Artifacts.Result = {
       val result = underlying.artifacts(deps, sources, artifactTypes)
-      checkResolved(result.files.map(os.Path(_)), allowNotPinned = sources)
+      checkResolved(result.files.map(os.Path(_)), allowNotPinned = sources, allowedNotPinned)
       result
     }
   }
@@ -248,13 +259,22 @@ object DependencyLock {
 trait DependencyLockModule extends CoursierModule {
   override def millResolver: Task[CoursierModule.Resolver] = {
     val underlying = super.millResolver
-    Task.Anon(new DependencyLock.Resolver(underlying()))
+    Task.Anon(new DependencyLock.Resolver(underlying(), dependencyLockAllowedNotPinned()))
   }
 
   override def defaultResolver: Task[CoursierModule.Resolver] = {
-    val underlying = super.defaultResolver
-    Task.Anon(new DependencyLock.Resolver(underlying()))
+    val underlying = uncheckedDefaultResolver
+    Task.Anon(new DependencyLock.Resolver(underlying(), dependencyLockAllowedNotPinned()))
   }
+
+  /** The resolver of the module without the checks, for [[dependencyLockAllowedNotPinned]] */
+  protected def uncheckedDefaultResolver: Task[CoursierModule.Resolver] = super.defaultResolver
+
+  /** The ids of the artifacts this module only warns about when they are not in the lock file,
+    * rather than failing to resolve them: none, but for what `--import` adds to the meta-build (see
+    * mill-build/build.mill).
+    */
+  def dependencyLockAllowedNotPinned: Task[Set[String]] = Task.Anon(Set.empty[String])
 
   /** More of what this module resolves, when [[dependencyLockClasspaths]] doesn't know of it */
   def dependencyLockExtraClasspaths: Task[Seq[PathRef]] = Task.Anon(Seq.empty[PathRef])
