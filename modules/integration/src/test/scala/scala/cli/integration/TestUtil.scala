@@ -148,18 +148,39 @@ object TestUtil {
         Some(s"$major.$minor")
       case _ => None
 
-  /** `User-Agent` of the coursier CLI when run by the tests: Scala CLI's own one (see
-    * `scala.build.internal.CoursierUserAgent`), with a `cs` comment token, so that repositories
-    * like Maven Central can tell this traffic apart from generic coursier one
+  private def userAgentProduct(name: String, version: String): String =
+    majorMinor(version).fold(name)(v => s"$name/$v")
+
+  /** The Scala CLI part of the `User-Agent`s sent by the tools the tests run, like
+    * `Scala-CLI/1.20 (+https://github.com/VirtusLab/scala-cli; ci; cs)`: the same as Scala CLI's
+    * own one (see `scala.build.internal.CoursierUserAgent`), with `extraComments` as additional
+    * comment tokens, so that repositories like Maven Central can tell this traffic apart
+    */
+  private def scalaCliUserAgentProduct(isCi: Boolean, extraComments: String*): String =
+    val comments =
+      Seq(s"+https://github.com/${Constants.ghOrg}/${Constants.ghName}") ++
+        (if isCi then Seq("ci") else Nil) ++
+        extraComments
+    s"${userAgentProduct("Scala-CLI", Constants.cliVersion)} (${comments.mkString("; ")})"
+
+  /** `User-Agent` of the coursier CLI when run by the tests: Scala CLI's own one, with a `cs`
+    * comment token, so that repositories like Maven Central can tell this traffic apart from
+    * generic coursier one
     */
   lazy val csUserAgent: String =
-    def product(name: String, version: String) = majorMinor(version).fold(name)(v => s"$name/$v")
-    val comments                               =
-      Seq(s"+https://github.com/${Constants.ghOrg}/${Constants.ghName}") ++
-        (if isCI then Seq("ci") else Nil) ++
-        Seq("cs")
-    s"${product("Scala-CLI", Constants.cliVersion)} (${comments.mkString("; ")}) " +
-      product("Coursier", Constants.csVersion)
+    s"${scalaCliUserAgentProduct(isCI, "cs")} ${userAgentProduct("Coursier", Constants.csVersion)}"
+
+  /** `User-Agent` of sbt (`sbtVersion`) when run by the tests: sbt's own one, followed by Scala
+    * CLI's, with an `integration-tests` comment token, like
+    * {{{
+    * sbt/2.1 (+https://www.scala-sbt.org/) Scala-CLI/1.20 (+https://github.com/VirtusLab/scala-cli; ci; integration-tests)
+    * }}}
+    * sbt (since 1.13.2 and 2.1.3) and its launcher send it in place of their own default one when
+    * passed via the `sbt.http.agent` Java property, which overrides their `User-Agent`s as a whole.
+    */
+  def sbtUserAgent(sbtVersion: String, isCi: Boolean = isCI): String =
+    s"${userAgentProduct("sbt", sbtVersion)} (+https://www.scala-sbt.org/) " +
+      scalaCliUserAgentProduct(isCi, "integration-tests")
 
   /** Argument making the coursier CLI send [[csUserAgent]] (the coursier CLI native launchers
     * handle `-J-D…` arguments themselves, wherever they are on the command line)

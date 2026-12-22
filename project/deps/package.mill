@@ -181,8 +181,8 @@ object Deps {
     def javaClassName                     = "0.2.0"
     def bloop                             = "2.1.5"
     def bouncycastle                      = "1.87"
-    def sbt1Version                       = "1.12.5"
-    def sbt2Version                       = "2.0.12"
+    def sbt1Version                       = "1.13.2"
+    def sbt2Version                       = "2.1.4"
     def sbtVersion                        = sbt2Version
     def mill012Version                    = "0.12.17"
     def mill1Version                      = BuildInfo.millVersion

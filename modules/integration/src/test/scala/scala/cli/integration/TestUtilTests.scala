@@ -1,5 +1,7 @@
 package scala.cli.integration
 
+import com.eed3si9n.expecty.Expecty.expect
+
 class TestUtilTests extends ScalaCliSuite {
   test("background thread stack traces are dropped") {
     val lines = Vector(
@@ -63,5 +65,20 @@ class TestUtilTests extends ScalaCliSuite {
         """[3.213s][warning][os,thread] Failed to start thread "Unknown thread" - pthread_create failed (EAGAIN) for attributes: stacksize: 1024k, guardsize: 4k, detached.""" +
         "\nworld\n"
     assertEquals(TestUtil.stableStdout(output), "Hello\r\nworld")
+  }
+
+  private val projectUrl = s"+https://github.com/${Constants.ghOrg}/${Constants.ghName}"
+
+  for (sbtVersion, sbtProduct) <- Seq("2.1.3" -> "sbt/2.1", "1.13.2" -> "sbt/1.13") do
+    test(s"sbt $sbtVersion User-Agent on the CI: sbt's own one, followed by Scala CLI's") {
+      val userAgent = TestUtil.sbtUserAgent(sbtVersion, isCi = true)
+      expect(userAgent.startsWith(s"$sbtProduct (+https://www.scala-sbt.org/) Scala-CLI/"))
+      expect(userAgent.endsWith(s" ($projectUrl; ci; integration-tests)"))
+    }
+
+  test("sbt User-Agent off the CI has no ci comment token") {
+    val userAgent = TestUtil.sbtUserAgent("2.1.3", isCi = false)
+    expect(userAgent.startsWith("sbt/2.1 (+https://www.scala-sbt.org/) Scala-CLI/"))
+    expect(userAgent.endsWith(s" ($projectUrl; integration-tests)"))
   }
 }
