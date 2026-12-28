@@ -746,6 +746,7 @@ trait Directives extends ScalaCliCrossSbtModule
 
 trait Config extends ScalaCliCrossSbtModule
     with ScalaCliPublishModule
+    with HasTests
     with ScalaCliScalafixModule
     with LocatedInModules {
   override def crossScalaVersion: String                     = crossValue
@@ -754,6 +755,8 @@ trait Config extends ScalaCliCrossSbtModule
   override def mvnDeps: T[Seq[Dep]]          = super.mvnDeps() ++ Seq(Deps.jsoniterCore)
   override def compileMvnDeps: T[Seq[Dep]]   = super.compileMvnDeps() ++ Seq(Deps.jsoniterMacros)
   override def scalacOptions: T[Seq[String]] = super.scalacOptions()
+
+  object test extends ScalaCliTests with ScalaCliScalafixModule
 }
 
 trait Options extends ScalaCliCrossSbtModule
@@ -1739,6 +1742,7 @@ def unitTests(): Command[(msg: String, results: Seq[TestResult])] = Task.Command
   `build-macros`(Scala.defaultInternal).test.testForked()()
   cli(Scala.defaultInternal).test.testForked()()
   core(Scala.defaultInternal).test.testForked()()
+  config(Scala.defaultInternal).test.testForked()()
   directives(Scala.defaultInternal).test.testForked()()
   options(Scala.defaultInternal).test.testForked()()
   runner(Scala.runnerScala3).test.testForked()()
