@@ -67,6 +67,8 @@ object Scala {
   val all                 = (allScala2 ++ allScala3 ++ defaults).distinct
   val scala3MainVersions  = (defaults ++ nextScala3).distinct
   val runnerScalaVersions = (Seq(runnerScala3) ++ defaults ++ allScala3).distinct
+  // see `WideCompatibilityModule` in build.mill
+  val wideCompatibilityScalaVersions = Seq(scala3LegacyLts) ++ allScala2
 
   def scalaJs    = "1.23.0"
   def scalaJsCli = "1.23.0" // this must be compatible with the Scala.js version
@@ -121,6 +123,8 @@ object Java {
   def minimumScala38Java: Int        = 17
   def minimumJavaTestRunnerJava: Int = 8
   def minimumRunnerJava: Int         = 11 // TODO: bump to 17 when Scala 3.3 goes EOL
+  def minimumConfigJava: Int         = 11 // jsoniter-scala requires Java 11
+  def minimumConfigScala2Java: Int   = 8  // see Versions.jsoniterScalaJava8
   def minimumInternalJava: Int       = 16
   def minimumJep512Java: Int         = 25
   def minimumJep512PreviewJava: Int  = 21
@@ -156,13 +160,16 @@ object Deps {
   object Versions {
     def argonautShapeless = "1.3.1"
     // jni-utils version may need to be sync-ed when bumping the coursier version
-    def coursierDefault                   = "2.1.27"
-    def coursier                          = coursierDefault
-    def coursierCli                       = coursierDefault
-    def dockerJava                        = "3.7.1"
-    def jmh                               = "1.37"
-    def munit                             = "1.3.6"
-    def jsoniterScala                     = "2.45.0"
+    def coursierDefault = "2.1.27"
+    def coursier        = coursierDefault
+    def coursierCli     = coursierDefault
+    def dockerJava      = "3.7.1"
+    def jmh             = "1.37"
+    def munit           = "1.3.6"
+    def jsoniterScala   = "2.45.0"
+    // Last jsoniter-scala version supporting Java 8 (later versions require Java 11), used by the
+    // Scala 2 builds of the config module, which must stay compatible with Java 8. Don't bump.
+    def jsoniterScalaJava8                = "2.13.8"
     def jsoup                             = "1.24.1"
     def scalaMeta                         = "4.17.4"
     def scalafmt                          = "3.11.5"
@@ -247,10 +254,15 @@ object Deps {
   def jmhGeneratorBytecode = mvn"org.openjdk.jmh:jmh-generator-bytecode:${Versions.jmh}"
   def jmhCore              = mvn"org.openjdk.jmh:jmh-core:${Versions.jmh}"
   def jniUtils             = mvn"io.get-coursier.jniutils:windows-jni-utils:0.5.0"
-  def jsoniterCore         =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:${Versions.jsoniterScala}"
+  // platform-specific, as these are also used by the Scala Native build of the config module
+  def jsoniterCore =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core::${Versions.jsoniterScala}"
   def jsoniterMacros =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:${Versions.jsoniterScala}"
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros::${Versions.jsoniterScala}"
+  def jsoniterCoreJava8 =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:${Versions.jsoniterScalaJava8}"
+  def jsoniterMacrosJava8 =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:${Versions.jsoniterScalaJava8}"
   def jsoup              = mvn"org.jsoup:jsoup:${Versions.jsoup}"
   def libsodiumjni       = mvn"org.virtuslab.scala-cli:libsodiumjni:1.0.2"
   def metaconfigTypesafe =
@@ -259,6 +271,7 @@ object Deps {
   // Mill plugin, used by the meta-build (mill-build/build.mill)
   def millScalafix       = mvn"com.goyeau::mill-scalafix::0.6.2"
   def munit              = mvn"org.scalameta::munit:${Versions.munit}"
+  def munitPlatformed    = mvn"org.scalameta::munit::${Versions.munit}"
   def munitDiff          = mvn"org.scalameta::munit-diff:${Versions.munit}"
   def nativeTestRunner   = mvn"org.scala-native::test-runner:${Versions.scalaNative}"
   def nativeTools        = mvn"org.scala-native::tools:${Versions.scalaNative}"

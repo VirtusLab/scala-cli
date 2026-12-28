@@ -642,12 +642,13 @@ trait CliLaunchers extends SbtModule with DependencyLockJavaModule { self =>
 
 trait HasTests extends SbtModule with DependencyLockJavaModule {
   override def scalacOptions: T[Seq[String]] = Task {
-    val sv           = scalaVersion()
-    val isScala213   = sv.startsWith("2.13.")
-    val extraOptions =
-      if (isScala213) Seq("-Xsource:3")
+    val sv            = scalaVersion()
+    val isScala213    = sv.startsWith("2.13.")
+    val parentOptions = super.scalacOptions()
+    val extraOptions  =
+      if isScala213 && !parentOptions.contains("-Xsource:3") then Seq("-Xsource:3")
       else Nil
-    super.scalacOptions() ++ extraOptions
+    parentOptions ++ extraOptions
   }
   trait ScalaCliTests extends ScalaCliModule with super.SbtTests with TestModule.Munit {
     // Mill itself runs on a newer JDK (required to compile against svm),
@@ -997,9 +998,9 @@ trait ScalaCliModule extends ScalaModule with DependencyLockJavaModule {
     super.javacOptions() ++ Seq("--release", Java.defaultJava.toString)
   override def scalacOptions: T[Seq[String]] = Task {
     val sv           = scalaVersion()
-    val isScala213   = sv.startsWith("2.13.")
     val extraOptions =
-      if (isScala213) Seq("-Xsource:3", "-Ytasty-reader")
+      if sv.startsWith("2.13.") then Seq("-Xsource:3", "-Ytasty-reader")
+      else if sv.startsWith("2.12.") then Seq("-Xsource:3")
       else Nil
     super.scalacOptions() ++ Seq("-feature", "-deprecation") ++ extraOptions ++
       javaOutputVersionOptions(sv)
