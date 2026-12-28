@@ -145,6 +145,8 @@ object `test-runner` extends Cross[TestRunner](Scala.runnerScalaVersions)
     with CrossScalaDefaultToRunner // TODO Bump to 3.9 after 3.3 EOL
 object `java-test-runner` extends JavaTestRunner
     with LocatedInModules
+object `compiler-settings-helper` extends CompilerSettingsHelper
+    with LocatedInModules
 object `tasty-lib` extends Cross[TastyLib](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
 
@@ -513,6 +515,9 @@ trait Core extends ScalaCliCrossSbtModule
     val javaTestRunnerMainClass = `java-test-runner`
       .mainClass()
       .getOrElse(sys.error("No main class defined for java-test-runner"))
+    val compilerSettingsHelperMainClass = `compiler-settings-helper`
+      .mainClass()
+      .getOrElse(sys.error("No main class defined for compiler-settings-helper"))
     val detailedVersionValue =
       if (`local-repo`.developingOnStubModules) s"""Some("${vcsState()}")"""
       else "None"
@@ -547,6 +552,11 @@ trait Core extends ScalaCliCrossSbtModule
          |  def javaTestRunnerModuleName = "${`java-test-runner`.artifactName()}"
          |  def javaTestRunnerVersion = "${`java-test-runner`.publishVersion()}"
          |  def javaTestRunnerMainClass = "$javaTestRunnerMainClass"
+         |
+         |  def compilerSettingsHelperOrganization = "${`compiler-settings-helper`.pomSettings().organization}"
+         |  def compilerSettingsHelperModuleName = "${`compiler-settings-helper`.artifactName()}"
+         |  def compilerSettingsHelperVersion = "${`compiler-settings-helper`.publishVersion()}"
+         |  def compilerSettingsHelperMainClass = "$compilerSettingsHelperMainClass"
          |
          |  def runnerOrganization = "${build.runner(crossScalaVersion).pomSettings().organization}"
          |  def runnerModuleName = "${build.runner(crossScalaVersion).artifactName()}"
@@ -1572,6 +1582,14 @@ trait JavaTestRunner extends JavaModule with DependencyLockJavaModule
   override def mainClass: T[Option[String]] = Some("scala.build.testrunner.JavaDynamicTestRunner")
 }
 
+trait CompilerSettingsHelper extends JavaModule with DependencyLockJavaModule
+    with ScalaCliPublishModule
+    with LocatedInModules {
+  override def javacOptions: T[Seq[String]] =
+    super.javacOptions() ++ Seq("--release", Java.minimumCompilerSettingsHelperJava.toString)
+  override def mainClass: T[Option[String]] = Some("scala.cli.compilersettings.Helper")
+}
+
 trait TastyLib extends ScalaCliCrossSbtModule
     with ScalaCliPublishModule
     with ScalaCliScalafixModule
@@ -1599,14 +1617,19 @@ trait TastyLib extends ScalaCliCrossSbtModule
 object `local-repo` extends LocalRepo {
 
   /*
-   * If you are developing locally on any of the stub modules (java-test-runner, runner, test-runner),
-   * set this to true, so that Mill's watch mode takes into account changes in those modules
-   * when embedding their JARs in the Scala CLI launcher.
+   * If you are developing locally on any of the stub modules (java-test-runner, runner, test-runner,
+   * compiler-settings-helper), set this to true, so that Mill's watch mode takes into account
+   * changes in those modules when embedding their JARs in the Scala CLI launcher.
    */
   def developingOnStubModules = false
 
   override def stubsModules: Seq[PublishLocalNoFluff] =
-    Seq(runner(Scala.runnerScala3), `test-runner`(Scala.runnerScala3), `java-test-runner`)
+    Seq(
+      runner(Scala.runnerScala3),
+      `test-runner`(Scala.runnerScala3),
+      `java-test-runner`,
+      `compiler-settings-helper`
+    )
 
   override def version: T[String] = runner(Scala.runnerScala3).publishVersion()
 }

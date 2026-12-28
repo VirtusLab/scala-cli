@@ -120,6 +120,8 @@ object Java {
   def minimumBloopJava: Int          = 17
   def minimumScala38Java: Int        = 17
   def minimumJavaTestRunnerJava: Int = 8
+  // runs on the JVM of the user's build, next to Scala 2.12 / 2.13 / 3.3 compilers
+  def minimumCompilerSettingsHelperJava: Int = 8
   def minimumRunnerJava: Int         = 11 // TODO: bump to 17 when Scala 3.3 goes EOL
   def minimumInternalJava: Int       = 16
   def minimumJep512Java: Int         = 25
