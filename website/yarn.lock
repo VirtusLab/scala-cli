@@ -122,10 +122,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/client-common@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/client-common@npm:5.65.0"
-  checksum: 10c0/8647017d8019660b997486ea6af219d38d5225c4d6d446fdcab526523e2cebf463d35c9d01c05ae0c9d3efdf2162ef9d75a05aea1bce20d6d03e8ad2051b1d38
+"@algolia/client-common@npm:5.68.0":
+  version: 5.68.0
+  resolution: "@algolia/client-common@npm:5.68.0"
+  checksum: 10c0/85193d3626bd717a2baf685d365b8c90fd0b6d222da36f7da5f5c4f946a5d76af0a18a4c1760a94346be7e3107411b8923313a2e771c38f2afe75be169ae3c70
   languageName: node
   linkType: hard
 
@@ -166,14 +166,14 @@ __metadata:
   linkType: hard
 
 "@algolia/client-search@npm:^5.48.1":
-  version: 5.65.0
-  resolution: "@algolia/client-search@npm:5.65.0"
+  version: 5.68.0
+  resolution: "@algolia/client-search@npm:5.68.0"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-    "@algolia/requester-browser-xhr": "npm:5.65.0"
-    "@algolia/requester-fetch": "npm:5.65.0"
-    "@algolia/requester-node-http": "npm:5.65.0"
-  checksum: 10c0/5b67070cd33162e57becf241e236f3ce5902edf0ca99a86d5eede31fb131abb28b65cdb4bf7f1eeb28556983c74cbc687a24ed2f2d7788bbb1fcc88e16a1fbd3
+    "@algolia/client-common": "npm:5.68.0"
+    "@algolia/requester-browser-xhr": "npm:5.68.0"
+    "@algolia/requester-fetch": "npm:5.68.0"
+    "@algolia/requester-node-http": "npm:5.68.0"
+  checksum: 10c0/b26ad7f664a1a12de3acd55745e799f3306a2ef1f0744ed24553680b54f768ac3723e240bd16d168e43b8d72a11e4aded4a6aee49f9ea4cd60f7788180a519b5
   languageName: node
   linkType: hard
 
@@ -229,12 +229,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/requester-browser-xhr@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-browser-xhr@npm:5.65.0"
+"@algolia/requester-browser-xhr@npm:5.68.0":
+  version: 5.68.0
+  resolution: "@algolia/requester-browser-xhr@npm:5.68.0"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/defb27c307596cc4e995e2a306d5c6517fceb46dd5c90114c5f2569dada736a46e77b901f3e89b0b24ed783d2cc18d0b57f4b0e7f1707b7acc7e3fc8b5ca1d70
+    "@algolia/client-common": "npm:5.68.0"
+  checksum: 10c0/cede3b07ecf73486f0132922b54a9cbbaafc319dfc1bec125ba54eb11c19789fe1eb299cd50ed7da473398886a83ae6bf512a4d784fd7b70787d1142a72b9932
   languageName: node
   linkType: hard
 
@@ -247,12 +247,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/requester-fetch@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-fetch@npm:5.65.0"
+"@algolia/requester-fetch@npm:5.68.0":
+  version: 5.68.0
+  resolution: "@algolia/requester-fetch@npm:5.68.0"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/5b3e71508c467960ba6e2a90bbc7aa977852f31976c5a9a8ee6e4ca5cc6ebfffb24964852df431d7a7a64a0ccee9ba6d1ec9dbb13994fbbda4898ed416b27eaf
+    "@algolia/client-common": "npm:5.68.0"
+  checksum: 10c0/c2fa2dbb740bf28409b56a859b5f714e6f6c0883f4d3cc41f35508720f1759bb1dc7beb4b10627e8572fbb7c2319067fd9fbb9e4e1134b42404d0bf9e5e5d1f2
   languageName: node
   linkType: hard
 
@@ -265,12 +265,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@algolia/requester-node-http@npm:5.65.0":
-  version: 5.65.0
-  resolution: "@algolia/requester-node-http@npm:5.65.0"
+"@algolia/requester-node-http@npm:5.68.0":
+  version: 5.68.0
+  resolution: "@algolia/requester-node-http@npm:5.68.0"
   dependencies:
-    "@algolia/client-common": "npm:5.65.0"
-  checksum: 10c0/23f4952f9763df24275377f72f7c9170dadce66063c495064d299ad19c1eecab5db87469cddd7ac78b7d80d64bb4276459460f2ded34cfaaefde4f4029bf33ac
+    "@algolia/client-common": "npm:5.68.0"
+  checksum: 10c0/e4fa65bdbb2791cc4fddc5721605e2060160c7c3c95b08e68fc54e30574aef39729b4e3fe2bf49ebfaa3c3dc3ec888a797ac5b62891e8124a2fd7da1476388e1
   languageName: node
   linkType: hard
 
@@ -3113,24 +3113,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/geist-mono@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource-variable/geist-mono@npm:5.3.1"
-  checksum: 10c0/cba6ea25010edf12d17ca6a70470b1590589612042ba071d9af31e6af8be071279cdf3dbeaf290a46c0d220e8e31e7f8d6c6b952669abff3affdffa87c9d5ba0
+"@fontsource-variable/geist-mono@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource-variable/geist-mono@npm:6.0.0"
+  checksum: 10c0/f51eedd3d9ae12ed5bc3895a9993f46e6bc5fdc392bc436685bbf3d0fe2f66a03a538f0149b5729141ee31fc9f5980fc8d020ad3d0e9ac3d874d822c926e567d
   languageName: node
   linkType: hard
 
-"@fontsource-variable/geist@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource-variable/geist@npm:5.3.1"
-  checksum: 10c0/ece06014113901c9e8d2a7cbd6325459596647f1f2b69c824073591c38312ad18cac80d3bf3c57178931e1b90ce07e6b0dd72e72c80eb2edb5b73a8e3fa30147
+"@fontsource-variable/geist@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource-variable/geist@npm:6.0.0"
+  checksum: 10c0/b84206ab9096527df82de9266df3017f7d8563f887ca41347e2ab3976c3aaaf14bdee0476d2553d7d31005fcdb9f7e3115db8c3dfc8d234af8cc1c9cb0b5b957
   languageName: node
   linkType: hard
 
-"@fontsource-variable/merriweather@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource-variable/merriweather@npm:5.3.1"
-  checksum: 10c0/f575e1423e495d15ad19f6417e4e0666eba2e3b5396da8e1bb0392c1301f7d41e79a1c4dd5714980086859910f7c3307b258b22862e70568033cadb003ca7fbe
+"@fontsource-variable/merriweather@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "@fontsource-variable/merriweather@npm:6.0.0"
+  checksum: 10c0/dee110b4ee6d1403382269b5a4ecafdd31d10d26325ab1455813e5e12564d1b7793efed7c3d5ea9e9f5d6ba7b380539290ecbf4e0f740f1c945a6b376ab01613
   languageName: node
   linkType: hard
 
@@ -9333,16 +9333,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lucide-react@npm:^1.94.0":
-  version: 1.94.0
-  resolution: "lucide-react@npm:1.94.0"
+"lucide-react@npm:^1.96.0":
+  version: 1.96.0
+  resolution: "lucide-react@npm:1.96.0"
   peerDependencies:
     "@types/react": "*"
     react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10c0/bc2b318c95e38ecde654872135d0b8826a343162134e2c65e3d799d9f9c364cff994484d232ceb9189bbab7514541fa081833c318f57cf83f17908e503166b10
+  checksum: 10c0/91c6a502faab2f5c74516feab32cbc6caecb6bafb2b9a53d0366dfb0b8ed02170d9c237c8270f136eaf7ccfe56754c6354c115b7ede9a22e6b0e76d0ebb30374
   languageName: node
   linkType: hard
 
@@ -12662,9 +12662,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sass@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "sass@npm:2.1.0"
+"sass@npm:^2.3.0":
+  version: 2.3.0
+  resolution: "sass@npm:2.3.0"
   dependencies:
     "@parcel/watcher": "npm:^2.4.1"
     chokidar: "npm:^5.0.0"
@@ -12675,7 +12675,7 @@ __metadata:
       optional: true
   bin:
     sass: sass.js
-  checksum: 10c0/49142cd1c6b291b0e9e39e80a4d65054770be808487b6cc6efce9634ef8ad63eb02fe4a07b334238ecb190dd68381c1c7e871931fa974576468ebd595b99d178
+  checksum: 10c0/c3422d19d67ce44457f78d447692dd90bcdaad4892dda5bdc40897e068a02fe198903c82b8024598b95ba934bd87a651eeb27b23821f4b85cf78a7ba27638285
   languageName: node
   linkType: hard
 
@@ -14353,9 +14353,9 @@ __metadata:
     "@docusaurus/theme-common": "npm:^3.9.2"
     "@docusaurus/tsconfig": "npm:^3.10.2"
     "@easyops-cn/docusaurus-search-local": "npm:^0.55.3"
-    "@fontsource-variable/geist": "npm:^5.3.1"
-    "@fontsource-variable/geist-mono": "npm:^5.3.1"
-    "@fontsource-variable/merriweather": "npm:^5.3.1"
+    "@fontsource-variable/geist": "npm:^6.0.0"
+    "@fontsource-variable/geist-mono": "npm:^6.0.0"
+    "@fontsource-variable/merriweather": "npm:^6.0.0"
     "@mdx-js/react": "npm:^3.1.1"
     "@svta/cml-cta": "npm:1.0.10"
     "@svta/cml-structured-field-values": "npm:1.1.8"
@@ -14366,13 +14366,13 @@ __metadata:
     "@types/react-dom": "npm:^19.3.0"
     clsx: "npm:^2.1.1"
     docusaurus-plugin-sass: "npm:^0.2.7"
-    lucide-react: "npm:^1.94.0"
+    lucide-react: "npm:^1.96.0"
     postcss: "npm:^8.5.35"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     react-loadable: "npm:^5.5.0"
     react-player: "npm:^3.4.0"
-    sass: "npm:^2.1.0"
+    sass: "npm:^2.3.0"
     search-insights: "npm:^2.17.3"
     tailwind-merge: "npm:^3.7.3"
     tailwindcss: "npm:^4.3.5"
