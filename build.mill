@@ -38,6 +38,7 @@ import io.github.alexarchambault.millnativeimage.upload.Upload
 import mill.*
 import mill.api.{BuildCtx, BuildInfo, ModuleCtx, Task}
 import mill.scalalib.*
+import mill.scalanativelib.ScalaNativeModule
 import scalalib.{publish as _, *}
 import mill.javalib.testrunner.TestResult
 import mill.util.{Tasks, VcsVersion}
@@ -113,6 +114,27 @@ trait WideCompatibilityModule extends FutureLazyVals {
   }
 }
 
+/** A Scala Native module whose dependencies are pinned, the Scala Native toolchain included */
+trait DependencyLockScalaNativeModule extends ScalaNativeModule with DependencyLockJavaModule {
+  override def dependencyLockExtraClasspaths: Task[Seq[PathRef]] =
+    Task.Anon(super.dependencyLockExtraClasspaths() ++ bridgeFullClassPath())
+}
+
+/** Scala Native build of a [[WideCompatibilityModule]], sharing its sources, dependencies, and
+  * artifact name (the Scala Native platform suffix being added to the latter).
+  */
+trait WideCompatibilityNativeModule extends DependencyLockScalaNativeModule with SbtModule
+    with ScalaCliPublishModule {
+  def jvmModule: WideCompatibilityModule & SbtModule
+  override def moduleDir: os.Path            = jvmModule.moduleDir
+  override def artifactName: T[String]       = jvmModule.artifactName()
+  override def scalaVersion: T[String]       = jvmModule.scalaVersion()
+  override def scalaNativeVersion: T[String] = Deps.Versions.scalaNative
+  override def mvnDeps: T[Seq[Dep]]          = jvmModule.mvnDeps()
+  override def compileMvnDeps: T[Seq[Dep]]   = jvmModule.compileMvnDeps()
+  override def scalacOptions: T[Seq[String]] = Seq("-feature", "-deprecation")
+}
+
 // Publish a bootstrapped, executable jar for a restricted environments
 object cliBootstrapped extends ScalaCliPublishModule {
   override def unmanagedClasspath: T[Seq[PathRef]] =
@@ -154,6 +176,18 @@ object `build-macros` extends Cross[BuildMacros](Scala.scala3MainVersions)
 // WideCompatibilityModule).
 object config extends Cross[Config](Scala.wideCompatibilityScalaVersions)
     with CrossScalaDefaultToLegacyLts
+// Scala Native builds of the two modules above, only for Scala 3
+object `specification-level-native` extends WideCompatibilityNativeModule {
+  def jvmModule = `specification-level`(Scala.scala3LegacyLts)
+}
+object `config-native` extends WideCompatibilityNativeModule {
+  def jvmModule                                              = config(Scala.scala3LegacyLts)
+  override def moduleDeps: Seq[SonatypeCentralPublishModule] = Seq(`specification-level-native`)
+  object test extends ScalaNativeTests with SbtTests with TestModule.Munit
+      with DependencyLockScalaNativeModule {
+    override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++ Seq(Deps.munitPlatformed)
+  }
+}
 object options extends Cross[Options](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
 object directives extends Cross[Directives](Scala.scala3MainVersions)
@@ -1776,6 +1810,7 @@ def unitTests(): Command[(msg: String, results: Seq[TestResult])] = Task.Command
   cli(Scala.defaultInternal).test.testForked()()
   core(Scala.defaultInternal).test.testForked()()
   Task.sequence(Scala.wideCompatibilityScalaVersions.map(config(_).test.testForked()))()
+  `config-native`.test.testForked()()
   directives(Scala.defaultInternal).test.testForked()()
   options(Scala.defaultInternal).test.testForked()()
   runner(Scala.runnerScala3).test.testForked()()

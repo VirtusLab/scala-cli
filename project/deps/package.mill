@@ -254,10 +254,11 @@ object Deps {
   def jmhGeneratorBytecode = mvn"org.openjdk.jmh:jmh-generator-bytecode:${Versions.jmh}"
   def jmhCore              = mvn"org.openjdk.jmh:jmh-core:${Versions.jmh}"
   def jniUtils             = mvn"io.get-coursier.jniutils:windows-jni-utils:0.5.0"
-  def jsoniterCore         =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:${Versions.jsoniterScala}"
+  // platform-specific, as these are also used by the Scala Native build of the config module
+  def jsoniterCore =
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core::${Versions.jsoniterScala}"
   def jsoniterMacros =
-    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros:${Versions.jsoniterScala}"
+    mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-macros::${Versions.jsoniterScala}"
   def jsoniterCoreJava8 =
     mvn"com.github.plokhotnyuk.jsoniter-scala::jsoniter-scala-core:${Versions.jsoniterScalaJava8}"
   def jsoniterMacrosJava8 =
@@ -270,6 +271,7 @@ object Deps {
   // Mill plugin, used by the meta-build (mill-build/build.mill)
   def millScalafix       = mvn"com.goyeau::mill-scalafix::0.6.2"
   def munit              = mvn"org.scalameta::munit:${Versions.munit}"
+  def munitPlatformed    = mvn"org.scalameta::munit::${Versions.munit}"
   def munitDiff          = mvn"org.scalameta::munit-diff:${Versions.munit}"
   def nativeTestRunner   = mvn"org.scala-native::test-runner:${Versions.scalaNative}"
   def nativeTools        = mvn"org.scala-native::tools:${Versions.scalaNative}"
