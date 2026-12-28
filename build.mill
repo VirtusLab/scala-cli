@@ -96,6 +96,23 @@ trait FutureLazyVals extends CrossScalaModule with DependencyLockJavaModule {
   }
 }
 
+/** Settings of the modules that should retain a wide compatibility with the rest of the Scala
+  * ecosystem: `config` (see the comment above `object config`), and `specification-level`, which it
+  * depends on. These are compiled with the first Scala 3 LTS (3.3), cross-compiled with Scala 2.12
+  * and 2.13, and emit bytecode for an older JVM (Java 11 for Scala 3, Java 8 for Scala 2).
+  */
+trait WideCompatibilityModule extends FutureLazyVals {
+  def isScala2: Boolean                      = crossScalaVersion.startsWith("2.")
+  override def javaOutputVersion: Int        = Java.minimumConfigJava
+  def scala2JavaOutputVersion: Int           = Java.minimumConfigScala2Java
+  override def scalacOptions: T[Seq[String]] = Task {
+    val scala2JavaOutputOptions =
+      if isScala2 then Seq("-release", scala2JavaOutputVersion.toString)
+      else Nil
+    super.scalacOptions() ++ scala2JavaOutputOptions
+  }
+}
+
 // Publish a bootstrapped, executable jar for a restricted environments
 object cliBootstrapped extends ScalaCliPublishModule {
   override def unmanagedClasspath: T[Seq[PathRef]] =
@@ -125,12 +142,18 @@ object cliBootstrapped extends ScalaCliPublishModule {
   }
 }
 
-object `specification-level` extends Cross[SpecificationLevel](Scala.allScala3)
-    with CrossScalaDefaultToLegacyLts // TODO Bump to 3.9 after 3.3 EOL
+// see WideCompatibilityModule: `config` depends on this module
+object `specification-level`
+    extends Cross[SpecificationLevel](Scala.wideCompatibilityScalaVersions)
+    with CrossScalaDefaultToLegacyLts
 object `build-macros` extends Cross[BuildMacros](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
-object config extends Cross[Config](Scala.currentScala3)
-    with CrossScalaDefaultToLts
+// This module is meant to be used by other tooling projects reading the Scala config (coursier in
+// particular), so it should retain a wide compatibility with the rest of the Scala ecosystem: it is
+// compiled with the first Scala 3 LTS (3.3), and cross-compiled with Scala 2.12 and 2.13 (see
+// WideCompatibilityModule).
+object config extends Cross[Config](Scala.wideCompatibilityScalaVersions)
+    with CrossScalaDefaultToLegacyLts
 object options extends Cross[Options](Scala.scala3MainVersions)
     with CrossScalaDefaultToInternal
 object directives extends Cross[Directives](Scala.scala3MainVersions)
@@ -461,7 +484,7 @@ trait Core extends ScalaCliCrossSbtModule
   override def crossScalaVersion: String = crossValue
 
   override def moduleDeps: Seq[SonatypeCentralPublishModule] = Seq(
-    config(crossScalaVersion)
+    config(Scala.scala3LegacyLts)
   )
   override def compileModuleDeps: Seq[JavaModule] = Seq(
     `build-macros`(crossScalaVersion)
@@ -689,7 +712,7 @@ trait Directives extends ScalaCliCrossSbtModule
     options(crossScalaVersion),
     core(crossScalaVersion),
     `build-macros`(crossScalaVersion),
-    `specification-level`(crossScalaVersion)
+    `specification-level`(Scala.scala3LegacyLts)
   )
   override def scalacOptions: T[Seq[String]] = Task {
     super.scalacOptions() ++ asyncScalacOptions(crossScalaVersion)
@@ -748,15 +771,25 @@ trait Config extends ScalaCliCrossSbtModule
     with ScalaCliPublishModule
     with HasTests
     with ScalaCliScalafixModule
-    with LocatedInModules {
+    with LocatedInModules
+    with WideCompatibilityModule {
   override def crossScalaVersion: String                     = crossValue
   override def moduleDeps: Seq[SonatypeCentralPublishModule] =
     Seq(`specification-level`(crossScalaVersion))
-  override def mvnDeps: T[Seq[Dep]]          = super.mvnDeps() ++ Seq(Deps.jsoniterCore)
-  override def compileMvnDeps: T[Seq[Dep]]   = super.compileMvnDeps() ++ Seq(Deps.jsoniterMacros)
-  override def scalacOptions: T[Seq[String]] = super.scalacOptions()
+  override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++
+    Seq(if isScala2 then Deps.jsoniterCoreJava8 else Deps.jsoniterCore) ++
+    (if crossScalaVersion.startsWith("2.12.") then Seq(Deps.collectionCompat) else Nil)
+  override def compileMvnDeps: T[Seq[Dep]] = super.compileMvnDeps() ++
+    Seq(if isScala2 then Deps.jsoniterMacrosJava8 else Deps.jsoniterMacros)
 
-  object test extends ScalaCliTests with ScalaCliScalafixModule
+  // Running Scalafix only on the Scala 3 build: on Scala 2, it would rewrite imports with the
+  // Scala 2 syntax, conflicting with the Scala 3 build.
+  override def fix(args: String*): Command[Unit] =
+    if crossScalaVersion.startsWith("3.") then super.fix(args*)
+    else Task.Command(())
+
+  // not running Scalafix on tests, as these are cross-compiled with Scala 2 too (see above)
+  object test extends ScalaCliTests
 }
 
 trait Options extends ScalaCliCrossSbtModule
@@ -897,7 +930,7 @@ trait DirectivesParserModule extends ScalaCliCrossSbtModule
 trait SpecificationLevel extends ScalaCliCrossSbtModule
     with ScalaCliPublishModule
     with LocatedInModules
-    with FutureLazyVals {
+    with WideCompatibilityModule {
   override def crossScalaVersion: String = crossValue
 }
 
@@ -1028,8 +1061,8 @@ trait Cli extends CrossSbtModule with ProtoBuildModule with CliLaunchers
   }
   def moduleDeps: Seq[SonatypeCentralPublishModule] = Seq(
     `build-module`(crossScalaVersion),
-    config(crossScalaVersion),
-    `specification-level`(crossScalaVersion)
+    config(Scala.scala3LegacyLts),
+    `specification-level`(Scala.scala3LegacyLts)
   )
 
   override def repositoriesTask: Task[Seq[Repository]] =
@@ -1742,7 +1775,7 @@ def unitTests(): Command[(msg: String, results: Seq[TestResult])] = Task.Command
   `build-macros`(Scala.defaultInternal).test.testForked()()
   cli(Scala.defaultInternal).test.testForked()()
   core(Scala.defaultInternal).test.testForked()()
-  config(Scala.defaultInternal).test.testForked()()
+  Task.sequence(Scala.wideCompatibilityScalaVersions.map(config(_).test.testForked()))()
   directives(Scala.defaultInternal).test.testForked()()
   options(Scala.defaultInternal).test.testForked()()
   runner(Scala.runnerScala3).test.testForked()()

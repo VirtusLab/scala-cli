@@ -4,8 +4,6 @@ import com.github.plokhotnyuk.jsoniter_scala.core.*
 import com.github.plokhotnyuk.jsoniter_scala.macros.*
 
 import scala.cli.commands.SpecificationLevel
-import scala.cli.config.PublishCredentialsAsJson.*
-import scala.cli.config.RepositoryCredentialsAsJson.*
 
 /** A configuration key
   */
@@ -137,7 +135,9 @@ object Key {
       Seq(value.toString)
     def fromString(values: Seq[String]): Either[MalformedValue, Boolean] =
       values match {
-        case Seq(value) if value.toBooleanOption.isDefined => Right(value.toBoolean)
+        // not using String#toBooleanOption, unavailable in Scala 2.12
+        case Seq(value) if value.equalsIgnoreCase("true")  => Right(true)
+        case Seq(value) if value.equalsIgnoreCase("false") => Right(false)
         case _                                             =>
           Left(new MalformedValue(
             this,

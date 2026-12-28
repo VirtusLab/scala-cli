@@ -3,6 +3,7 @@ package scala.cli.config
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 
+// These sources are cross-compiled with Scala 2.12, 2.13 and 3, so stick to a common syntax.
 class ConfigDbTests extends munit.FunSuite {
 
   private def roundTrip(db: ConfigDb): ConfigDb =

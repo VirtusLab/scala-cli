@@ -242,8 +242,7 @@ object ConfigDb {
     *   either an error on failure, or a ConfigDb instance on success
     */
   def open(path: Path): Either[Exception, ConfigDb] =
-    if Files.exists(path)
-    then apply(Files.readAllBytes(path), Some(path.toString))
+    if (Files.exists(path)) apply(Files.readAllBytes(path), Some(path.toString))
     else Right(empty)
 
   def empty: ConfigDb = new ConfigDb(Map())

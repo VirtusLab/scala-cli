@@ -33,7 +33,7 @@ jobs:
       run: ./mill -i dependencyLock.check
       if: env.SHOULD_PUBLISH == 'true'
     - name: Publish to Sonatype Central
-      run: ./mill mill.scalalib.SonatypeCentralPublishModule/ --publishArtifacts '{__[],_}.publishArtifacts'
+      run: ./mill mill.scalalib.SonatypeCentralPublishModule/ --publishArtifacts '{__[],_,config[_],specification-level[_]}.publishArtifacts'
       if: env.SHOULD_PUBLISH == 'true'
       env:
         MILL_PGP_SECRET_BASE64: ${{ secrets.PGP_SECRET }}
