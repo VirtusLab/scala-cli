@@ -453,7 +453,7 @@ org/scala-lang/scala-library/2.13.18/scala-library-2.13.18.jar sha1:eb2086988c25
 org/scala-lang/scala-library/3.10.0/scala-library-3.10.0.jar sha1:61d988a5a26d550bc3a08a777dd63b9e94393ad9 sha256:b47befb29e02bbc08a10bbd387b35cf80ff9bf04fda8fdf3dda6c8ad6895f325
 org/scala-lang/scala-library/3.10.1-RC2/scala-library-3.10.1-RC2.jar sha1:d7aef4777610d7617afe3872d0829ad6abf6d4f3 sha256:ae1fed06e78b50990c37534b138f49c35397eafc8864e34438f4c9f7a4b46eb5
 org/scala-lang/scala-library/3.10.1/scala-library-3.10.1.jar sha1:5e0cfd3ddb6263d836425cfce5371e6ea24db976 sha256:ff0a773187f827ea7b596e4f370098abc417d6a4de24858ff907bbb6af97b9a5
-org/scala-lang/scala-library/3.10.2-RC3/scala-library-3.10.2-RC3.jar sha1:f39473fc48cd46d57b91da508e3a3045bacc88f4 sha256:bcc5b76cc46436783231c0aad305afd27213820365dd8b6d717ddbdd7a4ce995
+org/scala-lang/scala-library/3.10.2-RC4/scala-library-3.10.2-RC4.jar sha1:c777bc05aa52c697402376e47837ba1279645e08 sha256:990526b4b15d49c94f8091580201137d6d7a8991c00402b837884c3b45942dfe
 org/scala-lang/scala-library/3.9.0/scala-library-3.9.0.jar sha1:08f3ebf03aa11fa0f422e3430b3401c4f81e688a sha256:b844bf6fb3080c73df6b9c523b7a69b9ef4a980bb15e5c37c35443d1d0b0e0cd
 org/scala-lang/scala-library/3.9.1-RC1/scala-library-3.9.1-RC1.jar sha1:d35f4cf26da77b7a230c0565b99db3461e69f2d9 sha256:a7e78688ee1160ca1dde322a56b4e2952ce1de9c1ccf82a3545c4019e64f8c87
 org/scala-lang/scala-publish_3/1.1.0/scala-publish_3-1.1.0.jar sha1:d3892327fc704f2b4ed1e336f4c4f0300ba9bb22 sha256:83e98d2dfb0a4221dff1a6b5786d774157da4e68c5016eb7e4b6e143d8108894
@@ -462,7 +462,7 @@ org/scala-lang/scala-reflect/2.13.18/scala-reflect-2.13.18.jar sha1:674f3bd39f5c
 org/scala-lang/scala3-compiler_3/3.10.0/scala3-compiler_3-3.10.0.jar sha1:d2cdcb1492182240acb681122769a6daa36df1ce sha256:51e241938950723faebe420eb4d3bd4da3a1b686f6be574ad0ff4040a6b4bc1f
 org/scala-lang/scala3-compiler_3/3.10.1-RC2/scala3-compiler_3-3.10.1-RC2.jar sha1:32b2785ad67998e8fb226c5ad1bde361424015f4 sha256:ef0ebbfd92a2b4a235cc594124c51236a8b5733545f099fff9e1301be01f7a0b
 org/scala-lang/scala3-compiler_3/3.10.1/scala3-compiler_3-3.10.1.jar sha1:13790e919a55c3cb7f03ef323761585de786a275 sha256:786e93def1988c1c59d6348d335333f3624cfaee0d4191cbcc9040b46aa11992
-org/scala-lang/scala3-compiler_3/3.10.2-RC3/scala3-compiler_3-3.10.2-RC3.jar sha1:e171bd143d9d81bada37e0865d6f90a8bb6699d3 sha256:cbc18bb5589a67845b2674f91545462c39284fe05dd8df25f550344af08063e2
+org/scala-lang/scala3-compiler_3/3.10.2-RC4/scala3-compiler_3-3.10.2-RC4.jar sha1:fbba8cae21b5aad32120b99090110571af174a8d sha256:ec0de2e512bf95750b83e383c86dfa99cdf3960a7c80dc5eb09f90573284b87b
 org/scala-lang/scala3-compiler_3/3.3.10-RC1/scala3-compiler_3-3.3.10-RC1.jar sha1:8ee8b8ac8e3ec484151220415b7527287203f4d1 sha256:e501def00474dcab07ef06415b13c4ac43c2d1562db8683f303531bd8c620da3
 org/scala-lang/scala3-compiler_3/3.3.9/scala3-compiler_3-3.3.9.jar sha1:fd7774ec007897fdd7c1098ccc54c9ad176c14a8 sha256:fac81110874ffbb3b5c487069eeaf0f586a8395244b79bd425cb13dec1914c09
 org/scala-lang/scala3-compiler_3/3.9.0/scala3-compiler_3-3.9.0.jar sha1:f0c9c4f2ad340ce7408064ad6b0eb7fa9a9b8733 sha256:3e2c09a5ca6cef17a55f2f66e123815f9c4ea061fce20d0e9d2371989405a61a
@@ -470,13 +470,13 @@ org/scala-lang/scala3-compiler_3/3.9.1-RC1/scala3-compiler_3-3.9.1-RC1.jar sha1:
 org/scala-lang/scala3-directives-parser_3/3.10.0/scala3-directives-parser_3-3.10.0.jar sha1:5dfebf095ad0f499e05aa3be284738c493bb741a sha256:2d28f3366f452296134228b0a165ca33cf9a962ae97566085ba59c8031cc2b2b
 org/scala-lang/scala3-directives-parser_3/3.10.1-RC2/scala3-directives-parser_3-3.10.1-RC2.jar sha1:53479f5228f325a562c513b31a72a06445753931 sha256:e0d06030aa23144cccf767830644dc58671f828236ace4aa48538ab2f29fa690
 org/scala-lang/scala3-directives-parser_3/3.10.1/scala3-directives-parser_3-3.10.1.jar sha1:46939545919c37d570d324912686210a5d18499e sha256:25dff9d1cb98fe00cefde42374f91e6be4d9d0ee453e9fcb2d7154826964c21f
-org/scala-lang/scala3-directives-parser_3/3.10.2-RC3/scala3-directives-parser_3-3.10.2-RC3.jar sha1:a407e001da42398db58129fcd35e33d2f83a9d04 sha256:75ee1878d4193e3e26a1a17f0c0d51b6ea72a5e8afa3c10142654c68acae72ec
+org/scala-lang/scala3-directives-parser_3/3.10.2-RC4/scala3-directives-parser_3-3.10.2-RC4.jar sha1:144e610580a3c662bb52911558d518f51cf09243 sha256:8390fb39134b30e523cffa8011b70e003ae57480099ae40cfb5ad15208598a4a
 org/scala-lang/scala3-directives-parser_3/3.9.0/scala3-directives-parser_3-3.9.0.jar sha1:a016a5661c6875043788fc67f6b8552557bcb928 sha256:abc8a5fe3c9fa739bc13d0f434832dd9d28e84da871fe71bf02dfbc8fb8a646e
 org/scala-lang/scala3-directives-parser_3/3.9.1-RC1/scala3-directives-parser_3-3.9.1-RC1.jar sha1:08fbe4d78eab34f6284f34eda94cce49c157dea8 sha256:2201429e08b8451d4f50b8d60d0d876b3ede92a116511d3e998cb8ed52aca821
 org/scala-lang/scala3-interfaces/3.10.0/scala3-interfaces-3.10.0.jar sha1:ec5cff0ae3f3c9b8e3ae626756305a8d1b065056 sha256:2293237c57462efcc200e1cf9ec7b5764c17458b3886689cc16c5ec9a5552ddf
 org/scala-lang/scala3-interfaces/3.10.1-RC2/scala3-interfaces-3.10.1-RC2.jar sha1:66326d24a1a43c6ff2d69d4822ac506616f603a4 sha256:108aeac67f5231b28afe5a1989454f06565f6b271605c593d0de7d3bab25b6e0
 org/scala-lang/scala3-interfaces/3.10.1/scala3-interfaces-3.10.1.jar sha1:2c6e48cd9a7c62402b1a6f74c793d590a1b3069c sha256:a39fb9ea2bbacfc9a4c602a28bc9954fea8d2c48ee9e366fb3485160eb151dfc
-org/scala-lang/scala3-interfaces/3.10.2-RC3/scala3-interfaces-3.10.2-RC3.jar sha1:204fb5dfa4582aa8f3fe2debeca9a50022af1963 sha256:fa067982ea6be17395e727f9bb1a37e54a55d9f05b63bcf887e2541cf22c6b19
+org/scala-lang/scala3-interfaces/3.10.2-RC4/scala3-interfaces-3.10.2-RC4.jar sha1:c7b483c50eff09e2e8b79c761b41ae190c4b8088 sha256:536e784844d3bc9d69273eee2374e0127780a3e0ed68f6ab0365f9164881fd4e
 org/scala-lang/scala3-interfaces/3.3.10-RC1/scala3-interfaces-3.3.10-RC1.jar sha1:b67b5012a166ddb37fa1eb54c72ceb77f9aed446 sha256:8f9dfbd00b6f26ac86f2f760a2e8eab305fc130668f3e6d4bd8ca593b13ea3f0
 org/scala-lang/scala3-interfaces/3.3.9/scala3-interfaces-3.3.9.jar sha1:6dc90697d54a018dc79782a941df4ecb445585cd sha256:206bed6205fe60c554f2c04b119b183ca00b1e19ff80148d4bf642674034dffe
 org/scala-lang/scala3-interfaces/3.9.0/scala3-interfaces-3.9.0.jar sha1:4501e3e4330e189aa300d2ce259859c73935f2ce sha256:64dfde1d2c6309d65a01c5f3ea836137eb84338dcadeb16f85764561ef4e10db
@@ -485,7 +485,7 @@ org/scala-lang/scala3-library_3/3.1.3/scala3-library_3-3.1.3.jar sha1:bc6b3df836
 org/scala-lang/scala3-library_3/3.10.0/scala3-library_3-3.10.0.jar sha1:627db8d32c19992784d7c9e6ea36602c528ddb27 sha256:4daaede24ddfeea082bbed096ba0c492d99e8428632e9fd3c38f82cf7aad4b63
 org/scala-lang/scala3-library_3/3.10.1-RC2/scala3-library_3-3.10.1-RC2.jar sha1:f8391f40bb19a91dc8c1c822bc23e22f783f0a78 sha256:7722b1859259a2e2162b880e52e75d54b8cccf1a7999fa333b897a32466cf877
 org/scala-lang/scala3-library_3/3.10.1/scala3-library_3-3.10.1.jar sha1:b5c02701b23915815dd3c25e790a77092abb39c6 sha256:de6f5d7f9175fd0c1043bb2ca26f349959e00d4c9dbfd1a1f30f6144843a3d13
-org/scala-lang/scala3-library_3/3.10.2-RC3/scala3-library_3-3.10.2-RC3.jar sha1:0850f155de428c4e73bc0e5fb9d5190380e71669 sha256:73aa1f4eabfdb12ad87c21561673e729998870156f985916986008b59d9f45c8
+org/scala-lang/scala3-library_3/3.10.2-RC4/scala3-library_3-3.10.2-RC4.jar sha1:57f7af594395d09ee3aa61aa762eb08cf3339960 sha256:f1ef4859748b0f83777d4893c88ca65e5ca6531404721d0767c1fc82bc1cc1a0
 org/scala-lang/scala3-library_3/3.3.10-RC1/scala3-library_3-3.3.10-RC1.jar sha1:75dd946e240074bab0efff6bd7bc9fdc7c530f4c sha256:24791eacce6a1883e9039c82dfe6d979d1dcce329418ba5f0105ef50a03d0943
 org/scala-lang/scala3-library_3/3.3.6/scala3-library_3-3.3.6.jar sha1:034bb6603c8cbc4ef4b13b4e5a48636f00b3a35b sha256:cf4ddaf76c0ce71cf68ca5d2dc7bad46c5a921aaf18909317ddc9ba6e67fb12b
 org/scala-lang/scala3-library_3/3.3.8/scala3-library_3-3.3.8.jar sha1:1f390d7eb71670cac0411a39955918aadb9c0bdb sha256:2c6eace9158df8ee4485a06128a479d968c1ebfc83ae9b1a394b58429f0d1492
@@ -496,13 +496,13 @@ org/scala-lang/scala3-library_3/3.9.1-RC1/scala3-library_3-3.9.1-RC1.jar sha1:60
 org/scala-lang/scala3-repl_3/3.10.0/scala3-repl_3-3.10.0.jar sha1:e17eb8776bf74416d4be7841029ea43f2e0903cf sha256:648c00039a5b4234ba5e618fe9df615c14cd87a679d3943d915f3ccd2a451f0f
 org/scala-lang/scala3-repl_3/3.10.1-RC2/scala3-repl_3-3.10.1-RC2.jar sha1:316d5fec926a97a9438b1caabf8789956afafcc6 sha256:ce2cf6f6fe69145974d338954df1ed6a26b35a79c73744f057b342713e768879
 org/scala-lang/scala3-repl_3/3.10.1/scala3-repl_3-3.10.1.jar sha1:7bad84d32fa6e4cd489097b6a3dc5671c395365a sha256:88cfa65d3bd8b7581de1f78bb7b02dc172e6d675d7f52a180956490143e933a7
-org/scala-lang/scala3-repl_3/3.10.2-RC3/scala3-repl_3-3.10.2-RC3.jar sha1:673e70edb08d6fbf84a0a89cef627c25d1bff828 sha256:2588cc9297ee055382f56d1568ec9c702d48e9212ce8074d7a66b182a8cd43f1
+org/scala-lang/scala3-repl_3/3.10.2-RC4/scala3-repl_3-3.10.2-RC4.jar sha1:9a242bc0c3150afa0b8b97c954493f569720c24d sha256:b4a8016f96045aa9646fcfd06746bf802c2b3fc79b036622999ff740d6e02560
 org/scala-lang/scala3-repl_3/3.9.0/scala3-repl_3-3.9.0.jar sha1:c6af783988df1628beb81f3b85584553fda00175 sha256:f4e3d0eaa6c5b91e576e2a51584eb3e60fe46c3995ce55ea068c9ff4ff9dbc3a
 org/scala-lang/scala3-repl_3/3.9.1-RC1/scala3-repl_3-3.9.1-RC1.jar sha1:5367b735b0c38498d869dcc82d38121fda50d151 sha256:cd4158b65b6210daae5d2e26843d5f4fb580681f7ba1c34c7bada9fe448b9a95
 org/scala-lang/scala3-sbt-bridge/3.10.0/scala3-sbt-bridge-3.10.0.jar sha1:59fbc963c98e85aff0eaa4afed895ca25a026d0f sha256:c74f713b223693b361a5204c2d319b926565cf394370462fe7777e20c9022439
 org/scala-lang/scala3-sbt-bridge/3.10.1-RC2/scala3-sbt-bridge-3.10.1-RC2.jar sha1:1efa8d1621be178bf0d160d9441f37947114aa15 sha256:4255caa721564b4b4051861563977adebcde2cf9e309a6547fb69613e3242c99
 org/scala-lang/scala3-sbt-bridge/3.10.1/scala3-sbt-bridge-3.10.1.jar sha1:1a924b353e8b7ba125726aa73379b77eeca210db sha256:5b4e5f158d08206b357ccb3d4640af7b5969d73f7b8d034cc69e88f8fa5806dc
-org/scala-lang/scala3-sbt-bridge/3.10.2-RC3/scala3-sbt-bridge-3.10.2-RC3.jar sha1:54b13fc4c5a0b038b1dd2323cbed9819b7775069 sha256:4b60382cfbeedc7a9a2c06693184d9ea879c2c7b5a6d0be4abfa93e80dd6591f
+org/scala-lang/scala3-sbt-bridge/3.10.2-RC4/scala3-sbt-bridge-3.10.2-RC4.jar sha1:8a7baeb3be68e003bbd8e5174ec976271068ae94 sha256:b16113522b7b9878042e8491be0ed621c27ddb0eb1a81f39e25fd636c4c98491
 org/scala-lang/scala3-sbt-bridge/3.3.10-RC1/scala3-sbt-bridge-3.3.10-RC1.jar sha1:7ac2b91990b64be8025f51a9196aaa9fbeec4aa8 sha256:4e1639e238f143b92bd8f9fab48b0f4202b52515dba7f93dbf89c170693a100e
 org/scala-lang/scala3-sbt-bridge/3.3.9/scala3-sbt-bridge-3.3.9.jar sha1:1f2194d9bbeb4bca1b14ea7da711611455c072d7 sha256:edc6ef73c7df527f433aae499f99bc70b8f1fe6c543b859562ae10a31bf48c43
 org/scala-lang/scala3-sbt-bridge/3.9.0/scala3-sbt-bridge-3.9.0.jar sha1:1a1f80ec484a6008e7c4a8757548aa658012f515 sha256:25f2c099d7d3db2acf504e6e5c9df10e235c56c6eb9d55d399e823baca4fc004
@@ -510,7 +510,7 @@ org/scala-lang/scala3-sbt-bridge/3.9.1-RC1/scala3-sbt-bridge-3.9.1-RC1.jar sha1:
 org/scala-lang/scala3-tasty-inspector_3/3.10.0/scala3-tasty-inspector_3-3.10.0.jar sha1:b170c16e81aabdcd5c86f5d8989ebb5f80a16369 sha256:96a9e772a6d3f5c7e76f8fba9f6745cf6d68478c8c9346109b287de8cf957a12
 org/scala-lang/scala3-tasty-inspector_3/3.10.1-RC2/scala3-tasty-inspector_3-3.10.1-RC2.jar sha1:da1884d0bc1a3c497c4d85d64747bd777690c535 sha256:a7704a971caf22d33174bec2cb9ad205a7fd061948b1729b36867cae78ca5aa3
 org/scala-lang/scala3-tasty-inspector_3/3.10.1/scala3-tasty-inspector_3-3.10.1.jar sha1:d4cf9c375d56222b5e5d4f685ef87e228c24d972 sha256:fe8ca32de2484877bd588949000ae531608a91c682ec9fbeafa961b4a119c173
-org/scala-lang/scala3-tasty-inspector_3/3.10.2-RC3/scala3-tasty-inspector_3-3.10.2-RC3.jar sha1:d1a83ec50eaeae03ae05ada017f740c99da83887 sha256:3ed350209dda86491e67c95bbc6baf0a8ddf79b19609e93da58317bd2f57b542
+org/scala-lang/scala3-tasty-inspector_3/3.10.2-RC4/scala3-tasty-inspector_3-3.10.2-RC4.jar sha1:58eda7b1fff3cfbd94ca9d6fc7b1758ef886a5c9 sha256:6c93dd110323b62e22651ae97159e5252d3c98b9a7252f7d20ab2014c1981462
 org/scala-lang/scala3-tasty-inspector_3/3.3.10-RC1/scala3-tasty-inspector_3-3.3.10-RC1.jar sha1:0e20cb6cc6d4896ba78cb6ff3488f074bf9df260 sha256:afa5a40916a9fb025698a2e4369ab49c1f5bd27726cbc2bd1e5ef1d4ca02832a
 org/scala-lang/scala3-tasty-inspector_3/3.3.9/scala3-tasty-inspector_3-3.3.9.jar sha1:31470cfab6dfb8607e147de13582e127e33058d7 sha256:cd9f3b7b03d777f0f33d35b36ef23a17c89dc2d38a2e74d16c6f06c6155a21ad
 org/scala-lang/scala3-tasty-inspector_3/3.9.0/scala3-tasty-inspector_3-3.9.0.jar sha1:feaf0e1ec30e25385afdca67e74f7a628c597d12 sha256:469fa2c2a8ed7e24982cd6dde46c3f3285b3fdf215ac8dc704beeab13049aac6
@@ -518,7 +518,7 @@ org/scala-lang/scala3-tasty-inspector_3/3.9.1-RC1/scala3-tasty-inspector_3-3.9.1
 org/scala-lang/scaladoc_3/3.10.0/scaladoc_3-3.10.0.jar sha1:0a7fad88dada21550a3fc34d69604c83a1b518c8 sha256:2f1a34c894696858c0ccc97a4ea0d6400efb7a6ba6171281c50813c956a851af
 org/scala-lang/scaladoc_3/3.10.1-RC2/scaladoc_3-3.10.1-RC2.jar sha1:883101073bf04ce66bb17ef035a8a8fafb442e92 sha256:b4a1c3f2d8044d22f6c701ea1407b28064f133ed24dcee92410fa2d99fe64bab
 org/scala-lang/scaladoc_3/3.10.1/scaladoc_3-3.10.1.jar sha1:83f9d751f3797520bcf357fddc583a60fa76219e sha256:2c4a7c0122621162c8446d4b792ee8ddb70e682cd38c0695ab88ebb9c22c3708
-org/scala-lang/scaladoc_3/3.10.2-RC3/scaladoc_3-3.10.2-RC3.jar sha1:c22e9e81e377c4fecef475284c13a37f5df68ce5 sha256:d0e76daf19bc72096fe0f159c2b18683591fcfcdb7f2547af56d9ab2543bf2d4
+org/scala-lang/scaladoc_3/3.10.2-RC4/scaladoc_3-3.10.2-RC4.jar sha1:022212460b09177e7cd59cd2c0f7f225a495d206 sha256:4cfab81d45750835e75412e3397abd7c132eacf90a993c8175df84558ca9b88e
 org/scala-lang/scaladoc_3/3.3.10-RC1/scaladoc_3-3.3.10-RC1.jar sha1:d4ff77cf08544c83b3c08eaff30ca510c2681a82 sha256:7446e4a3895d78382b74869e94cf3a305e96d1807d3e2783c193e0f0dd36c40b
 org/scala-lang/scaladoc_3/3.3.9/scaladoc_3-3.3.9.jar sha1:eda12d3c1ca8519b3643037fccaa026cda2736c8 sha256:03128cd225f6dd7d0d0142061685aafdc10a767eb468fd3d0671ab0210e2e76c
 org/scala-lang/scaladoc_3/3.9.0/scaladoc_3-3.9.0.jar sha1:6c466bd870da77e8ae8bf5946a01b5aecdf642c2 sha256:94999459933feaf43675337a54b51b3b410aafa0d28bbf79278ebba9b6d04986
@@ -527,7 +527,7 @@ org/scala-lang/scalap/2.13.15/scalap-2.13.15.jar sha1:11b69adfc3f3a510bcadd55f6f
 org/scala-lang/tasty-core_3/3.10.0/tasty-core_3-3.10.0.jar sha1:b397142cc659b5bb86b25312f67f7d947ba09ef6 sha256:cd8088db4457e84610cfdf0381e8c2f92f409fb565ad5d792a3bdc7d37526058
 org/scala-lang/tasty-core_3/3.10.1-RC2/tasty-core_3-3.10.1-RC2.jar sha1:78b80b553301d1a1578323273d4fa4e5ea2d794d sha256:480ac1807e14dc7bb34f79726441d2454143b898eb4b98cfce74a22895bab77e
 org/scala-lang/tasty-core_3/3.10.1/tasty-core_3-3.10.1.jar sha1:7a01713ade7486dcd64e3d2521d9f33021b3fff7 sha256:536b6c5b85ee5a59986b218bc8143fd8a8b59d1bbbb218a9c780f96b1bcca6fc
-org/scala-lang/tasty-core_3/3.10.2-RC3/tasty-core_3-3.10.2-RC3.jar sha1:732b512c311f312bae1666d542b08b1529d85c43 sha256:770ebeb8e624dd8be85e341a460953d701fa0922d247df513f6f53e9bb8fd20d
+org/scala-lang/tasty-core_3/3.10.2-RC4/tasty-core_3-3.10.2-RC4.jar sha1:f11b4aa188db3d725d3c74dabfba4d698c8453fb sha256:915d09e90b56ba43413de6fa2a7fae3f1a9841506bab68e9b9cb8f00ccf1111c
 org/scala-lang/tasty-core_3/3.3.10-RC1/tasty-core_3-3.3.10-RC1.jar sha1:40f9a7bb5a970c368df0baaa532874e752b0b6cf sha256:9d2bf5ea252b339da82ac8135362574f20c2a93be7e376ca8df6906352447ba6
 org/scala-lang/tasty-core_3/3.3.9/tasty-core_3-3.3.9.jar sha1:7eaa48f83c50a5c80791f9ef61e9d51f8e7e2b21 sha256:9422e779f6ee58226423aaf2eabf2587f0043c51802ae42714f507028bf0c547
 org/scala-lang/tasty-core_3/3.9.0/tasty-core_3-3.9.0.jar sha1:b6145a91551de12bc2d742680f572847008d9222 sha256:66e12dda98bb23e864f3a31f8527c8338bf47bce9b85cc380b368c69c1ba8d0f
